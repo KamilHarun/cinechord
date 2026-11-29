@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Main JavaScript
-   Version: 6.8 - NEW PLAY/PAUSE ICONS WITH MASK EFFECT
+   Version: 6.9 - SYNCED WITH ADMIN PANEL ORDER (sortOrder)
    ============================================================ */
 
 (function() {
@@ -9,7 +9,7 @@
     /* ============================================================
        1. CONFIGURATION & CONSTANTS
        ============================================================ */
-    
+
     const CONFIG = {
         BACKEND_URL: 'https://cinechord-admin-production.up.railway.app',
         UPLOADS_URL: 'https://cinechord-admin-production.up.railway.app/uploads/',
@@ -25,12 +25,9 @@
 
     // Dynamic category translation - uses window.translations
     function getCategoryDisplay(category) {
-        console.log('🔍 getCategoryDisplay called with:', category);
-        console.log('📚 window.translations:', window.translations);
-        console.log('🌍 window.currentLang:', window.currentLang);
-        
+        category = category || '';
+
         if (!window.translations || !window.translations[window.currentLang]) {
-            console.log('⚠️ Using fallback - translations not loaded');
             const fallbackMap = {
                 'FILM': 'FILM',
                 'COMMERCIAL': 'COMMERCIAL',
@@ -44,18 +41,15 @@
 
         const t = window.translations[window.currentLang];
         const categoryKey = 'category_' + category.toLowerCase();
-        console.log('🔑 categoryKey:', categoryKey);
-        console.log('✅ Translated to:', t[categoryKey]);
-        
         return t[categoryKey] || category;
     }
 
     /* ============================================================
        2. DOM ELEMENT REFERENCES
        ============================================================ */
-    
+
     const pageTransition = document.querySelector('.page-transition');
-    
+
     const elements = {
         centerLogo: document.querySelector('.center-logo'),
         tableBody: document.querySelector('.archive-table tbody'),
@@ -82,69 +76,61 @@
     /* ============================================================
        3. STATE VARIABLES
        ============================================================ */
-    
+
     let activityTimeout = null;
     let archiveData = [];
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
-    let currentSort = 'newest-added';
+    // 'default' = backend-dən gələn sıra (admin paneldəki sortOrder ilə eyni)
+    let currentSort = 'default';
 
-function sortArchiveData(sortType) {
-    currentSort = sortType;
+    function sortArchiveData(sortType) {
+        currentSort = sortType;
 
-    const sortedData = [...archiveData];
+        // 'default' halında backend sırası olduğu kimi saxlanılır
+        const sortedData = [...archiveData];
 
-    switch (sortType) {
+        switch (sortType) {
 
-        case 'newest-added':
-            sortedData.sort((a, b) => {
-                return new Date(b.createdAt) - new Date(a.createdAt);
-            });
-            break;
+            case 'default':
+                // Backend artıq sortOrder, id üzrə sıralayıb
+                break;
 
-        case 'oldest-added':
-            sortedData.sort((a, b) => {
-                return new Date(a.createdAt) - new Date(b.createdAt);
-            });
-            break;
+            case 'newest-added':
+                sortedData.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                break;
 
-        case 'name-az':
-            sortedData.sort((a, b) => {
-                return (a.title || '').localeCompare(
-                    b.title || '',
-                    undefined,
-                    { sensitivity: 'base' }
+            case 'oldest-added':
+                sortedData.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+                break;
+
+            case 'name-az':
+                sortedData.sort((a, b) =>
+                    (a.title || '').localeCompare(b.title || '', undefined, { sensitivity: 'base' })
                 );
-            });
-            break;
+                break;
 
-        case 'name-za':
-            sortedData.sort((a, b) => {
-                return (b.title || '').localeCompare(
-                    a.title || '',
-                    undefined,
-                    { sensitivity: 'base' }
+            case 'name-za':
+                sortedData.sort((a, b) =>
+                    (b.title || '').localeCompare(a.title || '', undefined, { sensitivity: 'base' })
                 );
-            });
-            break;
+                break;
 
-        case 'year-newest':
-            sortedData.sort((a, b) => {
-                return (Number(b.productionYear) || 0) -
-                       (Number(a.productionYear) || 0);
-            });
-            break;
+            case 'year-newest':
+                sortedData.sort((a, b) =>
+                    (Number(b.productionYear) || 0) - (Number(a.productionYear) || 0)
+                );
+                break;
 
-        case 'year-oldest':
-            sortedData.sort((a, b) => {
-                return (Number(a.productionYear) || 0) -
-                       (Number(b.productionYear) || 0);
-            });
-            break;
+            case 'year-oldest':
+                sortedData.sort((a, b) =>
+                    (Number(a.productionYear) || 0) - (Number(b.productionYear) || 0)
+                );
+                break;
+        }
+
+        renderArchiveTable(sortedData);
     }
-
-    renderArchiveTable(sortedData);
-}
 
     // Global translations object
     window.translations = null;
@@ -153,10 +139,10 @@ function sortArchiveData(sortType) {
     /* ============================================================
        4. PAGE TRANSITION SYSTEM
        ============================================================ */
-    
+
     function initPageTransition() {
         if (!pageTransition) return;
-        
+
         setTimeout(() => {
             pageTransition.classList.add('page-loaded');
         }, CONFIG.PAGE_LOAD_DELAY);
@@ -164,20 +150,20 @@ function sortArchiveData(sortType) {
 
     function navigateWithTransition(href) {
         if (!href) return;
-        
+
         if (href.startsWith('mailto') || href.startsWith('tel')) {
             window.location.href = href;
             return;
         }
-        
+
         if (pageTransition) {
             pageTransition.classList.remove('page-loaded');
         }
-        
+
         setTimeout(() => {
             window.location.href = href;
         }, CONFIG.NAVIGATION_DELAY);
-        
+
         setTimeout(() => {
             if (!document.hidden) {
                 window.location.href = href;
@@ -191,7 +177,7 @@ function sortArchiveData(sortType) {
 
     function initLogoClick() {
         const logo = document.querySelector('.center-logo');
-        
+
         if (!logo) {
             console.warn('Logo element tapılmadı!');
             return;
@@ -200,14 +186,14 @@ function sortArchiveData(sortType) {
         logo.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            
+
             const href = this.getAttribute('href');
-            
+
             if (!href) {
                 navigateWithTransition('../');
                 return;
             }
-            
+
             navigateWithTransition(href);
         });
 
@@ -224,15 +210,12 @@ function sortArchiveData(sortType) {
 
     async function loadTranslations() {
         try {
-            console.log('📥 Loading translations from ../lang/translation.json');
             const response = await fetch('../lang/translation.json');
             if (!response.ok) throw new Error('Translation file not found');
             window.translations = await response.json();
-            console.log('✅ Translations loaded successfully:', window.translations);
             return window.translations;
         } catch (error) {
             console.error('❌ Error loading translations:', error);
-            console.log('⚠️ Using fallback translations');
             window.translations = {
                 "en": {
                     "menu": "MENU",
@@ -344,7 +327,6 @@ function sortArchiveData(sortType) {
             const key = word.getAttribute('data-key');
             if (key && t[key]) {
                 word.textContent = t[key];
-                console.log(`🎬 Video word translated: ${key} → ${t[key]}`);
             }
         });
 
@@ -353,18 +335,17 @@ function sortArchiveData(sortType) {
         if (archiveSubtitle) {
             const fullFilmSpan = archiveSubtitle.querySelector('span[data-key="archive_subtitle_1"]');
             const shootMessageLink = archiveSubtitle.querySelector('a[data-key="archive_subtitle_2"]');
-            
+
             if (fullFilmSpan && t.archive_subtitle_1) {
                 fullFilmSpan.textContent = t.archive_subtitle_1;
             }
-            
+
             if (shootMessageLink && t.archive_subtitle_2) {
                 shootMessageLink.textContent = t.archive_subtitle_2;
             }
         }
 
-        // Re-render table with translated categories
-        console.log('🔄 Calling reloadTableWithTranslations from applyTranslations');
+        // Cədvəli tərcümə olunmuş kateqoriyalarla yenidən çək (cari sıralamanı saxlayaraq)
         reloadTableWithTranslations();
 
         // Apply font class
@@ -375,8 +356,6 @@ function sortArchiveData(sortType) {
             document.body.classList.remove('lang-az');
             document.documentElement.setAttribute('lang', 'en');
         }
-
-        console.log('Translations applied for:', lang);
     }
 
     /* ============================================================
@@ -386,17 +365,16 @@ function sortArchiveData(sortType) {
     function initLanguageSelector() {
         const langSelector = document.getElementById('langSelector');
         const langGlobeBtn = document.getElementById('langGlobeBtn');
-        const langDropdown = document.getElementById('langDropdown');
         const langOptions = document.querySelectorAll('.lang-option');
         const currentLangText = document.getElementById('currentLangText');
-        
+
         if (!langSelector || !langGlobeBtn) return;
-        
+
         const savedLang = localStorage.getItem('selectedLang') || 'en';
         window.currentLang = savedLang;
-        
+
         applyTranslations(savedLang);
-        
+
         langOptions.forEach(option => {
             if (option.dataset.lang === savedLang) {
                 option.classList.add('active');
@@ -407,53 +385,51 @@ function sortArchiveData(sortType) {
                 option.classList.remove('active');
             }
         });
-        
+
         langGlobeBtn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
             langSelector.classList.toggle('active');
         });
-        
+
         langOptions.forEach(option => {
             option.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 const lang = option.dataset.lang;
-                
+
                 if (option.classList.contains('active')) {
                     langSelector.classList.remove('active');
                     return;
                 }
-                
+
                 langOptions.forEach(opt => opt.classList.remove('active'));
                 option.classList.add('active');
-                
+
                 if (currentLangText) {
                     currentLangText.textContent = lang.toUpperCase();
                 }
-                
+
                 localStorage.setItem('selectedLang', lang);
                 applyTranslations(lang);
-                
+
                 setTimeout(() => {
                     langSelector.classList.remove('active');
                 }, 200);
-                
-                document.dispatchEvent(new CustomEvent('languageChanged', { 
-                    detail: { language: lang } 
+
+                document.dispatchEvent(new CustomEvent('languageChanged', {
+                    detail: { language: lang }
                 }));
-                
-                console.log('Language changed to:', lang);
             });
         });
-        
+
         document.addEventListener('click', (e) => {
             if (!langSelector.contains(e.target)) {
                 langSelector.classList.remove('active');
             }
         });
-        
+
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && langSelector.classList.contains('active')) {
                 langSelector.classList.remove('active');
@@ -476,11 +452,10 @@ function sortArchiveData(sortType) {
         });
     }
 
-
     /* ============================================================
        9. SCROLL REVEAL
        ============================================================ */
-    
+
     const observerOptions = {
         threshold: 0.1,
         rootMargin: "0px 0px -50px 0px"
@@ -542,17 +517,18 @@ function sortArchiveData(sortType) {
         if (!elements.tableBody) return;
 
         try {
-            const response = await fetch(API_URLS.ARCHIVE);
+            // Keş söndürülüb: admin paneldəki dəyişiklik dərhal görünsün
+            const response = await fetch(`${API_URLS.ARCHIVE}?t=${Date.now()}`, { cache: 'no-store' });
             if (!response.ok) {
                 throw new Error(`Network response was not ok: ${response.status}`);
             }
 
             const data = await response.json();
             const works = data.content ? data.content : data;
-            
-            archiveData = works;
 
-sortArchiveData(currentSort);
+            archiveData = Array.isArray(works) ? works : [];
+
+            sortArchiveData(currentSort);
 
         } catch (error) {
             console.error("Error loading archive:", error);
@@ -566,7 +542,7 @@ sortArchiveData(currentSort);
 
     function renderArchiveTable(works) {
         if (!elements.tableBody) return;
-        
+
         elements.tableBody.innerHTML = '';
 
         if (works.length === 0) {
@@ -587,7 +563,7 @@ sortArchiveData(currentSort);
             const categoryDisplay = getCategoryDisplay(work.category);
 
             const row = document.createElement('tr');
-            row.setAttribute('data-video-src', videoSrc);
+            row.setAttribute('data-video-src', videoSrc || '');
             row.setAttribute('data-title', work.title || '');
             row.setAttribute('data-client', work.clientName || '');
             row.setAttribute('data-category', categoryDisplay);
@@ -613,15 +589,10 @@ sortArchiveData(currentSort);
         attachTableRowEffects();
     }
 
+    // Dil dəyişəndə cari sıralama saxlanılır (əvvəl sıra pozulurdu)
     function reloadTableWithTranslations() {
-        console.log('🔄 reloadTableWithTranslations called');
-        console.log('📊 archiveData:', archiveData);
-        
         if (archiveData && archiveData.length > 0) {
-            console.log('✅ Re-rendering table with', archiveData.length, 'items');
-            renderArchiveTable(archiveData);
-        } else {
-            console.log('⚠️ No archive data to reload');
+            sortArchiveData(currentSort);
         }
     }
 
@@ -631,7 +602,7 @@ sortArchiveData(currentSort);
 
     function attachTableRowEffects() {
         document.querySelectorAll('.archive-table tbody tr').forEach(row => {
-            
+
             row.addEventListener('click', function() {
                 const videoSrc = this.getAttribute('data-video-src');
                 const title = this.getAttribute('data-title');
@@ -643,20 +614,20 @@ sortArchiveData(currentSort);
 
             row.addEventListener('mouseenter', function() {
                 const cells = this.querySelectorAll('td:not(.number-col)');
-                
+
                 cells.forEach(cell => {
                     if (cell._scrambleInterval) {
                         clearInterval(cell._scrambleInterval);
                         cell._scrambleInterval = null;
                     }
-                    
+
                     if (!cell.dataset.originalText) {
                         cell.dataset.originalText = cell.textContent;
                     }
-                    
+
                     const originalText = cell.dataset.originalText;
                     let iteration = 0;
-                    
+
                     cell._scrambleInterval = setInterval(() => {
                         let newText = '';
                         for (let i = 0; i < originalText.length; i++) {
@@ -668,7 +639,7 @@ sortArchiveData(currentSort);
                         }
                         cell.textContent = newText;
                         iteration += 1 / 3.5;
-                        
+
                         if (iteration >= originalText.length) {
                             clearInterval(cell._scrambleInterval);
                             cell._scrambleInterval = null;
@@ -680,13 +651,13 @@ sortArchiveData(currentSort);
 
             row.addEventListener('mouseleave', function() {
                 const cells = this.querySelectorAll('td:not(.number-col)');
-                
+
                 cells.forEach(cell => {
                     if (cell._scrambleInterval) {
                         clearInterval(cell._scrambleInterval);
                         cell._scrambleInterval = null;
                     }
-                    
+
                     if (cell.dataset.originalText) {
                         cell.textContent = cell.dataset.originalText;
                     }
@@ -696,7 +667,7 @@ sortArchiveData(currentSort);
     }
 
     /* ============================================================
-       13. VIDEO MODAL LOGIC - YENİ PLAY/PAUSE İKONLARI
+       13. VIDEO MODAL LOGIC
        ============================================================ */
 
     function handleUserActivity() {
@@ -726,7 +697,7 @@ sortArchiveData(currentSort);
 
         elements.previewVideo.src = videoSrc;
         elements.previewVideo.load();
-        
+
         elements.previewVideo.onloadedmetadata = function() {
             if (elements.durationTimeEl) elements.durationTimeEl.textContent = formatTime(elements.previewVideo.duration);
         };
@@ -749,10 +720,10 @@ sortArchiveData(currentSort);
         }, 500);
     }
 
-    // ✅ YENİ - Modal play/pause toggle (ikon dəyişməsi üçün)
+    // Modal play/pause toggle (ikon dəyişməsi üçün)
     function toggleModalPlay() {
         const modalBtn = document.getElementById('modalPlayBtnContainer');
-        
+
         if (elements.previewVideo.paused) {
             elements.previewVideo.play();
             if (modalBtn) {
@@ -768,19 +739,19 @@ sortArchiveData(currentSort);
         }
     }
 
-    // ✅ YENİ - Play/Pause ikonlarını idarə et
+    // Play/Pause ikonlarını idarə et
     function updatePlayButtonUI() {
         const modalBtn = document.getElementById('modalPlayBtnContainer');
         const playIcon = document.getElementById('playIcon');
         const pauseIcon = document.getElementById('pauseIcon');
-        
+
         if (elements.previewVideo.paused) {
             if (playIcon) playIcon.style.display = 'block';
             if (pauseIcon) pauseIcon.style.display = 'none';
             elements.previewContainer.classList.add('is-paused');
             elements.previewContainer.classList.remove('user-inactive');
             clearTimeout(activityTimeout);
-            
+
             if (modalBtn) {
                 modalBtn.classList.remove('is-playing');
                 modalBtn.classList.add('is-paused');
@@ -790,7 +761,7 @@ sortArchiveData(currentSort);
             if (pauseIcon) pauseIcon.style.display = 'block';
             elements.previewContainer.classList.remove('is-paused');
             handleUserActivity();
-            
+
             if (modalBtn) {
                 modalBtn.classList.remove('is-paused');
                 modalBtn.classList.add('is-playing');
@@ -798,10 +769,10 @@ sortArchiveData(currentSort);
         }
     }
 
-    // ✅ YENİ - Video eventləri
+    // Video eventləri
     function initPlayPauseIcons() {
         if (!elements.previewVideo) return;
-        
+
         elements.previewVideo.addEventListener('play', function() {
             const modalBtn = document.getElementById('modalPlayBtnContainer');
             if (modalBtn) {
@@ -809,7 +780,7 @@ sortArchiveData(currentSort);
                 modalBtn.classList.add('is-playing');
             }
         });
-        
+
         elements.previewVideo.addEventListener('pause', function() {
             const modalBtn = document.getElementById('modalPlayBtnContainer');
             if (modalBtn) {
@@ -827,15 +798,12 @@ sortArchiveData(currentSort);
     function initVideoModal() {
         if (!elements.previewContainer || !elements.previewVideo) return;
 
-        // ✅ MODAL PLAY BUTTON KLİK
         document.addEventListener('click', (e) => {
-            // ✅ Yeni modal play button
             if (e.target.closest('#modalPlayBtnContainer')) {
                 e.stopPropagation();
                 toggleModalPlay();
             }
-            
-            // Köhnə play/pause button (custom controls)
+
             if (e.target.closest('#playPauseBtn')) {
                 e.stopPropagation();
                 togglePlay();
@@ -847,20 +815,13 @@ sortArchiveData(currentSort);
         });
 
         elements.previewVideo.addEventListener('click', togglePlay);
-        elements.previewVideo.addEventListener('play', function() {
-            updatePlayButtonUI();
-            // İkonlar avtomatik dəyişəcək
-        });
-        elements.previewVideo.addEventListener('pause', function() {
-            updatePlayButtonUI();
-            // İkonlar avtomatik dəyişəcək
-        });
+        elements.previewVideo.addEventListener('play', updatePlayButtonUI);
+        elements.previewVideo.addEventListener('pause', updatePlayButtonUI);
         elements.previewVideo.addEventListener('ended', () => {
             elements.previewVideo.pause();
             elements.previewVideo.currentTime = 0;
         });
 
-        // ✅ Play/Pause ikonlarını init et
         initPlayPauseIcons();
 
         elements.previewVideo.addEventListener('timeupdate', () => {
@@ -937,22 +898,22 @@ sortArchiveData(currentSort);
     /* ============================================================
        14. DİGƏR LİNKLƏR
        ============================================================ */
-    
+
     function setupOtherLinks() {
         const internalLinks = document.querySelectorAll('a:not([href^="#"]):not([target="_blank"]):not(.center-logo)');
-        
+
         internalLinks.forEach(link => {
             if (link.closest('.mobile-menu')) return;
 
             link.addEventListener('click', function(e) {
                 const href = this.getAttribute('href');
-                
+
                 if (!href) return;
                 if (href.startsWith('mailto') || href.startsWith('tel')) return;
-                
+
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 navigateWithTransition(href);
             });
         });
@@ -965,14 +926,14 @@ sortArchiveData(currentSort);
     (function() {
         let lastScrollY = 0;
         let ticking = false;
-        
+
         function handleScroll() {
             const currentScrollY = window.scrollY;
-            
+
             const logo = document.querySelector('.center-logo');
             const hamburger = document.querySelector('.hamburger');
             const langSelector = document.querySelector('.lang-selector');
-            
+
             if (currentScrollY > 100 && currentScrollY > lastScrollY) {
                 if (logo) logo.classList.add('hide-on-scroll');
                 if (hamburger) hamburger.classList.add('hide-on-scroll');
@@ -983,37 +944,111 @@ sortArchiveData(currentSort);
                 if (hamburger) hamburger.classList.remove('hide-on-scroll');
                 if (langSelector) langSelector.classList.remove('hide-on-scroll');
             }
-            
+
             lastScrollY = currentScrollY;
             ticking = false;
         }
-        
+
         function requestScrollTick() {
             if (!ticking) {
                 window.requestAnimationFrame(handleScroll);
                 ticking = true;
             }
         }
-        
+
         window.addEventListener('scroll', requestScrollTick, { passive: true });
-        
-        console.log('✅ Scroll hide/show initialized!');
     })();
 
     /* ============================================================
-       16. INITIALIZATION
+       16. SORTING (dropdown) - 'Default' seçimi HTML dəyişmədən əlavə olunur
+       ============================================================ */
+
+    function initArchiveSorting() {
+        const sortSelect = document.getElementById('archiveSort');
+        if (!sortSelect) return;
+
+        // Gizli <select>-ə 'default' seçimini əlavə et (yoxdursa)
+        if (!sortSelect.querySelector('option[value="default"]')) {
+            const opt = document.createElement('option');
+            opt.value = 'default';
+            opt.textContent = 'Default';
+            sortSelect.insertBefore(opt, sortSelect.firstChild);
+        }
+        sortSelect.value = 'default';
+
+        sortSelect.addEventListener('change', function () {
+            sortArchiveData(this.value);
+        });
+
+        // Görünən custom dropdown
+        const wrapper = document.getElementById('customSelectWrapper');
+        const trigger = document.getElementById('customSelectTrigger');
+        const optionsBox = document.getElementById('customSelectOptions');
+        if (!wrapper || !trigger || !optionsBox) return;
+
+        const triggerLabel = trigger.querySelector('span');
+
+        // Custom dropdown-a 'Default' əlavə et (yoxdursa) və seçili et
+        if (!optionsBox.querySelector('.custom-option[data-value="default"]')) {
+            optionsBox.querySelectorAll('.custom-option').forEach(o => o.classList.remove('selected'));
+
+            const defOpt = document.createElement('div');
+            defOpt.className = 'custom-option selected';
+            defOpt.setAttribute('data-value', 'default');
+            defOpt.textContent = 'Default';
+            optionsBox.insertBefore(defOpt, optionsBox.firstChild);
+        }
+        if (triggerLabel) triggerLabel.textContent = 'Default';
+
+        const optionEls = optionsBox.querySelectorAll('.custom-option');
+
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            wrapper.classList.toggle('open');
+        });
+
+        optionEls.forEach(function (opt) {
+            opt.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const value = opt.getAttribute('data-value');
+
+                if (triggerLabel) triggerLabel.textContent = opt.textContent;
+                optionEls.forEach(function (o) { o.classList.remove('selected'); });
+                opt.classList.add('selected');
+
+                sortSelect.value = value;
+                wrapper.classList.remove('open');
+                sortArchiveData(value);
+            });
+        });
+
+        document.addEventListener('click', function (e) {
+            if (!wrapper.contains(e.target)) {
+                wrapper.classList.remove('open');
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                wrapper.classList.remove('open');
+            }
+        });
+    }
+
+    /* ============================================================
+       17. INITIALIZATION
        ============================================================ */
 
     async function init() {
         await loadTranslations();
         initPageTransition();
         initLogoClick();
+        initArchiveSorting();      // dropdown əvvəl hazırlanır ki, 'default' seçili olsun
         initLanguageSelector();
         initScrollReveal();
         initVideoModal();
         loadArchiveData();
         setupOtherLinks();
-        initArchiveSorting();
     }
 
     if (document.readyState === 'loading') {
@@ -1022,56 +1057,4 @@ sortArchiveData(currentSort);
         init();
     }
 
-function initArchiveSorting() {
-    const sortSelect = document.getElementById('archiveSort');
-    if (!sortSelect) return;
-
-    sortSelect.addEventListener('change', function () {
-        sortArchiveData(this.value);
-    });
-
-    // ✅ CUSTOM (görünən) DROPDOWN-un işə salınması
-    const wrapper = document.getElementById('customSelectWrapper');
-    const trigger = document.getElementById('customSelectTrigger');
-    const optionsBox = document.getElementById('customSelectOptions');
-    if (!wrapper || !trigger || !optionsBox) return;
-
-    const triggerLabel = trigger.querySelector('span');
-    const optionEls = optionsBox.querySelectorAll('.custom-option');
-
-    trigger.addEventListener('click', function (e) {
-        e.stopPropagation();
-        wrapper.classList.toggle('open');
-    });
-
-    optionEls.forEach(function (opt) {
-        opt.addEventListener('click', function (e) {
-            e.stopPropagation();
-            const value = opt.getAttribute('data-value');
-
-            if (triggerLabel) triggerLabel.textContent = opt.textContent;
-            optionEls.forEach(function (o) { o.classList.remove('selected'); });
-            opt.classList.add('selected');
-
-            sortSelect.value = value;
-            wrapper.classList.remove('open');
-            sortArchiveData(value);
-        });
-    });
-
-    document.addEventListener('click', function (e) {
-        if (!wrapper.contains(e.target)) {
-            wrapper.classList.remove('open');
-        }
-    });
-
-    document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
-            wrapper.classList.remove('open');
-        }
-    });
-}
-}
-
-
-)();
+})();
