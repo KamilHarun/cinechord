@@ -110,14 +110,16 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
                         class="stage-video stage-video-bg"
                         src="${posterUrl}"
                         alt="Backstage Poster"
-                        loading="eager"
+                        loading="${i === 0 ? 'eager' : 'lazy'}"
+                        ${i === 0 ? 'fetchpriority="high"' : ''}
                     >
 
                     <img
                         class="stage-video stage-video-fg"
                         src="${posterUrl}"
                         alt="Backstage Poster"
-                        loading="eager"
+                        loading="${i === 0 ? 'eager' : 'lazy'}"
+                        ${i === 0 ? 'fetchpriority="high"' : ''}
                     >
 
                     <div class="poster-caption">
@@ -133,6 +135,25 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
 
             stage.appendChild(panel);
         });
+
+        // Posterlər ardıcıl yüklənir (biri qurtaranda növbəti başlayır): telefonda hamısı eyni anda
+        // yüklənib şəbəkəni doldurmasın, birinci poster tez görünsün
+        const urls = items.map(it => it.posterUrl).filter(Boolean);
+        let k = 1;
+        const next = () => {
+            if (k >= urls.length) return;
+            const im = new Image();
+            im.onload = im.onerror = () => setTimeout(next, 150);
+            im.src = urls[k++];
+        };
+        const first = stage.querySelector('.video-panel .stage-video-fg');
+        if (first && !first.complete) {
+            first.addEventListener('load', next, { once: true });
+            first.addEventListener('error', next, { once: true });
+            setTimeout(next, 8000);       // ehtiyat: birinci gec gəlirsə də növbəti başlasın
+        } else {
+            next();
+        }
     }
 
     function buildClipsFromItems(items) {

@@ -290,6 +290,8 @@
     function initMenuAtoms() {
         const btn = document.querySelector('.hamburger');
         if (!btn || document.querySelector('canvas.hb-atoms')) return;
+        // telefon/planşet (hover yoxdur): MENU / CLOSE altındakı atom xətti göstərilmir
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         const cv = document.createElement('canvas');
         cv.className = 'hb-atoms';
         cv.style.cssText = 'position:fixed;z-index:30001;pointer-events:none;display:block;left:0;top:0;width:10px;height:22px;';

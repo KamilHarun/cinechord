@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Main JavaScript
-   Version: 7.0 - EN / AZ / RU + VIDEO LOGO + FIXES
+   Version: 7.1 - + MENU hover atomları (desktop)
    ============================================================ */
 
 (function() {
@@ -1057,6 +1057,68 @@
     }
 
     /* ============================================================
+       16.5 MENU DÜYMƏSİ: hover-də atomlardan yaranan xətt (digər səhifələrlə eyni)
+       ============================================================ */
+
+    function initMenuAtoms() {
+        const btn = document.querySelector('.hamburger');
+        if (!btn || document.querySelector('canvas.hb-atoms')) return;
+        // telefon/planşet (hover yoxdur): MENU / CLOSE altındakı atom xətti göstərilmir
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+        const cv = document.createElement('canvas');
+        cv.className = 'hb-atoms';
+        cv.style.cssText = 'position:fixed;z-index:30001;pointer-events:none;display:block;left:0;top:0;width:10px;height:22px;';
+        document.body.appendChild(cv);
+        const place = () => {
+            const r = btn.getBoundingClientRect();
+            cv.style.left = (r.left + 15) + 'px';
+            cv.style.top = (r.bottom - 22) + 'px';
+            cv.style.width = Math.max(10, r.width - 30) + 'px';
+        };
+        const cx = cv.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        let W = 0, H = 0, atoms = [], p = 0, hover = false, last = performance.now(), run = false, tt = 0;
+        const build = () => {
+            place();
+            W = cv.clientWidth; H = cv.clientHeight;
+            cv.width = W * dpr; cv.height = H * dpr;
+            cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            const n = Math.max(9, Math.round(W / 8));
+            atoms = Array.from({ length: n }, (_, i) => ({
+                x: 3 + i * (W - 6) / (n - 1), y: H / 2,
+                ox: (Math.random() - .5) * 46, oy: (Math.random() - .5) * 30,
+                r: i % 3 === 0 ? 1.9 : 1.2, ph: Math.random() * 6.283, d: i / n * 0.35
+            }));
+        };
+        const frame = now => {
+            const dt = Math.min(0.05, (now - last) / 1000); last = now; tt += dt;
+            place();
+            p += ((hover ? 1 : 0) - p) * (1 - Math.exp(-(hover ? 5 : 7) * dt));
+            cx.clearRect(0, 0, W, H);
+            if (p > 0.004) {
+                const pts = atoms.map(a => {
+                    const k = Math.max(0, Math.min(1, (p - a.d) / (1 - a.d)));
+                    const e = 1 - Math.pow(1 - k, 3), w = Math.sin(tt * 1.6 + a.ph);
+                    return { x: a.x + a.ox * (1 - e) + w * 1.4 * e, y: a.y + a.oy * (1 - e) + Math.cos(tt * 1.3 + a.ph) * 1.8 * e, r: a.r, al: k };
+                });
+                cx.lineWidth = 0.8;
+                for (let i = 0; i < pts.length - 1; i++) {
+                    cx.strokeStyle = 'rgba(255,255,255,' + (0.75 * Math.min(pts[i].al, pts[i + 1].al)) + ')';
+                    cx.beginPath(); cx.moveTo(pts[i].x, pts[i].y); cx.lineTo(pts[i + 1].x, pts[i + 1].y); cx.stroke();
+                }
+                pts.forEach(q => { cx.fillStyle = 'rgba(255,255,255,' + q.al + ')'; cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, 6.283); cx.fill(); });
+            }
+            if (hover || p > 0.004) requestAnimationFrame(frame); else run = false;
+        };
+        const go = () => { if (!run) { run = true; last = performance.now(); requestAnimationFrame(frame); } };
+        btn.addEventListener('mouseenter', () => { if (!W) build(); hover = true; go(); });
+        btn.addEventListener('mouseleave', () => { hover = false; go(); });
+        btn.addEventListener('focus', () => { if (!W) build(); hover = true; go(); });
+        btn.addEventListener('blur', () => { hover = false; go(); });
+        window.addEventListener('resize', () => { W = 0; });
+    }
+
+    /* ============================================================
        17. INITIALIZATION
        ============================================================ */
 
@@ -1072,6 +1134,7 @@
         initEscapeClose();         // əvvəl heç yerdən çağırılmırdı — Escape modalı bağlamırdı
         loadArchiveData();
         setupOtherLinks();
+        try { initMenuAtoms(); } catch (err) { console.warn('menu atoms', err); }
     }
 
     if (document.readyState === 'loading') {

@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Stylesheet
-   Version: 7.0 - EN / AZ / RU + VIDEO LOGO (contact ilə eyni)
+   Version: 7.1 - mobil: loqo/qlob/MENU eyni xətt, hover atomları yoxdur
    ============================================================ */
 
 /* ============================================================
@@ -1263,13 +1263,6 @@ body.lang-ru .menu-contact-info a {
    14. RESPONSIVE - MOBILE (768px)
    ============================================================ */
 @media (max-width: 768px) {
-    .lang-selector {
-        top: 29px !important;
-        right: 125px !important;
-        left: auto !important;
-        z-index: 30001;
-    }
-
     .lang-globe-btn {
         padding: 8px 6px;
         gap: 8px;
@@ -1434,7 +1427,7 @@ body.lang-ru .menu-contact-info a {
 
     /* LOGO (video) */
     .center-logo {
-        top: 15px;
+        top: 8px;
         left: 20px;
     }
 
@@ -1622,12 +1615,12 @@ body.lang-ru .menu-contact-info a {
    ============================================================ */
 @media (max-width: 480px) {
     .center-logo {
-        top: 12px;
-        left: 15px;
+        top: 3px;
+        left: 28px;
     }
 
     .center-logo .logo-video {
-        --logo-w: 120px;
+        --logo-w: 150px;
         --logo-shift-x: 0.38;
         --logo-shift-y: 0.06;
     }
@@ -2039,4 +2032,70 @@ body.lang-ru .custom-option {
     .archive-table thead .year-col {
         width: auto;
     }
+}
+
+/* ============================================================
+   20. MOBİL: loqo + qlob + MENU eyni xəttdə (digər səhifələrlə eyni)
+   ============================================================ */
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; min-height: 34px !important; height: 34px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+}
+
+/* telefon: MENU/CLOSE altındakı hover atomları yoxdur */
+@media (hover: none), (max-width: 900px) {
+    canvas.hb-atoms { display: none !important; }
+}
+
+/* telefon: səlis scroll, 100% hündürlük atlamasın */
+@media (max-width: 900px) {
+    html, body { height: auto; scroll-behavior: auto; }
+}
+
+
+
+
+
+
+
+/* ============================================================
+   HEADER: home ilə eyni (MENU xətləri yox, hover-də atom xətti;
+   qlobus daim fırlanır). Atom xətti contact.js-dədir.
+   ============================================================ */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.lang-option.active { background: rgba(255, 255, 255, 0.08); }
+.lang-option.active .lang-code { color: #fff; }
+.lang-option.active .lang-name { color: rgba(255, 255, 255, 0.85); }
+.lang-check { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
 }

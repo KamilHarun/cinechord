@@ -2817,3 +2817,23 @@ html body:not(.menu-is-open):not(.menu-open) .hamburger {
     .contact-section-adjustment .contact-block { grid-template-columns: 1fr 24px; padding: 16px 0; }
     .contact-section-adjustment .contact-value { font-size: 17px; }
 }
+
+
+/* mobil: kateqoriya yazısı və dəyər eyni sətirdən sola düzülür */
+@media (max-width: 768px) {
+    .contact-section-adjustment .contact-category,
+    .contact-section-adjustment .contact-value { text-align: left; justify-self: start; }
+}
+
+
+/* ============================================================
+   MOBİL: hero-dan sonrakı boş məsafə azaldıldı; MENU/CLOSE atomları yoxdur
+   ============================================================ */
+@media (hover: none), (max-width: 900px) {
+    canvas.hb-atoms { display: none !important; }
+}
+@media (max-width: 768px) {
+    .video-section { height: 56vh !important; height: 56svh !important; min-height: 340px; }
+    .content-section { padding-top: 0 !important; }
+    .why-row { padding-top: 40px !important; }
+}
