@@ -1702,3 +1702,15 @@ body.lang-az .services-title:hover span { transform: none !important; }
 .chat-video-container { margin-bottom: 0 !important; }
 
 .container { padding-bottom: 0 !important; }
+
+
+/* telefon: scroll zamanı yuxarıdakı narıncı xətt göstərilmir; MENU/CLOSE altındakı atomlar da yoxdur;
+   brauzer paneli hərəkət edəndə səhifə atmasın */
+@media (max-width: 900px), (hover: none) {
+    .progress-bar-top { display: none !important; }
+    canvas.hb-atoms { display: none !important; }
+}
+@media (max-width: 900px), (pointer: coarse) {
+    html, body { height: auto !important; min-height: 100%; scroll-behavior: auto !important; }
+    .chat-section, .chat-video-container { touch-action: pan-y; }
+}

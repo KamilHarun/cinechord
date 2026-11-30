@@ -2677,3 +2677,10 @@ body.lang-az .chat-title, body.lang-az .chat-cta-button { font-family: 'Montserr
     .chat-section, .chat-video-container { touch-action: pan-y; }
     .chat-atoms { will-change: auto; }
 }
+
+
+/* telefon: scroll zamanı yuxarıdakı narıncı xətt göstərilmir; MENU/CLOSE altındakı atomlar da yoxdur */
+@media (max-width: 900px), (hover: none) {
+    .progress-bar-top { display: none !important; }
+    canvas.hb-atoms { display: none !important; }
+}

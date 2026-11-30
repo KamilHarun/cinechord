@@ -110,14 +110,14 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
                         class="stage-video stage-video-bg"
                         src="${posterUrl}"
                         alt="Backstage Poster"
-                        loading="${i === 0 ? 'eager' : 'lazy'}"
+                        loading="eager"
                     >
 
                     <img
                         class="stage-video stage-video-fg"
                         src="${posterUrl}"
                         alt="Backstage Poster"
-                        loading="${i === 0 ? 'eager' : 'lazy'}"
+                        loading="eager"
                     >
 
                     <div class="poster-caption">
@@ -575,8 +575,9 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
             return rect.top <= 1 && rect.top >= -totalScrollNeeded - 1;
         }
 
+        const COARSE_PTR = window.matchMedia('(pointer: coarse)').matches;
         function scheduleAutoPlay() {
-            if (prefersReducedMotion) return;
+            if (prefersReducedMotion || COARSE_PTR) return;   // telefonda avtomatik keçid yoxdur: yalnız əl ilə
             clearTimeout(autoPlayTimer);
             autoPlayTimer = setTimeout(autoPlayStep, AUTO_PLAY_HOLD);
         }
@@ -671,92 +672,59 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
 
 
         // ============================================================
-        // MOBILE TOUCH SNAP
-        // Native scrolling disabled while CineStage is active
+        // MOBİL SWIPE: barmaq azca sürüşən kimi növbəti/əvvəlki panelə keçir (home ilə eyni məntiq).
+        // Toxunuş yalnız şaquli sürüşdürmədə bloklanır; düymə/link toxunuşlarına qarışmır.
         // ============================================================
 
-        let touchStartY = 0;
-        let touchActive = false;
+        const TOUCH_DUR = 750;
+        const TOL = 60;   // iOS rubber-band: ekran bir az yuxarı/aşağı dartılıbsa belə aralıqda say
+        const T = { y: 0, x: 0, axis: null, on: false, done: false };
 
-        stage.addEventListener('touchstart', (e) => {
-
-            if (!e.touches.length) return;
-
+        const nearRange = () => {
             const rect = wrapper.getBoundingClientRect();
+            return rect.top <= TOL && rect.top >= -(totalScrollNeeded) - TOL;
+        };
 
-            const inRange =
-                rect.top <= 1 &&
-                rect.top >= -(totalScrollNeeded) - 1;
-
-            if (!inRange) {
-                touchActive = false;
-                return;
-            }
-
-            touchActive = true;
-            touchStartY = e.touches[0].clientY;
-
+        document.addEventListener('touchstart', (e) => {
+            T.on = false;
+            if (e.touches.length !== 1) return;
+            if (document.body.classList.contains('menu-is-open')) return;
+            const modal = document.getElementById('previewContainer');
+            if (modal && modal.classList.contains('active')) return;
+            if (e.target.closest && e.target.closest('.hamburger, .lang-selector, .center-logo, .mobile-menu, .preview-container, .hero-next-link, .poster-play, a, button, input')) return;
+            if (!nearRange()) return;
+            T.y = e.touches[0].clientY; T.x = e.touches[0].clientX;
+            T.axis = null; T.done = false; T.on = true;
+            scheduleAutoPlay();
         }, { passive: true });
 
-
-        stage.addEventListener('touchmove', (e) => {
-
-            if (!touchActive) return;
-
-            // Telefonun native scroll-unu tam blokla
-            e.preventDefault();
-
-        }, { passive: false });
-
-
-        stage.addEventListener('touchend', (e) => {
-
-            if (!touchActive) return;
-
-            touchActive = false;
-
-            if (isAnimating) return;
-            if (!e.changedTouches.length) return;
-
-            const touchEndY = e.changedTouches[0].clientY;
-            const deltaY = touchStartY - touchEndY;
-
-            // Kiçik hərəkətləri ignore et
-            if (Math.abs(deltaY) < 40) return;
-
-            const rect = wrapper.getBoundingClientRect();
-
-            const inRange =
-                rect.top <= 1 &&
-                rect.top >= -(totalScrollNeeded) - 1;
-
-            if (!inRange) return;
+        document.addEventListener('touchmove', (e) => {
+            if (!T.on) return;
+            const q = e.touches[0];
+            const dy = q.clientY - T.y, dx = q.clientX - T.x;
+            if (!T.axis) {
+                if (Math.abs(dy) < 10 && Math.abs(dx) < 10) return;
+                T.axis = Math.abs(dy) >= Math.abs(dx) ? 'v' : 'h';
+            }
+            if (T.axis !== 'v') return;
+            if (e.cancelable) e.preventDefault();     // yalnız şaquli sürüşdürmədə brauzerin öz scroll-u dayanır
+            if (T.done || isAnimating) return;
+            if (Math.abs(dy) < 14) return;
+            T.done = true;
 
             const perPanel = getScrollPerPanel();
             const progress = getCurrentProgress();
-
-            if (deltaY > 0) {
-
-                // SWIPE UP → NEXT PANEL
-                if (progress >= totalScrollNeeded - BOUNDARY_EPS) {
-                    return;
-                }
-
-                const target = getNextBoundaryDown(progress, perPanel);
-                animateScrollBy(target - progress);
-
-            } else {
-
-                // SWIPE DOWN → PREVIOUS PANEL
-                if (progress <= BOUNDARY_EPS) {
-                    return;
-                }
-
-                const target = getNextBoundaryUp(progress, perPanel);
-                animateScrollBy(target - progress);
+            if (dy < 0) {                                           // yuxarı sürüşdürmə → növbəti panel
+                if (progress >= totalScrollNeeded - BOUNDARY_EPS) return;
+                animateScrollBy(getNextBoundaryDown(progress, perPanel) - progress, TOUCH_DUR);
+            } else {                                                // aşağı sürüşdürmə → əvvəlki panel
+                if (progress <= BOUNDARY_EPS) return;
+                animateScrollBy(getNextBoundaryUp(progress, perPanel) - progress, TOUCH_DUR);
             }
+        }, { passive: false });
 
-        }, { passive: true });
+        document.addEventListener('touchend', () => { T.on = false; }, { passive: true });
+        document.addEventListener('touchcancel', () => { T.on = false; }, { passive: true });
 
     }
 
@@ -1230,6 +1198,8 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
     function initMenuAtoms() {
         const btn = document.querySelector('.hamburger');
         if (!btn || document.querySelector('canvas.hb-atoms')) return;
+        // telefon/planşet (hover yoxdur): MENU / CLOSE altındakı atom xətti göstərilmir
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         const cv = document.createElement('canvas');
         cv.className = 'hb-atoms';
         cv.style.cssText = 'position:fixed;z-index:30001;pointer-events:none;display:block;left:0;top:0;width:10px;height:22px;';

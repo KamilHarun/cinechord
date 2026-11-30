@@ -771,10 +771,16 @@
                         d[i] = r * k; d[i + 1] = g * k; d[i + 2] = b * k; d[i + 3] = a;
                     }
                     cx.putImageData(img, 0, 0);
-                    if (!shown) { shown = true; v.style.opacity = '0'; }   // video yalnız ilk kadr çəkiləndən sonra gizlənir
+                    if (!shown) { shown = true; v.style.setProperty('clip-path', 'inset(100%)', 'important'); }   // video yalnız ilk kadr çəkiləndən sonra gizlənir (opacity-ə səhifə skriptləri toxunur)
                 } catch (err) { cv.remove(); cancelAnimationFrame(raf); raf = 0; }  // canvas olmasa: video olduğu kimi qalır
             };
-            const loop = () => { draw(); raf = requestAnimationFrame(loop); };
+            let lastOp = '';
+            const loop = () => {
+                draw();
+                const op = getComputedStyle(v).opacity;      // səhifə skripti (gsap) videonun opacity-sini dəyişirsə, canvas da ona uyğun olur
+                if (op !== lastOp) { cv.style.opacity = op; lastOp = op; }
+                raf = requestAnimationFrame(loop);
+            };
             loop();
             window.addEventListener('resize', () => { lastT = -1; });
         });

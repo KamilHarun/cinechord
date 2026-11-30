@@ -2644,3 +2644,35 @@ body.menu-is-open .center-logo {
 
 /* "play" hover-də böyümür: effekt atomlardadır (hərf xətləri ilə üst-üstə düşsün) */
 .poster-play:hover { transform: translate(-50%, -50%); }
+
+
+/* ================================================================
+   MOBİL DÜZƏLİŞLƏR
+   ================================================================ */
+
+/* panel arxası həmişə qara: poster yüklənənə qədər başlıq/effektlər görünməsin */
+.video-panel { background: #0B0B0B; }
+
+html, body { overscroll-behavior: none; }
+
+@media (hover: none), (max-width: 900px) {
+    canvas.hb-atoms { display: none !important; }
+}
+
+/* loqo: telefonda home ilə eyni ölçü və xətt */
+@media (max-width: 768px) {
+    .center-logo { top: 8px; left: 20px; }
+    .center-logo .logo-video {
+        --logo-w: clamp(150px, 32vw, 200px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+}
+@media (max-width: 480px) {
+    .center-logo { top: 3px; left: 28px; }
+    .center-logo .logo-video {
+        --logo-w: 150px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+}

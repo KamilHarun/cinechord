@@ -798,6 +798,8 @@
     function initMenuAtoms() {
         const btn = document.querySelector('.hamburger');
         if (!btn || document.querySelector('canvas.hb-atoms')) return;
+        // telefon/planşet (hover yoxdur): MENU / CLOSE altındakı atom xətti göstərilmir
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         const cv = document.createElement('canvas');
         cv.className = 'hb-atoms';
         cv.style.cssText = 'position:fixed;z-index:30001;pointer-events:none;display:block;left:0;top:0;width:10px;height:22px;';
@@ -990,7 +992,7 @@
             return { font, f, chars, x0, x1, y0, y1, R: Math.max(70, Math.min(260, sw / chars.length * 1.8)) };
         };
 
-        const st = { px: -9999, py: -9999, out: true, sx: -9999, sy: -9999, mvx: 0, mvy: 0, en: 0, bt: 0, ct: 0, lastT: 0, lastX: 0, lastY: 0 };
+        const st = { px: -9999, py: -9999, out: true, sx: -9999, sy: -9999, mvx: 0, mvy: 0, vx: 0, vy: 0, en: 0, bt: 0, ct: 0, lastT: 0, lastX: 0, lastY: 0 };
         const HS = new Map();
         const DASH = [[[56, 105], p => -p], [[18, 70], p => p * 0.7 + 60]];
         let run = false, last = performance.now(), dirty = false;
@@ -1051,8 +1053,8 @@
             buildField(h, it);
             const ox = it.x0, oy = it.y0, sxr = st.sx - ox, syr = st.sy - oy;
             const pos = [], vr = R * 1.2;
-            const spd = Math.hypot(st.mvx, st.mvy), ux = spd > 1 ? st.mvx / spd : 0, uy = spd > 1 ? st.mvy / spd : 0;
-            const sm = Math.min(0.32, Math.max(0, (spd - 120) / 1800)) * act * act;
+            const spd = Math.min(700, Math.hypot(st.vx, st.vy)), ux = spd > 1 ? st.vx / Math.hypot(st.vx, st.vy) : 0, uy = spd > 1 ? st.vy / Math.hypot(st.vx, st.vy) : 0;
+            const sm = Math.min(0.2, Math.max(0, (spd - 120) / 2200)) * act * act * act;
             const K = 30, C = 5.2, steps = 2, hs = dt / steps, lim = R * 0.55;
             for (let n = 0; n < h.atoms.length; n++) {
                 const a = h.atoms[n];
@@ -1113,6 +1115,8 @@
 
             const sp = Math.hypot(st.mvx, st.mvy);
             if (now - st.lastT > 90) { st.mvx *= Math.exp(-4 * dt); st.mvy *= Math.exp(-4 * dt); }
+            // kursor sürətinin təsiri yavaş-yavaş artır: video üstündən sürətlə gələndə atomlar atılmasın
+            st.vx += (st.mvx - st.vx) * damp(1.6, dt); st.vy += (st.mvy - st.vy) * damp(1.6, dt);
             const tg = Math.min(2, sp / 700);
             st.en += (tg - st.en) * damp(1.6, dt);
             // sürət kursordan asılı olub kəskin sıçramasın: sabit axın + yüngül əlavə
@@ -1180,8 +1184,15 @@
             });
         };
 
+        const COARSE = window.matchMedia('(pointer: coarse)').matches;
+        let lastScroll = 0;
+        if (COARSE) window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+        let geoT = 0, gbx = 0, gby = 0, gR0 = 65;
+
         const frame = (now) => {
             if (!run) return;
+            // telefonda barmaqla scroll edərkən çəkmə dayanır: scroll heç vaxt atomlara görə ləngimir
+            if (COARSE && now - lastScroll < 160) { last = now; requestAnimationFrame(frame); return; }
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
             cx.clearRect(0, 0, W, H);
 
@@ -1190,8 +1201,12 @@
             // düymənin mərkəzi (canvas koordinatlarında)
             let bx = W / 2, by = H / 2, R0 = 65;
             if (btn) {
-                const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
-                bx = b.left - r.left + b.width / 2; by = b.top - r.top + b.height / 2; R0 = b.width / 2;
+                if (!geoT || now - geoT > (COARSE ? 1500 : 0)) {   // telefonda hər kadrda layout oxunmur
+                    const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
+                    gbx = b.left - r.left + b.width / 2; gby = b.top - r.top + b.height / 2; gR0 = b.width / 2;
+                    geoT = now;
+                }
+                bx = gbx; by = gby; R0 = gR0;
             }
 
             for (const a of atoms) {
@@ -1278,7 +1293,12 @@
             }
         });
         box.addEventListener('mouseleave', () => { m.in = false; m.sx = -9999; hot = false; if (btn) btn.style.translate = ''; });
-        window.addEventListener('resize', () => { build(); });
+        let lastW = window.innerWidth, rzT = 0;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === lastW) return;       // yalnız brauzer paneli hərəkət edib: yenidən qurma
+            lastW = window.innerWidth;
+            clearTimeout(rzT); rzT = setTimeout(build, 200);
+        });
     }
 
     /* ---------- Ağır (inertia) scroll ---------- */
