@@ -1817,14 +1817,31 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             hpWheel(e);
         }, { passive: false, capture: true });
 
-        // telefonda swipe
-        let sx = null;
-        hp.host.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive: true });
-        hp.host.addEventListener('touchend', e => {
-            if (sx == null) return;
-            const dx = e.changedTouches[0].clientX - sx; sx = null;
-            if (Math.abs(dx) > 50) hpGo(dx < 0 ? 1 : -1);
+        // telefonda swipe: tam avtomatik — barmaq azca sürüşən kimi poster özü dəyişir (yuxarı/sol = növbəti, aşağı/sağ = əvvəlki)
+        const T = { x: 0, y: 0, axis: null, on: false, done: false };
+        hp.host.addEventListener('touchstart', e => {
+            if (e.touches.length !== 1 || hpPreviewOpen()) { T.on = false; return; }
+            const q = e.touches[0];
+            T.x = q.clientX; T.y = q.clientY; T.axis = null; T.on = true; T.done = false;
         }, { passive: true });
+        hp.host.addEventListener('touchmove', e => {
+            if (!T.on) return;
+            const q = e.touches[0];
+            const dx = q.clientX - T.x, dy = q.clientY - T.y;
+            if (!T.axis) {
+                if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+                T.axis = Math.abs(dy) >= Math.abs(dx) ? 'v' : 'h';
+            }
+            if (T.axis === 'v') e.preventDefault();
+            if (T.done) return;
+            const d = T.axis === 'v' ? dy : dx;
+            if (Math.abs(d) >= 14) {
+                T.done = true;
+                if (!hpG.on) hpGo(d < 0 ? 1 : -1);
+            }
+        }, { passive: false });
+        hp.host.addEventListener('touchend', () => { T.on = false; }, { passive: true });
+        hp.host.addEventListener('touchcancel', () => { T.on = false; }, { passive: true });
     }
 
     // Konsoldan idarə üçün

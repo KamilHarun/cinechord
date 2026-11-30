@@ -728,9 +728,21 @@
         };
     }
 
+    // loqo videosunun qara fonunu şəffaflaşdırır (parlaqlıq -> alfa); alfa dəstəkləməyən brauzerlərdə (iPhone) qara kvadrat qalmır
+    function injectLogoFilter() {
+        if (document.getElementById('cc-logo-luma')) return;
+        const s = document.createElement('div');
+        s.setAttribute('aria-hidden', 'true');
+        s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+        s.innerHTML = '<svg width="0" height="0" focusable="false"><filter id="cc-logo-luma" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' +
+            '<feColorMatrix type="matrix" values="1.6 0 0 0 0  0 1.6 0 0 0  0 0 1.6 0 0  0.6 1.1 0.2 0 -0.05"/></filter></svg>';
+        document.body.appendChild(s);
+    }
+
+    function boot() { injectLogoFilter(); init(); }
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', boot);
     } else {
-        init();
+        boot();
     }
 })();

@@ -1535,8 +1535,15 @@
             });
         };
 
+        const COARSE = window.matchMedia('(pointer: coarse)').matches;
+        let lastScroll = 0;
+        if (COARSE) window.addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+        let geoT = 0, gbx = 0, gby = 0, gR0 = 65;
+
         const frame = (now) => {
             if (!run) return;
+            // telefonda barmaqla scroll edərkən çəkmə dayanır: scroll heç vaxt atomlara görə ləngimir
+            if (COARSE && now - lastScroll < 160) { last = now; requestAnimationFrame(frame); return; }
             const dt = Math.min(0.05, (now - last) / 1000); last = now;
             cx.clearRect(0, 0, W, H);
 
@@ -1545,8 +1552,12 @@
             // düymənin mərkəzi (canvas koordinatlarında)
             let bx = W / 2, by = H / 2, R0 = 65;
             if (btn) {
-                const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
-                bx = b.left - r.left + b.width / 2; by = b.top - r.top + b.height / 2; R0 = b.width / 2;
+                if (!geoT || now - geoT > (COARSE ? 1500 : 0)) {   // telefonda hər kadrda layout oxunmur
+                    const b = btn.getBoundingClientRect(), r = box.getBoundingClientRect();
+                    gbx = b.left - r.left + b.width / 2; gby = b.top - r.top + b.height / 2; gR0 = b.width / 2;
+                    geoT = now;
+                }
+                bx = gbx; by = gby; R0 = gR0;
             }
 
             for (const a of atoms) {
@@ -1633,7 +1644,12 @@
             }
         });
         box.addEventListener('mouseleave', () => { m.in = false; m.sx = -9999; hot = false; if (btn) btn.style.translate = ''; });
-        window.addEventListener('resize', () => { build(); });
+        let lastW = window.innerWidth, rzT = 0;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === lastW) return;       // yalnız brauzer paneli hərəkət edib: yenidən qurma
+            lastW = window.innerWidth;
+            clearTimeout(rzT); rzT = setTimeout(build, 200);
+        });
     }
 
     function initChatReveal() {

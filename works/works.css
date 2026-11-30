@@ -501,7 +501,7 @@ body.lang-az .nav-btn {
 }
 
 @media (max-width: 768px) {
-    .center-logo { top: 15px; left: 20px; }
+    .center-logo { top: 8px; left: 20px; }   /* loqo MENU / dil düyməsi ilə eyni xətdə */
     .center-logo .logo-video {
         --logo-w: clamp(130px, 32vw, 190px);
         --logo-shift-x: 0.38;
@@ -511,7 +511,7 @@ body.lang-az .nav-btn {
 }
 
 @media (max-width: 480px) {
-    .center-logo { top: 12px; left: 15px; }
+    .center-logo { top: 5px; left: 15px; }
     .center-logo .logo-video {
         --logo-w: 120px;
         --logo-shift-x: 0.38;
@@ -661,7 +661,7 @@ body.lang-az .nav-btn {
     position: absolute;
     bottom: 60px;
     left: 50%;
-    transform: translateX(-50%);
+    translate: -50% 0;
     z-index: 100;
     display: flex;
     flex-direction: column;
@@ -2665,3 +2665,15 @@ body.lang-az .chat-title, body.lang-az .chat-cta-button { font-family: 'Montserr
 /* VIEW ALL WORKS bir az aşağı */
 .chat-section { margin-top: 85px; }
 @media (max-width: 768px) { .chat-section { margin-top: 60px; } }
+
+
+/* ============================================================
+   MOBİL SCROLL: brauzer paneli gizlənib-açılanda 100dvh dəyişib səhifəni
+   atdırır/dondururdu. Hündürlük sabit (svh) olur, html/body təbii hündürlüyə qayıdır.
+   ============================================================ */
+@media (max-width: 900px), (pointer: coarse) {
+    html, body { height: auto !important; min-height: 100%; scroll-behavior: auto !important; }
+    .hero-section { min-height: 100vh; min-height: 100svh; }
+    .chat-section, .chat-video-container { touch-action: pan-y; }
+    .chat-atoms { will-change: auto; }
+}

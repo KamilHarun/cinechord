@@ -1271,7 +1271,7 @@ body.lang-az .hamburger-text {
     }
 
     .center-logo {
-        top: 15px;
+        top: 8px;      /* loqo MENU / dil düyməsi ilə eyni xətdə (kiçilt = yuxarı, böyüt = aşağı) */
         left: 20px;
     }
 
@@ -1427,7 +1427,7 @@ body.lang-az .hamburger-text {
     }
 
     .center-logo {
-        top: 12px;
+        top: 5px;      /* loqo MENU / dil düyməsi ilə eyni xətdə (kiçilt = yuxarı, böyüt = aşağı) */
         left: 15px;
     }
 
@@ -1559,3 +1559,8 @@ html body:not(.menu-is-open):not(.menu-open) .hamburger {
 .loader-content, .loader-author { position: relative; z-index: 2; }
 .loader-author { position: absolute; }
 .loader-percentage { font-variant-numeric: tabular-nums; }
+
+
+/* telefon: hero-da yuxarı/aşağı sürüşdürmə posteri dəyişir (brauzer öz scroll/yeniləməsini etməsin) */
+html, body { overscroll-behavior: none; }
+.hero-section { touch-action: none; }

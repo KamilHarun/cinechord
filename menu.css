@@ -715,3 +715,28 @@ html body .fm .fa, html body .fm .fas, html body .fm .fab, html body .fm .fa-sol
 html body .fm i[class*="fa-"] {
     font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
 }
+
+
+/* ============================================================
+   MOBİL: dil düyməsi MENU ilə eyni xəttdə, sağ küncdə
+   ============================================================ */
+@media (max-width: 768px) {
+    html body .lang-selector {
+        top: 20px !important;
+        right: 112px !important;
+        height: 34px;
+        display: flex;
+        align-items: center;
+    }
+    html body .lang-selector .lang-globe-btn {
+        padding: 0 6px !important;
+        height: 34px;
+    }
+}
+
+
+/* loqo: qara kvadrat fonu şəffaf et (SVG filtri menu.js-dən gəlir) */
+html body .center-logo video.logo-video {
+    filter: url(#cc-logo-luma) !important;
+    background: transparent !important;
+}
