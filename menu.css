@@ -735,8 +735,5 @@ html body .fm i[class*="fa-"] {
 }
 
 
-/* loqo: qara kvadrat fonu şəffaf et (SVG filtri menu.js-dən gəlir) */
-html body .center-logo video.logo-video {
-    filter: url(#cc-logo-luma) !important;
-    background: transparent !important;
-}
+/* loqo: video canvas-a çəkilir (menu.js), qara fon şəffaflaşır */
+html body .center-logo video.logo-video { background: transparent !important; filter: none !important; }

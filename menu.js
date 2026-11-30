@@ -728,18 +728,56 @@
         };
     }
 
-    // loqo videosunun qara fonunu şəffaflaşdırır (parlaqlıq -> alfa); alfa dəstəkləməyən brauzerlərdə (iPhone) qara kvadrat qalmır
-    function injectLogoFilter() {
-        if (document.getElementById('cc-logo-luma')) return;
-        const s = document.createElement('div');
-        s.setAttribute('aria-hidden', 'true');
-        s.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-        s.innerHTML = '<svg width="0" height="0" focusable="false"><filter id="cc-logo-luma" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' +
-            '<feColorMatrix type="matrix" values="1.6 0 0 0 0  0 1.6 0 0 0  0 0 1.6 0 0  0.6 1.1 0.2 0 -0.05"/></filter></svg>';
-        document.body.appendChild(s);
+    // LOQO: video iPhone-da şəffaflığı göstərmir (qara kvadrat qalır). Kadrlar canvas-a çəkilir,
+    // piksellərin parlaqlığı şəffaflığa çevrilir: qara = görünmür, ağ = loqo.
+    function initLogoCanvas() {
+        document.querySelectorAll('.center-logo video.logo-video').forEach(v => {
+            if (v.dataset.ccCv) return;
+            v.dataset.ccCv = '1';
+            const host = v.parentElement;
+            const cv = document.createElement('canvas');
+            cv.className = 'logo-video-cv';
+            cv.setAttribute('aria-hidden', 'true');
+            cv.style.cssText = 'position:absolute;pointer-events:none;display:block;';
+            host.appendChild(cv);
+            const cx = cv.getContext('2d', { willReadFrequently: true });
+            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            let shown = false, lastT = -1, raf = 0;
+
+            const place = () => {
+                const w = v.offsetWidth, h = v.offsetHeight;
+                if (!w || !h) return false;
+                cv.style.left = v.offsetLeft + 'px'; cv.style.top = v.offsetTop + 'px';
+                cv.style.width = w + 'px'; cv.style.height = h + 'px';
+                const pw = Math.min(Math.round(w * dpr), v.videoWidth || 1e4), ph = Math.min(Math.round(h * dpr), v.videoHeight || 1e4);
+                if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; lastT = -1; }
+                return true;
+            };
+            const draw = () => {
+                if (v.readyState < 2 || !place()) return;
+                if (v.currentTime === lastT) return;
+                lastT = v.currentTime;
+                try {
+                    cx.clearRect(0, 0, cv.width, cv.height);
+                    cx.drawImage(v, 0, 0, cv.width, cv.height);
+                    const img = cx.getImageData(0, 0, cv.width, cv.height), d = img.data;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const r = d[i], g = d[i + 1], b = d[i + 2];
+                        const a = 0.6 * r + 1.1 * g + 0.2 * b - 13;
+                        d[i] = Math.min(255, r * 1.6); d[i + 1] = Math.min(255, g * 1.6); d[i + 2] = Math.min(255, b * 1.6);
+                        d[i + 3] = a > 255 ? 255 : (a < 0 ? 0 : a);
+                    }
+                    cx.putImageData(img, 0, 0);
+                    if (!shown) { shown = true; v.style.opacity = '0'; }   // video yalnız ilk kadr çəkiləndən sonra gizlənir
+                } catch (err) { cv.remove(); cancelAnimationFrame(raf); raf = 0; }  // canvas olmasa: video olduğu kimi qalır
+            };
+            const loop = () => { draw(); raf = requestAnimationFrame(loop); };
+            loop();
+            window.addEventListener('resize', () => { lastT = -1; });
+        });
     }
 
-    function boot() { injectLogoFilter(); init(); }
+    function boot() { initLogoCanvas(); init(); }
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', boot);
     } else {
