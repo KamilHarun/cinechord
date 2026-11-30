@@ -1427,8 +1427,8 @@ body.lang-az .hamburger-text {
     }
 
     .center-logo {
-        top: 5px;      /* loqo MENU / dil düyməsi ilə eyni xətdə (kiçilt = yuxarı, böyüt = aşağı) */
-        left: 15px;
+        top: 3px;      /* loqo MENU / dil düyməsi ilə eyni xətdə (kiçilt = yuxarı, böyüt = aşağı) */
+        left: 28px;
     }
 
     .logo-img {
@@ -1437,7 +1437,7 @@ body.lang-az .hamburger-text {
     }
 
     .center-logo .logo-video {
-        --logo-w: 120px;
+        --logo-w: 150px;   /* loqonun ölçüsü (telefon): böyüt = daha böyük */
         --logo-shift-x: 0.38;
         --logo-shift-y: 0.06;
     }

@@ -741,7 +741,8 @@
             cv.style.cssText = 'position:absolute;pointer-events:none;display:block;';
             host.appendChild(cv);
             const cx = cv.getContext('2d', { willReadFrequently: true });
-            const dpr = Math.min(2, window.devicePixelRatio || 1);
+            cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high';
+            const dpr = Math.min(3, window.devicePixelRatio || 1);
             let shown = false, lastT = -1, raf = 0;
 
             const place = () => {
@@ -761,11 +762,13 @@
                     cx.clearRect(0, 0, cv.width, cv.height);
                     cx.drawImage(v, 0, 0, cv.width, cv.height);
                     const img = cx.getImageData(0, 0, cv.width, cv.height), d = img.data;
+                    // qara fonda çəkilmiş piksel = alfa * rəng: alfa = ən parlaq kanal, rəng tam parlaqlığa qaytarılır
+                    // (solğun/nazik kənarlar olmasın); video özü şəffaflıq daşıyırsa o da nəzərə alınır
                     for (let i = 0; i < d.length; i += 4) {
-                        const r = d[i], g = d[i + 1], b = d[i + 2];
-                        const a = 0.6 * r + 1.1 * g + 0.2 * b - 13;
-                        d[i] = Math.min(255, r * 1.6); d[i + 1] = Math.min(255, g * 1.6); d[i + 2] = Math.min(255, b * 1.6);
-                        d[i + 3] = a > 255 ? 255 : (a < 0 ? 0 : a);
+                        const r = d[i], g = d[i + 1], b = d[i + 2], m = r > g ? (r > b ? r : b) : (g > b ? g : b);
+                        if (m < 6) { d[i + 3] = 0; continue; }
+                        const k = 255 / m, a = Math.min(255, m * 1.35) * (d[i + 3] / 255);
+                        d[i] = r * k; d[i + 1] = g * k; d[i + 2] = b * k; d[i + 3] = a;
                     }
                     cx.putImageData(img, 0, 0);
                     if (!shown) { shown = true; v.style.opacity = '0'; }   // video yalnız ilk kadr çəkiləndən sonra gizlənir
