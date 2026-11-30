@@ -767,6 +767,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
         easing: 'cubic-bezier(.76,0,.24,1)',   // yumşaq başlayıb yumşaq dayanır
         outShift: 100,                         // köhnə poster sola neçə % getsin (100 = düz lent kimi, 35 = parallax)
         fallbackStart: 9000,                   // "cinechord:reveal" gəlməsə, bu qədər ms sonra başlasın
+        touchDuration: 800,                    // telefonda sürüşdürmə keçidinin müddəti (ms): kiçilt = daha sürətli
         autoplay: false
     };
 
@@ -1189,12 +1190,12 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
     }
 
     // oxlar / klaviatura / klik: eyni mexanizm, tam keçid
-    function hpGo(dir, target) {
+    function hpGo(dir, target, dur) {
         if (!hp.built || hp.busy || hp.n < 2) return;
         const next = typeof target === 'number' ? target : (hp.cur + dir + hp.n) % hp.n;
         if (next === hp.cur) return;
         hpGBegin(dir, next);
-        hpGCommit(REDUCE_MOTION ? 300 : HP_OPT.duration);
+        hpGCommit(REDUCE_MOTION ? 300 : (dur || HP_OPT.duration));
     }
 
     // mouse təkəri: yığılan güc (acc) pərdəni dartır; kifayət etmirsə geri qayıdır, güclüdürsə keçid tamamlanır
@@ -1735,6 +1736,8 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
     function initMenuAtoms() {
         const btn = document.querySelector('.hamburger');
         if (!btn || document.querySelector('canvas.hb-atoms')) return;
+        // telefon/planşet (hover yoxdur): MENU altındakı atom xətti göstərilmir
+        if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         const cv = document.createElement('canvas');
         cv.className = 'hb-atoms';
         cv.style.cssText = 'position:fixed;z-index:30001;pointer-events:none;display:block;left:0;top:0;width:10px;height:22px;';
@@ -1820,7 +1823,9 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
         // telefonda swipe: tam avtomatik — barmaq azca sürüşən kimi poster özü dəyişir (yuxarı/sol = növbəti, aşağı/sağ = əvvəlki)
         const T = { x: 0, y: 0, axis: null, on: false, done: false };
         hp.host.addEventListener('touchstart', e => {
-            if (e.touches.length !== 1 || hpPreviewOpen()) { T.on = false; return; }
+            if (e.touches.length !== 1 || hpPreviewOpen() || document.body.classList.contains('menu-is-open')) { T.on = false; return; }
+            // MENU, dil, loqo, sosial ikonlar və hər cür link/düymə toxunuşu toxunulmaz qalır (klik dayanmasın)
+            if (e.target.closest && e.target.closest('.hamburger, .lang-selector, .center-logo, .mobile-menu, .bottom-right-socials, a, button')) { T.on = false; return; }
             const q = e.touches[0];
             T.x = q.clientX; T.y = q.clientY; T.axis = null; T.on = true; T.done = false;
         }, { passive: true });
@@ -1829,7 +1834,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             const q = e.touches[0];
             const dx = q.clientX - T.x, dy = q.clientY - T.y;
             if (!T.axis) {
-                if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+                if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
                 T.axis = Math.abs(dy) >= Math.abs(dx) ? 'v' : 'h';
             }
             if (T.axis === 'v') e.preventDefault();
@@ -1837,7 +1842,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             const d = T.axis === 'v' ? dy : dx;
             if (Math.abs(d) >= 14) {
                 T.done = true;
-                if (!hpG.on) hpGo(d < 0 ? 1 : -1);
+                if (!hpG.on) hpGo(d < 0 ? 1 : -1, undefined, HP_OPT.touchDuration);
             }
         }, { passive: false });
         hp.host.addEventListener('touchend', () => { T.on = false; }, { passive: true });
