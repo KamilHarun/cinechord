@@ -1,0 +1,50 @@
+{
+  "en": {
+    "menu": "MENU",
+    "close": "CLOSE",
+    "home": "HOME",
+    "work": "WORK",
+    "service": "SERVICE",
+    "archive": "ARCHIVE",
+    "backstage": "BACKSTAGE",
+    "about": "ABOUT",
+    "contact": "CONTACT",
+    "scroll": "SCROLL",
+    "loading": "LOADING REEL",
+    "title_1": "BEHIND",
+    "title_2": "THE SCENE",
+    "view_works": "VIEW OUR WORKS"
+  },
+  "az": {
+    "menu": "MENYU",
+    "close": "BAĞLA",
+    "home": "ANA SƏHİFƏ",
+    "work": "İŞLƏR",
+    "service": "XİDMƏTLƏR",
+    "archive": "ARXİV",
+    "backstage": "KULİS",
+    "about": "HAQQIMIZDA",
+    "contact": "ƏLAQƏ",
+    "scroll": "AŞAĞI SÜRÜŞDÜR",
+    "loading": "REEL YÜKLƏNİR",
+    "title_1": "KADR",
+    "title_2": "ARXASI",
+    "view_works": "İŞLƏRİMİZƏ BAXIN"
+  },
+  "ru": {
+    "menu": "МЕНЮ",
+    "close": "ЗАКРЫТЬ",
+    "home": "ГЛАВНАЯ",
+    "work": "РАБОТЫ",
+    "service": "УСЛУГИ",
+    "archive": "АРХИВ",
+    "backstage": "ЗАКУЛИСЬЕ",
+    "about": "О НАС",
+    "contact": "КОНТАКТЫ",
+    "scroll": "ЛИСТАЙТЕ ВНИЗ",
+    "loading": "ЗАГРУЗКА РИЛА",
+    "title_1": "ЗА",
+    "title_2": "КАДРОМ",
+    "view_works": "СМОТРЕТЬ РАБОТЫ"
+  }
+}

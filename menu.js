@@ -48,6 +48,11 @@
             menu: 'MENYU', close: 'BAĞLA',
             home: 'ANA SƏHİFƏ', work: 'İŞLƏR', service: 'XİDMƏTLƏR', archive: 'ARXİV',
             backstage: 'KULİS', about: 'HAQQIMIZDA', contact: 'ƏLAQƏ'
+        },
+        ru: {
+            menu: 'МЕНЮ', close: 'ЗАКРЫТЬ',
+            home: 'ГЛАВНАЯ', work: 'РАБОТЫ', service: 'УСЛУГИ', archive: 'АРХИВ',
+            backstage: 'ЗАКУЛИСЬЕ', about: 'О НАС', contact: 'КОНТАКТЫ'
         }
     };
 
@@ -154,34 +159,25 @@
                    `<span class="fm-mask"><span class="fm-text" data-text="${label}">${label}</span></span></a>`;
         }).join('');
 
-        const total = String(NAV_ITEMS.length).padStart(2, '0');
-
+        
         const fm = document.createElement('div');
         fm.className = 'fm';
         fm.innerHTML =
             `<div class="fm-left">${logoSrc ? `<img class="fm-logo" src="${logoSrc}" alt="">` : ''}</div>` +
             `<div class="fm-main">` +
-                `<div class="fm-count" aria-hidden="true">` +
-                    `<span class="fm-count-cur">01</span><i class="fm-count-line"></i><span>${total}</span>` +
-                `</div>` +
                 `<nav class="fm-list" aria-label="Menu"><div class="fm-track">${links}</div></nav>` +
                 `<div class="fm-bottom">` +
-                    `<div class="fm-row fm-row-top">` +
-                        `<div class="fm-contact"></div>` +
-                        `<div class="fm-lang" role="group" aria-label="Language">` +
-                            `<button type="button" data-lang="en">EN</button><span>/</span>` +
-                            `<button type="button" data-lang="az">AZ</button>` +
-                        `</div>` +
-                    `</div>` +
-                    `<div class="fm-rule"></div>` +
                     `<div class="fm-row fm-row-bottom">` +
                         `<div class="fm-socials"></div>` +
-                        `<div class="fm-clock"><span>Baku --:--:--</span></div>` +
+                        `<div class="fm-lang" role="group" aria-label="Language">` +
+                            `<button type="button" data-lang="en">EN</button><span>/</span>` +
+                            `<button type="button" data-lang="az">AZ</button><span>/</span>` +
+                            `<button type="button" data-lang="ru">RU</button>` +
+                        `</div>` +
                     `</div>` +
                 `</div>` +
             `</div>`;
 
-        fm.querySelector('.fm-contact').appendChild(contact);
         fm.querySelector('.fm-socials').appendChild(socials);
         mobileMenu.replaceChildren(fm);
 
@@ -499,14 +495,15 @@
         measure();
 
         /* ---------- mətnlər (dilə görə) ---------- */
-        const clockEl = fm.querySelector('.fm-clock span');
+        const clockEl = null;
         const fmt = new Intl.DateTimeFormat('en-GB', {
             timeZone: 'Asia/Baku', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
         });
         let clockTimer = null;
 
         function tickClock() {
-            const city = getLang() === 'az' ? 'Bakı' : 'Baku';
+            if (!clockEl) return;
+            const lgc = getLang(), city = lgc === 'az' ? 'Bakı' : lgc === 'ru' ? 'Баку' : 'Baku';
             clockEl.textContent = city + ' ' + fmt.format(new Date());
         }
 
@@ -520,6 +517,8 @@
                 a.setAttribute('aria-label', v);
             });
             mobileMenu.setAttribute('aria-label', L.menu);
+            fm.classList.toggle('is-ru', lg === 'ru');
+            fm.setAttribute('lang', lg);
             if (hamburgerText && !hamburgerText.classList.contains('roll')) {
                 hamburgerText.textContent = isOpen() ? L.close : L.menu;
             }
@@ -546,7 +545,7 @@
             } else {
                 try { localStorage.setItem('selectedLang', lg); } catch (err) { /* ignore */ }
                 window.currentLang = lg;
-                document.body.classList.toggle('lang-az', lg === 'az');
+                document.body.classList.remove('lang-en', 'lang-az', 'lang-ru'); document.body.classList.add('lang-' + lg);
                 document.documentElement.setAttribute('lang', lg);
                 document.dispatchEvent(new CustomEvent('languageChanged', { detail: { language: lg } }));
             }
@@ -559,10 +558,141 @@
         syncLang();
         applyTexts();
 
+        /* ---------- ATOM EFFEKTLƏRİ ----------
+           1) menyu açılanda hər söz 0-dan atomların yığılmasıyla yaranır (PLAY kimi)
+           2) hover-də atomlar yazının içindən çıxıb ətrafında yüngül bürcə (constellation) çevrilir */
+        const fxCv = document.createElement('canvas');
+        fxCv.className = 'fm-fx';
+        list.appendChild(fxCv);
+        const fxCx = fxCv.getContext('2d');
+        const DPR = Math.min(2, window.devicePixelRatio || 1);
+        let fxW = 0, fxH = 0, fxRaf = 0, fxLast = 0, fxT = 0;
+        let bursts = [], hoverIdx = -1, entTimers = [], leaving = false, leaveTimer = 0;
+        const ease3 = u => 1 - Math.pow(1 - u, 3);
+        const sst = v => v * v * (3 - 2 * v);
+
+        function fxResize() {
+            fxW = list.clientWidth; fxH = list.clientHeight;
+            fxCv.width = Math.round(fxW * DPR); fxCv.height = Math.round(fxH * DPR);
+            fxCv.style.width = fxW + 'px'; fxCv.style.height = fxH + 'px';
+        }
+
+        function textMetrics(i) {
+            const txt = items[i] && items[i].querySelector('.fm-text');
+            if (!txt) return null;
+            const rg = document.createRange(); rg.selectNodeContents(txt);
+            return { w: Math.min(fxW - 10, rg.getBoundingClientRect().width || 200), fs: parseFloat(getComputedStyle(txt).fontSize) || 60 };
+        }
+
+        function mkBurst(kind, i) {
+            const m = textMetrics(i);
+            if (!m) return null;
+            const { w, fs } = m;
+            const n = Math.max(22, Math.min(70, Math.round(w / 5.5)));
+            const at = Array.from({ length: n }, () => {
+                const ox = (Math.random() - 0.5) * w, oy = (Math.random() - 0.5) * fs * 0.5;
+                const a = Math.random() * 6.283;
+                if (kind === 'in') {
+                    const d = 50 + Math.random() * 140;
+                    return { ox, oy, sx: ox + Math.cos(a) * d, sy: oy + Math.sin(a) * d * 0.7, delay: Math.random() * 0.35, dur: 0.55 + Math.random() * 0.4, r: Math.random() < 0.2 ? 1.8 : 1.1 };
+                }
+                const d = fs * (kind === 'out' ? 0.6 + Math.random() * 1.0 : 0.3 + Math.random() * 0.6);
+                return { ox, oy, hx: ox + Math.cos(a) * d * 1.5, hy: oy + Math.sin(a) * d * 0.9, delay: Math.random() * (kind === 'out' ? 0.08 : 0.25), dur: kind === 'out' ? 0.4 + Math.random() * 0.2 : 0.6 + Math.random() * 0.4, r: Math.random() < 0.18 ? 1.8 : 1.05, ph: Math.random() * 6.283 };
+            }).sort((p, q) => p.ox - q.ox);
+            return { kind, idx: i, t0: performance.now(), at, fs, w, endT: 0 };
+        }
+
+        function endHover() { bursts.forEach(b => { if (b.kind === 'hover' && !b.endT) b.endT = performance.now(); }); }
+
+        list.addEventListener('mouseover', (e) => {
+            const a = e.target.closest && e.target.closest('.fm-link');
+            const i = a ? items.indexOf(a) : -1;
+            if (i === hoverIdx) return;
+            hoverIdx = i; endHover();
+            if (i >= 0 && isOpen() && !REDUCE_MOTION && Math.abs(pos - Math.round(pos)) < 0.15 && items[i].classList.contains('is-shown')) {
+                const b = mkBurst('hover', i); if (b) bursts.push(b);
+            }
+        });
+        list.addEventListener('mouseleave', () => { hoverIdx = -1; endHover(); });
+
+        function runEntrance() {
+            leaving = false; clearTimeout(leaveTimer);
+            entTimers.forEach(clearTimeout); entTimers = [];
+            items.forEach(a => a.classList.remove('is-shown'));
+            bursts = [];
+            if (REDUCE_MOTION) { items.forEach(a => a.classList.add('is-shown')); return; }
+            const c = Math.round(target);
+            items.forEach((a, i) => {
+                const d = Math.abs(wrapD(i - c));
+                entTimers.push(setTimeout(() => {
+                    if (!isOpen()) return;
+                    if (d <= 3.2) { const b = mkBurst('in', i); if (b) bursts.push(b); }
+                    entTimers.push(setTimeout(() => { if (isOpen()) a.classList.add('is-shown'); }, 260));
+                }, 420 + d * 100));
+            });
+        }
+        // bağlananda: sözlər atomlara dağılıb yumşaq itir, sonra panel örtülür
+        function stopEntrance() {
+            entTimers.forEach(clearTimeout); entTimers = [];
+            const c = Math.round(pos);
+            bursts = []; hoverIdx = -1;
+            if (!REDUCE_MOTION) {
+                items.forEach((a, i) => {
+                    if (a.classList.contains('is-shown') && Math.abs(wrapD(i - c)) <= 3.2) { const b = mkBurst('out', i); if (b) bursts.push(b); }
+                });
+                leaving = true; clearTimeout(leaveTimer);
+                leaveTimer = setTimeout(() => { leaving = false; bursts = []; }, 750);
+                if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxFrame); }
+            }
+            items.forEach(a => a.classList.remove('is-shown'));
+        }
+
+        function fxFrame(now) {
+            fxRaf = 0;
+            if (!isOpen() && !leaving) { fxCx.clearRect(0, 0, fxCv.width, fxCv.height); return; }
+            const dt = Math.min(0.05, (now - fxLast) / 1000 || 0.016); fxLast = now; fxT += dt;
+            fxCx.setTransform(DPR, 0, 0, DPR, 0, 0); fxCx.clearRect(0, 0, fxW, fxH);
+            const lr = list.getBoundingClientRect();
+            bursts = bursts.filter(b => {
+                const it = items[b.idx];
+                const r = it.getBoundingClientRect();
+                const cx = lr.width / 2, cy = r.top - lr.top + r.height / 2;
+                const io = parseFloat(it.style.getPropertyValue('--o')); const ia = isNaN(io) ? 1 : io;
+                const el = (now - b.t0) / 1000;
+                let fade = 1;
+                if (b.kind === 'in') { fade = 1 - sst(clamp((el - 1.15) / 1.4, 0, 1)); if (fade <= 0) return false; }
+                else if (b.kind === 'out') { fade = 1 - sst(clamp(el / 0.6, 0, 1)); if (fade <= 0) return false; }
+                else if (b.endT) { fade = 1 - clamp((now - b.endT) / 450, 0, 1); if (fade <= 0) return false; }
+                const pts = b.at.map(a => {
+                    const u = clamp((el - a.delay) / a.dur, 0, 1), k = ease3(u);
+                    let x, y;
+                    if (b.kind === 'in') { x = a.sx + (a.ox - a.sx) * k; y = a.sy + (a.oy - a.sy) * k; }
+                    else { x = a.ox + (a.hx - a.ox) * k + Math.sin(fxT * 0.8 + a.ph) * 3 * u; y = a.oy + (a.hy - a.oy) * k + Math.cos(fxT * 0.7 + a.ph) * 3 * u; }
+                    let al = (b.kind === 'out' ? 1 : u) * fade * ia;
+                if (b.kind === 'hover' && Math.abs(y) < b.fs * 0.4 && Math.abs(x) < b.w / 2 + 6) al *= 0.35;   // yazının üstündəkilər solğun: yazı önə çıxsın
+                return { x: cx + x, y: cy + y, al, r: a.r };
+                });
+                const maxD = b.kind === 'in' ? 1e9 : b.fs * 1.1;
+                fxCx.lineWidth = 0.6;
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const p = pts[i], q = pts[i + 1];
+                    if (Math.hypot(p.x - q.x, p.y - q.y) > maxD) continue;
+                    fxCx.strokeStyle = 'rgba(255,255,255,' + (0.42 * Math.min(p.al, q.al)).toFixed(3) + ')';
+                    fxCx.beginPath(); fxCx.moveTo(p.x, p.y); fxCx.lineTo(q.x, q.y); fxCx.stroke();
+                }
+                pts.forEach(p => { fxCx.fillStyle = 'rgba(255,255,255,' + (0.92 * p.al).toFixed(3) + ')'; fxCx.beginPath(); fxCx.arc(p.x, p.y, p.r, 0, 6.283); fxCx.fill(); });
+                return true;
+            });
+            fxRaf = requestAnimationFrame(fxFrame);
+        }
+        function fxStart() { fxResize(); if (!fxRaf) { fxLast = performance.now(); fxRaf = requestAnimationFrame(fxFrame); } }
+        window.addEventListener('resize', () => { if (isOpen()) fxResize(); });
+
         /* ---------- menyu açılış / bağlanış vəziyyəti ---------- */
         function onMenuState(open) {
             if (open) {
                 measure();
+                fxStart();
 
                 // cari səhifəni tap; tapılmasa HOME
                 const curIdx = items.findIndex(a => a.classList.contains('is-current'));
@@ -574,6 +704,7 @@
                 render();
                 clearTimeout(snapTimer);
                 setTimeout(run, 280);
+                runEntrance();
 
                 tickClock();
                 clearInterval(clockTimer);
@@ -583,6 +714,7 @@
                     if (f) f.focus({ preventScroll: true });
                 }, 80);
             } else {
+                stopEntrance();
                 clearInterval(clockTimer);
                 clockTimer = null;
                 clearTimeout(snapTimer);

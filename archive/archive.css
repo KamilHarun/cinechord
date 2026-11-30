@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Stylesheet
-   Version: 6.3 - AZ LANGUAGE MENU SAME AS INDEX + SOCIAL STABLE
+   Version: 7.0 - EN / AZ / RU + VIDEO LOGO (contact ilə eyni)
    ============================================================ */
 
 /* ============================================================
@@ -27,13 +27,16 @@ body {
     position: relative;
 }
 
-/* Azərbaycan dili üçün Montserrat */
+/* Azərbaycan və Rus dilləri üçün Montserrat
+   (Gabarito-da Ə və kiril hərfləri yoxdur) */
 body.lang-az,
-body.lang-az * {
+body.lang-az *,
+body.lang-ru,
+body.lang-ru * {
     font-family: 'Montserrat', sans-serif !important;
 }
 
-/* AZ dili üçün - Font Awesome ikonlarını qoruyuruq */
+/* AZ / RU dili üçün - Font Awesome ikonlarını qoruyuruq */
 body.lang-az .fa-solid,
 body.lang-az .fa-brands,
 body.lang-az [class^="fa-"],
@@ -41,7 +44,15 @@ body.lang-az [class*=" fa-"],
 body.lang-az .social-icon i,
 body.lang-az .social-icon-hover i,
 body.lang-az .ctrl-btn i,
-body.lang-az .lang-check i {
+body.lang-az .lang-check i,
+body.lang-ru .fa-solid,
+body.lang-ru .fa-brands,
+body.lang-ru [class^="fa-"],
+body.lang-ru [class*=" fa-"],
+body.lang-ru .social-icon i,
+body.lang-ru .social-icon-hover i,
+body.lang-ru .ctrl-btn i,
+body.lang-ru .lang-check i {
     font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
 }
 
@@ -157,8 +168,9 @@ body.lang-az .lang-check i {
     white-space: nowrap;
 }
 
-/* AZ dili üçün hamburger mətni qalınlığı */
-body.lang-az .hamburger-text {
+/* AZ / RU dili üçün hamburger mətni qalınlığı */
+body.lang-az .hamburger-text,
+body.lang-ru .hamburger-text {
     font-family: 'Montserrat', sans-serif !important;
     font-weight: 800 !important;
 }
@@ -219,7 +231,7 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   6. GLOBE LANGUAGE SELECTOR - MINIMAL
+   7. GLOBE LANGUAGE SELECTOR - MINIMAL
    ============================================================ */
 
 .lang-selector {
@@ -461,12 +473,12 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   9. LOGO - Z-INDEX FIXED
+   8. LOGO - HƏRƏKƏTLİ VİDEO (contact səhifəsi ilə eyni ölçü)
    ============================================================ */
 
 .center-logo {
     position: fixed;
-    top: 3px;
+    top: 2px;
     left: 40px;
     z-index: 28000;
     pointer-events: auto !important;
@@ -476,24 +488,28 @@ body.lang-az .hamburger-text {
     -webkit-tap-highlight-color: transparent;
 }
 
-.logo-img {
-    width: 150px;
-    height: 150px;
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
     object-fit: contain;
-    filter: brightness(0) invert(1);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    transition: opacity 0.3s ease, transform 0.3s ease;
+    background: transparent;
     pointer-events: none;
+    transition: opacity 0.3s ease;
 }
 
-.center-logo:hover .logo-img {
+.center-logo:hover .logo-video {
     opacity: 0.8;
-    transform: scale(1.02);
 }
 
 /* ============================================================
-   10. ARCHIVE SECTION
+   9. ARCHIVE SECTION
    ============================================================ */
 .archive-section {
     min-height: 100vh;
@@ -534,14 +550,14 @@ body.lang-az .hamburger-text {
     font-weight: 900;
     letter-spacing: -2px;
     line-height: 1.15;
-    -webkit-text-stroke: 0;  /* ✅ 1.2px #FFA500 əvəzinə 0 */
-    color: #FFA500;  /* ✅ transparent əvəzinə #FFA500 */
+    -webkit-text-stroke: 0;
+    color: #FFA500;
     text-transform: uppercase;
     position: absolute;
     opacity: 0;
     transform: translateY(100px);
     animation: cycleWords 9s infinite;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);  /* ✅ Kölgə əlavə */
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .video-word:nth-child(1) { animation: cycleWords 9s infinite 0s; }
@@ -580,14 +596,14 @@ body.lang-az .hamburger-text {
     letter-spacing: -2px;
     line-height: 1.15;
     margin-bottom: 15px;
-    -webkit-text-stroke: 0;  /* ✅ 1.2px #FFA500 əvəzinə 0 */
-    color: #FFA500;  /* ✅ transparent əvəzinə #FFA500 */
+    -webkit-text-stroke: 0;
+    color: #FFA500;
     text-transform: uppercase;
     word-wrap: break-word;
     overflow-wrap: break-word;
     max-width: 100%;
     box-sizing: border-box;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);  /* ✅ Kölgə əlavə */
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .archive-subtitle {
@@ -625,7 +641,7 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   11. ARCHIVE TABLE
+   10. ARCHIVE TABLE
    ============================================================ */
 .archive-table {
     width: 100%;
@@ -726,7 +742,7 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   12. VIDEO MODAL PLAYER
+   11. VIDEO MODAL PLAYER
    ============================================================ */
 .preview-container {
     position: fixed;
@@ -805,15 +821,15 @@ body.lang-az .hamburger-text {
 .preview-title {
     font-family: 'Gabarito', sans-serif;
     font-weight: 900;
-    color: #fff;  /* ✅ transparent əvəzinə #fff */
-    -webkit-text-stroke: 0;  /* ✅ 1px #fff əvəzinə 0 */
+    color: #fff;
+    -webkit-text-stroke: 0;
     font-size: clamp(24px, 4vw, 50px);
     margin: 0;
     text-transform: uppercase;
     transform: translateY(105%);
     transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     position: relative;
-    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);  /* ✅ Kölgə əlavə */
+    text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .preview-title::after {
@@ -1137,20 +1153,20 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   13. RESPONSIVE - TABLET (1024px)
+   12. RESPONSIVE - TABLET (1024px)
    ============================================================ */
 @media (max-width: 1024px) {
     .mobile-menu {
         width: 50%;
     }
-    
+
     .video-wrapper {
         width: 95%;
     }
 }
 
 /* ============================================================
-   14. MOBİL MENU FOOTER - SABİTLƏŞDİRMƏ (DİL DƏYİŞƏNDƏ OYNAMASIN)
+   13. MOBİL MENU FOOTER - SABİTLƏŞDİRMƏ (DİL DƏYİŞƏNDƏ OYNAMASIN)
    ============================================================ */
 
 .menu-footer {
@@ -1178,17 +1194,19 @@ body.lang-az .hamburger-text {
     scale: 1 !important;
 }
 
-body.lang-az .menu-socials a {
+body.lang-az .menu-socials a,
+body.lang-ru .menu-socials a {
     font-family: 'Montserrat', sans-serif !important;
     font-size: 12px !important;
-    font-weight: 800 !important;      
-    letter-spacing: 0.5px !important; 
+    font-weight: 800 !important;
+    letter-spacing: 0.5px !important;
     transform: none !important;
     transition: color 0.3s ease !important;
     scale: 1 !important;
 }
 
-body.lang-az .menu-socials a:hover {
+body.lang-az .menu-socials a:hover,
+body.lang-ru .menu-socials a:hover {
     transform: none !important;
     scale: 1 !important;
 }
@@ -1205,12 +1223,14 @@ body.lang-az .menu-socials a:hover {
     display: block !important;
 }
 
-body.lang-az .menu-contact-info p, 
-body.lang-az .menu-contact-info a {
+body.lang-az .menu-contact-info p,
+body.lang-az .menu-contact-info a,
+body.lang-ru .menu-contact-info p,
+body.lang-ru .menu-contact-info a {
     font-family: 'Montserrat', sans-serif !important;
     font-size: 12px !important;
-    font-weight: 700 !important;      
-    letter-spacing: 0.5px !important; 
+    font-weight: 700 !important;
+    letter-spacing: 0.5px !important;
     transform: none !important;
     transition: none !important;
     scale: 1 !important;
@@ -1226,19 +1246,22 @@ body.lang-az .menu-contact-info a {
         transform: none !important;
         scale: 1 !important;
     }
-    
+
     body.lang-az .menu-socials a,
     body.lang-az .menu-contact-info p,
-    body.lang-az .menu-contact-info a {
+    body.lang-az .menu-contact-info a,
+    body.lang-ru .menu-socials a,
+    body.lang-ru .menu-contact-info p,
+    body.lang-ru .menu-contact-info a {
         transform: none !important;
         scale: 1 !important;
         transition: color 0.3s ease !important;
     }
 }
 
-/* =========================================
-   18. RESPONSIVE - MOBILE (768px) - INDEX İLƏ EYNİ
-   ========================================= */
+/* ============================================================
+   14. RESPONSIVE - MOBILE (768px)
+   ============================================================ */
 @media (max-width: 768px) {
     .lang-selector {
         top: 29px !important;
@@ -1246,174 +1269,190 @@ body.lang-az .menu-contact-info a {
         left: auto !important;
         z-index: 30001;
     }
-    
-    @media (max-width: 768px) {
-    body.lang-en .nav-btn {
-        letter-spacing: 0.08em !important;
-    }
-}
-    
+
     .lang-globe-btn {
         padding: 8px 6px;
         gap: 8px;
         pointer-events: auto;
     }
-    
+
     .globe-icon {
         width: 18px;
         height: 18px;
     }
-    
+
     .globe-icon::before {
         width: 16px;
         height: 16px;
     }
-    
+
     .globe-icon::after {
         width: 16px;
     }
-    
+
     .globe-icon .globe-ellipse {
         width: 8px;
         height: 16px;
     }
-    
+
     .current-lang {
         font-size: 11px;
         letter-spacing: 1px;
     }
-    
+
     .lang-dropdown {
         left: 0;
         right: auto;
         min-width: 150px;
         transform-origin: top left;
     }
-    
+
     .hamburger {
         top: 23px;
         right: 20px;
         gap: 12px;
         padding: 8px;
     }
-    
+
     .hamburger-text {
         font-size: 11px;
         letter-spacing: 1.5px;
     }
-    
+
     .hamburger-icon {
         width: 28px;
         height: 18px;
         gap: 6px;
     }
-    
+
     .hamburger-line:nth-child(1) {
         width: 28px;
     }
-    
+
     .hamburger-line:nth-child(2) {
         width: 20px;
     }
-    
+
     .hamburger:hover .hamburger-line,
     .hamburger.active .hamburger-line {
         width: 28px;
     }
-    
+
     .hamburger.active .hamburger-line:nth-child(1) {
         transform: translateY(4px) rotate(45deg);
     }
-    
+
     .hamburger.active .hamburger-line:nth-child(2) {
         transform: translateY(-4px) rotate(-45deg);
     }
-    
+
     .mobile-menu {
         width: 100%;
         background-color: #000 !important;
     }
-    
+
     /* İNGİLİS DİLİ (Standart) */
     .nav-btn {
         font-family: 'Montserrat', sans-serif !important;
         font-size: 13vw !important;
-        margin: -0.3vh 0 !important;      
+        margin: -0.3vh 0 !important;
         line-height: 1.0 !important;
         display: block !important;
         overflow: visible !important;
         color: #fff !important;
     }
-    
-    /* ✅ AZƏRBAYCAN DİLİ - İ HƏRFİ PROBLEMSIZ + SIX MARGIN */
-body.lang-az .nav-btn {
-    font-family: 'Montserrat', sans-serif !important;
-    font-weight: 900 !important;
-    text-shadow: 1px 0 0 #fff !important;
-    font-size: 10.5vw !important;
-    line-height: 1.2 !important;              /* 1.3-dən 1.2-yə endirdim */
-    margin: -0.3vh 0 !important;              /* Daha sıx (0.01vh-dən sıx) */
-    letter-spacing: -2px !important;
-    width: 100% !important;
-    display: block !important;
-    overflow: visible !important;             /* İ hərfi üçün */
-    /* padding-lər silindi */
-}
-    
+
+    /* AZƏRBAYCAN DİLİ - İ HƏRFİ PROBLEMSİZ + SIX MARGIN */
+    body.lang-az .nav-btn {
+        font-family: 'Montserrat', sans-serif !important;
+        font-weight: 900 !important;
+        text-shadow: 1px 0 0 #fff !important;
+        font-size: 10.5vw !important;
+        line-height: 1.2 !important;
+        margin: -0.3vh 0 !important;
+        letter-spacing: -2px !important;
+        width: 100% !important;
+        display: block !important;
+        overflow: visible !important;
+    }
+
+    /* RUS DİLİ - sözlər uzundur (КОНТАКТЫ, ЗАКУЛИСЬЕ), ona görə daha kiçik */
+    body.lang-ru .nav-btn {
+        font-family: 'Montserrat', sans-serif !important;
+        font-weight: 900 !important;
+        text-shadow: 1px 0 0 #fff !important;
+        font-size: 9.5vw !important;
+        line-height: 1.2 !important;
+        margin: -0.3vh 0 !important;
+        letter-spacing: -1px !important;
+        width: 100% !important;
+        display: block !important;
+        overflow: visible !important;
+    }
+
     /* Menyu açılarkən sürüşmə effekti (INDEX İLƏ EYNİ) */
-    body.lang-az .mobile-menu.active .nav-btn:nth-child(odd) { 
-        transform: translateX(-5px) !important; 
+    body.lang-az .mobile-menu.active .nav-btn:nth-child(odd),
+    body.lang-ru .mobile-menu.active .nav-btn:nth-child(odd) {
+        transform: translateX(-5px) !important;
     }
-    body.lang-az .mobile-menu.active .nav-btn:nth-child(even) { 
-        transform: translateX(5px) !important; 
+    body.lang-az .mobile-menu.active .nav-btn:nth-child(even),
+    body.lang-ru .mobile-menu.active .nav-btn:nth-child(even) {
+        transform: translateX(5px) !important;
     }
 
-      /* ✅ SOSİAL BÖLMƏ (INDEX İLƏ EYNİ - SABİTLƏNMİŞ) */
-    body.lang-az .menu-socials a {
+    /* SOSİAL BÖLMƏ (INDEX İLƏ EYNİ - SABİTLƏNMİŞ) */
+    body.lang-az .menu-socials a,
+    body.lang-ru .menu-socials a {
         font-family: 'Montserrat', sans-serif !important;
         font-size: 12px !important;
-        font-weight: 800 !important;      
-        letter-spacing: 0.5px !important; 
+        font-weight: 800 !important;
+        letter-spacing: 0.5px !important;
         transform: none !important;
     }
 
-    /* ✅ KONTAKT BÖLMƏ - XƏTT OLMADAN */
-    body.lang-az .menu-contact-info p, 
-    body.lang-az .menu-contact-info a {
+    /* KONTAKT BÖLMƏ - XƏTT OLMADAN */
+    body.lang-az .menu-contact-info p,
+    body.lang-az .menu-contact-info a,
+    body.lang-ru .menu-contact-info p,
+    body.lang-ru .menu-contact-info a {
         font-family: 'Montserrat', sans-serif !important;
         font-size: 12px !important;
-        font-weight: 700 !important;      
-        letter-spacing: 0.5px !important; 
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
         transform: none !important;
     }
-    
-    /* ✅ EMAIL VƏ TELEFON - XƏTT SİLİNDİ */
+
+    /* EMAIL VƏ TELEFON - XƏTT SİLİNDİ */
     .menu-contact-info p,
     .menu-contact-info p a,
     .menu-contact-info a {
         color: rgba(255,255,255,0.4) !important;
         text-decoration: none !important;
-        border-bottom: none !important;           /* Alt xətt yox */
+        border-bottom: none !important;
         -webkit-tap-highlight-color: transparent;
     }
-    
+
+    /* LOGO (video) */
     .center-logo {
         top: 15px;
         left: 20px;
     }
-    
-    .logo-img {
-        width: 80px;
-        height: 80px;
+
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
     }
 
-    body.lang-az .video-title {
+    body.lang-az .video-title,
+    body.lang-ru .video-title {
         height: auto !important;
         min-height: clamp(35px, 5.5vw, 65px);
         overflow: visible !important;
     }
 
-    body.lang-az .video-word {
+    body.lang-az .video-word,
+    body.lang-ru .video-word {
         font-size: clamp(18px, 5.8vw, 42px) !important;
         -webkit-text-stroke: 0.6px #FFA500 !important;
         letter-spacing: -0.5px;
@@ -1421,7 +1460,8 @@ body.lang-az .nav-btn {
         word-break: keep-all;
     }
 
-    body.lang-az .archive-title {
+    body.lang-az .archive-title,
+    body.lang-ru .archive-title {
         font-size: clamp(18px, 5.8vw, 42px) !important;
         -webkit-text-stroke: 0.6px #FFA500 !important;
         letter-spacing: -0.5px;
@@ -1461,59 +1501,56 @@ body.lang-az .nav-btn {
         height: 40px;
     }
 
-.modal-play-btn {
-       width: 120px !important;
-       height: 60px !important;
-       /* Bütün animasiyaları dayandırır */
-       animation: none !important;
-       transition: none !important;
-   }
+    .modal-play-btn {
+        width: 120px !important;
+        height: 60px !important;
+        animation: none !important;
+        transition: none !important;
+    }
 
-   .play-button-container {
-       width: 120px !important;
-       height: 60px !important;
-       animation: none !important;
-   }
+    .play-button-container {
+        width: 120px !important;
+        height: 60px !important;
+        animation: none !important;
+    }
 
-   .play-button {
-       width: 55px;
-       height: 22px;
-       /* Klikləyəndə tərpənməsin */
-       transform: translate(-50%, -50%) !important;
-       animation: none !important;
-       transition: none !important;
-   }
+    .play-button {
+        width: 55px;
+        height: 22px;
+        transform: translate(-50%, -50%) !important;
+        animation: none !important;
+        transition: none !important;
+    }
 
-   /* Birinci halqa (Statik) */
-   .play-button::before {
-       width: 85px !important;
-       height: 30px !important;
-       /* Böyümə effektini ləğv edir */
-       animation: none !important;
-       transition: none !important;
-       transform: translate(-50%, -50%) !important;
-       opacity: 1 !important; /* İtməsin deyə */
-   }
+    /* Birinci halqa (statik) */
+    .play-button::before {
+        width: 85px !important;
+        height: 30px !important;
+        animation: none !important;
+        transition: none !important;
+        transform: translate(-50%, -50%) !important;
+        opacity: 1 !important;
+    }
 
-   /* İkinci halqa (Statik) */
-   .play-button::after {
-       width: 110px !important;
-       height: 38px !important;
-       /* Böyümə effektini ləğv edir */
-       animation: none !important;
-       transition: none !important;
-       transform: translate(-50%, -50%) !important;
-       opacity: 1 !important;
-   }
-   
-   /* Klikləyəndə (Active) heç nə dəyişməsin */
-   .play-button:active, 
-   .play-button:active::before, 
-   .play-button:active::after {
-       transform: translate(-50%, -50%) !important;
-       width: inherit !important; /* Ölçüləri qoruyur */
-       height: inherit !important;
-   }
+    /* İkinci halqa (statik) */
+    .play-button::after {
+        width: 110px !important;
+        height: 38px !important;
+        animation: none !important;
+        transition: none !important;
+        transform: translate(-50%, -50%) !important;
+        opacity: 1 !important;
+    }
+
+    /* Klikləyəndə heç nə dəyişməsin */
+    .play-button:active,
+    .play-button:active::before,
+    .play-button:active::after {
+        transform: translate(-50%, -50%) !important;
+        width: inherit !important;
+        height: inherit !important;
+    }
+
     .play-text {
         font-size: 8px;
         letter-spacing: 0.5px;
@@ -1543,44 +1580,42 @@ body.lang-az .nav-btn {
     .right-controls-group {
         gap: 8px;
     }
-    /* ✅ BAŞLIQLAR - Tam Paralel */
-.split-titles {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end !important;  /* Hər ikisi alt tərəfdən hizalansın */
-    gap: 20px;
+
+    /* BAŞLIQLAR - tam paralel */
+    .split-titles {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end !important;
+        gap: 20px;
+    }
+
+    .video-title {
+        position: relative;
+        height: clamp(24px, 6.5vw, 45px);
+    }
+
+    .video-word {
+        font-size: clamp(24px, 6.5vw, 45px) !important;
+        letter-spacing: 0.5px !important;
+        line-height: 0.3 !important;
+        white-space: nowrap !important;
+        top: 0 !important;
+    }
+
+    .archive-title-container {
+        text-align: right !important;
+    }
+
+    .archive-title {
+        font-size: clamp(24px, 6.5vw, 45px) !important;
+        letter-spacing: 0.5px !important;
+        line-height: 0.5 !important;
+        white-space: nowrap !important;
+        margin-bottom: 15px;
+        position: relative;
+        right: -25px;
+    }
 }
-
-.video-title {
-    position: relative;
-    height: clamp(24px, 6.5vw, 45px);  /* Yüksəklik təyin et */
-}
-
-.video-word {
-    font-size: clamp(24px, 6.5vw, 45px) !important;
-    letter-spacing: 0.5px !important;
-    line-height: 0.3 !important;
-    white-space: nowrap !important;
-    top: 0 !important;  /* Yuxarıdan başlasın */
-}
-
-.archive-title-container {
-    text-align: right !important;
-}
-
-.archive-title {
-    font-size: clamp(24px, 6.5vw, 45px) !important;
-    letter-spacing: 0.5px !important;
-    line-height: 0.5 !important;
-    white-space: nowrap !important;
-    margin-bottom: 15px;
-    position: relative;
-    right: -25px;  /* Sağa - istədiyin qədər */
-}
-
-}
-
-
 
 /* ============================================================
    15. RESPONSIVE - SMALL MOBILE (480px)
@@ -1590,31 +1625,35 @@ body.lang-az .nav-btn {
         top: 12px;
         left: 15px;
     }
-    
-    .logo-img {
-        width: 65px;
-        height: 65px;
+
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
     }
 
     .archive-section {
         padding: 130px 10px 60px;
     }
 
-    body.lang-az .video-title {
+    body.lang-az .video-title,
+    body.lang-ru .video-title {
         height: auto !important;
         min-height: 30px;
         overflow: visible !important;
     }
 
     body.lang-az .video-word,
-    body.lang-az .archive-title {
+    body.lang-az .archive-title,
+    body.lang-ru .video-word,
+    body.lang-ru .archive-title {
         font-size: clamp(16px, 6vw, 35px) !important;
         -webkit-text-stroke: 0.5px #FFA500 !important;
         line-height: 1.35;
         letter-spacing: -0.5px;
     }
 
-    .video-word, 
+    .video-word,
     .archive-title {
         font-size: clamp(22px, 8vw, 35px) !important;
         -webkit-text-stroke: 0.6px #FFA500 !important;
@@ -1698,6 +1737,7 @@ body.lang-az .nav-btn {
     transform: translateY(-30px);
     opacity: 0;
 }
+
 /* ============================================================
    16. TOUCH IMPROVEMENTS
    ============================================================ */
@@ -1708,7 +1748,7 @@ body.lang-az .nav-btn {
 }
 
 /* ============================================================
-   ARCHIVE - MODAL PLAY BUTTON (YENİ İKONLAR)
+   17. MODAL PLAY BUTTON (YENİ İKONLAR)
    ============================================================ */
 .modal-play-btn-wrapper {
     position: absolute;
@@ -1803,7 +1843,7 @@ body.lang-az .nav-btn {
 }
 
 /* ============================================================
-   ARCHIVE - MOBİL MODAL PLAY BUTTON ÖLÇÜLƏRİ
+   18. MOBİL MODAL PLAY BUTTON ÖLÇÜLƏRİ
    ============================================================ */
 @media (max-width: 768px) {
     .modal-play-btn-wrapper { width: 170px !important; height: 170px !important; }
@@ -1813,10 +1853,10 @@ body.lang-az .nav-btn {
 @media (max-width: 480px) {
     .modal-play-btn-wrapper { width: 140px !important; height: 140px !important; }
     .modal-play-btn-inner { width: 95px !important; height: 95px !important; }
-} /* <--- DİQQƏT: ƏSKİK OLAN MÖTƏRİZƏ BURA ƏLAVƏ EDİLDİ! */
+}
 
 /* ============================================================
-   ARCHIVE SORT — CUSTOM MINIMALIST STYLE
+   19. ARCHIVE SORT — CUSTOM MINIMALIST STYLE
    ============================================================ */
 .archive-sort-wrapper {
     width: 100%;
@@ -1839,10 +1879,11 @@ body.lang-az .nav-btn {
     color: rgba(255, 255, 255, 0.3);
 }
 
-/* Əsas açılır (dropdown) konteyner */
+/* Əsas açılır (dropdown) konteyner
+   (AZ / RU mətnləri uzun olduğu üçün 230px) */
 .custom-select-wrapper {
     position: relative;
-    width: 200px;
+    width: 230px;
     user-select: none;
 }
 
@@ -1851,14 +1892,15 @@ body.lang-az .nav-btn {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
     height: 42px;
     padding: 0 16px 0 20px;
     background: transparent;
     border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 30px; /* Minimalist dairəvi kənarlar */
+    border-radius: 30px;
     cursor: pointer;
     transition: all 0.3s ease;
-    
+
     font-family: 'Gabarito', sans-serif;
     font-size: 11px;
     font-weight: 500;
@@ -1866,7 +1908,13 @@ body.lang-az .nav-btn {
     color: rgba(255, 255, 255, 0.8);
 }
 
-.custom-select-trigger:hover, 
+.custom-select-trigger span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.custom-select-trigger:hover,
 .custom-select-wrapper.open .custom-select-trigger {
     border-color: #FFA500;
     color: #FFA500;
@@ -1875,6 +1923,7 @@ body.lang-az .nav-btn {
 
 /* Xüsusi ox işarəsi */
 .custom-arrow {
+    flex-shrink: 0;
     width: 6px;
     height: 6px;
     border-right: 1.5px solid currentColor;
@@ -1887,19 +1936,19 @@ body.lang-az .nav-btn {
     transform: translateY(2px) rotate(225deg);
 }
 
-/* Açılan pəncərənin (Menyunun) vizualı */
+/* Açılan pəncərənin (menyunun) vizualı */
 .custom-select-options {
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
     right: 0;
     background: rgba(15, 15, 15, 0.85);
-    backdrop-filter: blur(12px); /* Şüşə effekti */
+    backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px; /* Yumşaq kənarlar, dördbucaq deyil */
+    border-radius: 16px;
     padding: 8px;
-    
+
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
@@ -1913,7 +1962,7 @@ body.lang-az .nav-btn {
     transform: translateY(0);
 }
 
-/* Siyahıdakı hər bir seçim (Option) */
+/* Siyahıdakı hər bir seçim (option) */
 .custom-option {
     padding: 12px 16px;
     font-family: 'Gabarito', sans-serif;
@@ -1922,14 +1971,17 @@ body.lang-az .nav-btn {
     letter-spacing: 1.2px;
     color: rgba(255, 255, 255, 0.6);
     cursor: pointer;
-    border-radius: 8px; /* Seçimlərin daxili dairəviliyi */
+    border-radius: 8px;
     transition: all 0.2s ease;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .custom-option:hover {
     background: rgba(255, 255, 255, 0.05);
     color: #ffffff;
-    padding-left: 20px; /* Hover edəndə yüngül sağa sürüşmə effekti */
+    padding-left: 20px;
 }
 
 .custom-option.selected {
@@ -1937,21 +1989,24 @@ body.lang-az .nav-btn {
     background: rgba(255, 165, 0, 0.05);
 }
 
-/* AZ DİLİ ÜÇÜN */
+/* AZ / RU DİLİ ÜÇÜN */
 body.lang-az .archive-sort-label,
 body.lang-az .custom-select-trigger,
-body.lang-az .custom-option {
+body.lang-az .custom-option,
+body.lang-ru .archive-sort-label,
+body.lang-ru .custom-select-trigger,
+body.lang-ru .custom-option {
     font-family: 'Montserrat', sans-serif !important;
 }
 
 /* MOBİL ÖLÇÜLƏR */
 @media (max-width: 768px) {
-    .custom-select-wrapper { width: 180px; }
+    .custom-select-wrapper { width: 200px; }
     .custom-select-trigger { height: 38px; font-size: 10px; }
     .custom-option { font-size: 10px; padding: 10px 14px; }
 }
 @media (max-width: 480px) {
-    .custom-select-wrapper { width: 160px; }
+    .custom-select-wrapper { width: 180px; }
     .custom-select-trigger { height: 36px; padding: 0 14px 0 16px; }
 }
 

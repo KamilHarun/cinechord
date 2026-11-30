@@ -14,9 +14,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="works.css">
+    <link rel="stylesheet" href="works.css?v=11">
     <!-- Ortaq menyu: səhifənin CSS-indən SONRA -->
-    <link rel="stylesheet" href="../menu.css">
+    <link rel="stylesheet" href="../menu.css?v=2">
 
     <style>
         .projects-grid { min-height: 300px; }
@@ -39,7 +39,7 @@
     <div class="grain-overlay"></div>
     <div class="progress-bar-top"></div>
 
-    <!-- LANGUAGE SELECTOR WITH GLOBE -->
+    <!-- LANGUAGE SELECTOR WITH GLOBE (EN / AZ / RU) -->
     <div class="lang-selector" id="langSelector">
         <button class="lang-globe-btn" id="langGlobeBtn" aria-label="Language">
             <span class="globe-icon">
@@ -58,12 +58,17 @@
                 <span class="lang-name">Azərbaycan</span>
                 <span class="lang-check"><i class="fa-solid fa-check"></i></span>
             </button>
+            <button class="lang-option" data-lang="ru">
+                <span class="lang-code">RU</span>
+                <span class="lang-name">Русский</span>
+                <span class="lang-check"><i class="fa-solid fa-check"></i></span>
+            </button>
         </div>
     </div>
 
     <!-- HAMBURGER BUTTON (menyunun özünü ../menu.js yaradır) -->
     <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
-        <span class="hamburger-text">MENU</span>
+        <span class="hamburger-text" data-key="menu">MENU</span>
         <span class="hamburger-icon">
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
@@ -71,8 +76,10 @@
     </button>
 
     <!-- LOGO -->
-    <a href="../" class="center-logo">
-        <img src="../photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+    <a href="../" class="center-logo" aria-label="Cine Chord">
+        <video class="logo-img logo-video" muted playsinline preload="auto" aria-label="Cine Chord Logo">
+            <source src="../videos/CineChord_Logo.webm" type="video/webm">
+        </video>
     </a>
 
     <!-- ============================================================
@@ -158,22 +165,23 @@
         <div class="pagination" id="works-pagination"></div>
     </section>
 
-    <footer class="main-footer">
-        <div class="footer-top-cta">
-            <a href="../archive/" class="cta-text-link">
-                <h2 class="cta-text" data-text="VIEW ALL WORKS" data-key="view_all_works"><span>VIEW ALL WORKS</span></h2>
-            </a>
-            <a href="../archive/" class="cta-button" data-key="open_archive">OPEN ARCHIVE ↗</a>
+    <section class="chat-section">
+        <h2 class="chat-title" data-key="view_all_works">VIEW ALL WORKS</h2>
+        <div class="chat-video-container">
+            <canvas class="chat-atoms" aria-hidden="true"></canvas>
+            <div class="chat-content">
+                <a href="../archive/" class="chat-cta-button"><span data-key="open_archive">OPEN ARCHIVE</span><i class="fas fa-long-arrow-alt-right"></i></a>
+            </div>
         </div>
+    </section>
 
-        <div class="footer-divider"></div>
-
+    <footer class="main-footer">
         <div class="footer-wrapper">
             <div class="footer-col">
                 <span class="footer-label" data-key="address">ADDRESS</span>
                 <div class="footer-content">
                     <p class="footer-text">CineChord </p>
-                    <p class="footer-text">Baku, Azerbaijan</p>
+                    <p class="footer-text" data-key="city">Baku, Azerbaijan</p>
                 </div>
             </div>
 
@@ -215,7 +223,7 @@
         </div>
 
         <div class="footer-bottom">
-            <span class="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
+            <span class="copyright" data-key="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
         </div>
     </footer>
 
@@ -223,6 +231,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <!-- Ortaq menyu: səhifənin JS-indən ƏVVƏL -->
     <script src="../menu.js"></script>
-    <script src="works.js"></script>
+    <script src="works.js?v=11"></script>
 </body>
 </html>

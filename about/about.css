@@ -1,6 +1,6 @@
 /* =========================================
    CineChord - About Page Stylesheet
-   Version: 6.2 - MOBILE FOOTER LARGER TEXT
+   Version: 7.0 - VIDEO INSIDE TEXT HERO
    ========================================= */
 
 /* =========================================
@@ -11,7 +11,6 @@
     transition: opacity 0.4s ease-in-out;
 }
 
-/* Məlumat gələndə üzərinə çıxacaq klass */
 .content-ready {
     opacity: 1 !important;
 }
@@ -37,8 +36,8 @@ body {
     position: relative;
 }
 
-/* Azərbaycan dili üçün Montserrat */
-body.lang-az :not(i):not(.fa):not(.fas):not(.fab):not(.far) {
+/* Azərbaycan dili üçün Montserrat (hero başlıq istisna) */
+body.lang-az :not(i):not(.fa):not(.fas):not(.fab):not(.far):not(.mask-title):not(.mask-line) {
     font-family: 'Montserrat', sans-serif !important;
 }
 
@@ -149,8 +148,8 @@ body.lang-az .lang-check i {
 .hamburger-line:nth-child(1) { width: 32px; }
 .hamburger-line:nth-child(2) { width: 24px; }
 
-.hamburger:hover .hamburger-text { color: #FFA500; }
-.hamburger:hover .hamburger-line { width: 32px; background: #FFA500; }
+.hamburger:hover .hamburger-text { color: #fff; }
+.hamburger:hover .hamburger-line { width: 32px; background: #fff; }
 
 .hamburger.active .hamburger-line:nth-child(1) {
     width: 32px;
@@ -162,10 +161,8 @@ body.lang-az .lang-check i {
     transform: translateY(-5px) rotate(-45deg);
 }
 
-.hamburger.active:hover .hamburger-text { color: #FFA500; }
-.hamburger.active:hover .hamburger-line { background: #FFA500; }
-
-
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.hamburger.active:hover .hamburger-line { background: #fff; }
 
 /* =========================================
    5. CENTER LOGO
@@ -263,11 +260,11 @@ body.lang-az .lang-check i {
 
 .lang-globe-btn:hover .globe-icon::before,
 .lang-globe-btn:hover .globe-ellipse {
-    border-color: #FFA500;
+    border-color: #fff;
 }
 
 .lang-globe-btn:hover .globe-icon::after {
-    background: #FFA500;
+    background: #fff;
 }
 
 .lang-selector.active .globe-icon {
@@ -276,17 +273,17 @@ body.lang-az .lang-check i {
 }
 
 .lang-selector.active .globe-icon::before {
-    border-color: #FFA500;
-    box-shadow: 0 0 10px rgba(255, 165, 0, 0.3);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255,255,255,0.12);
 }
 
 .lang-selector.active .globe-icon::after {
-    background: #FFA500;
-    box-shadow: 0 0 8px rgba(255, 165, 0, 0.4);
+    background: #fff;
+    box-shadow: 0 0 8px rgba(255,255,255,0.12);
 }
 
 .lang-selector.active .globe-ellipse {
-    border-color: #FFA500;
+    border-color: #fff;
     animation: ellipseRotate 0.8s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -313,12 +310,12 @@ body.lang-az .lang-check i {
 }
 
 .lang-globe-btn:hover .current-lang {
-    color: #FFA500;
+    color: #fff;
     letter-spacing: 2px;
 }
 
 .lang-selector.active .current-lang {
-    color: #FFA500;
+    color: #fff;
 }
 
 .lang-dropdown {
@@ -367,7 +364,7 @@ body.lang-az .lang-check i {
 }
 
 .lang-option.active {
-    background: rgba(255, 165, 0, 0.1);
+    background: rgba(255,255,255,0.12);
 }
 
 .lang-code {
@@ -380,7 +377,7 @@ body.lang-az .lang-check i {
 }
 
 .lang-option.active .lang-code {
-    color: #FFA500;
+    color: #fff;
 }
 
 .lang-name {
@@ -397,12 +394,12 @@ body.lang-az .lang-check i {
 }
 
 .lang-option.active .lang-name {
-    color: rgba(255, 165, 0, 0.7);
+    color: rgba(255,255,255,0.85);
 }
 
 .lang-check {
     font-size: 10px;
-    color: #FFA500;
+    color: #fff;
     opacity: 0;
     transform: scale(0.5);
     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
@@ -480,7 +477,7 @@ body.lang-az .lang-check i {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 3px;
-    color: #FFA500;
+    color: #fff;
     position: sticky;
     top: 100px;
     opacity: 0.8;
@@ -543,14 +540,8 @@ body.lang-az .lang-check i {
 }
 
 /* =========================================
-   9. MEET US (TEAM GRID) — SIMPLE, ALWAYS-VISIBLE PHOTOS
-   ========================================================
-   Concept: the photo is always visible — no covering panel.
-   Hover just does two quiet things: the photo desaturates less
-   and lifts slightly, and a small arrow cue fades in. Clicking
-   any card fills a single detail stage below the grid (with its
-   own close button) and the page eases down to it.
-   ======================================================== */
+   9. MEET US (TEAM GRID)
+   ========================================= */
 .chew-team-grid {
     display: grid !important;
     grid-template-columns: 1fr 1fr;
@@ -593,8 +584,6 @@ body.lang-az .lang-check i {
     filter: grayscale(0%);
 }
 
-/* soft permanent tint at the base of the photo, just enough to
-   keep every photo feeling part of the same dark page */
 .chew-img-box::after {
     content: '';
     position: absolute;
@@ -604,7 +593,6 @@ body.lang-az .lang-check i {
     background: linear-gradient(180deg, rgba(0,0,0,0) 62%, rgba(0,0,0,0.32) 100%);
 }
 
-/* small corner cue that invites the click, quiet until hover */
 .view-hint {
     position: absolute;
     z-index: 2;
@@ -671,19 +659,14 @@ body.lang-az .lang-check i {
     letter-spacing: 2px;
 }
 
-/* a quiet ring around the active card's photo, so the grid still
-   shows which person the detail stage below belongs to */
 .chew-card.is-active .chew-img-box {
     outline: 1px solid #FFA500;
     outline-offset: 6px;
 }
+
 /* =========================================
    9.1 TEAM DETAIL STAGE
-   ========================================================
-   Opening is sequenced but fast (~2s total):
-   panel expands -> photo -> name -> role -> bio words.
-   Closing is quick and has no delays.
-   ======================================================== */
+   ========================================= */
 .team-detail {
     grid-column: 1 / -1;
     display: grid;
@@ -703,8 +686,6 @@ body.lang-az .lang-check i {
     grid-template-columns: 260px 1fr;
     gap: 50px;
     align-items: start;
-
-    /* bağlı halda: padding, xətt və düymə görünmür */
     padding: 0 60px 0 0;
     border-top: 1px solid transparent;
     visibility: hidden;
@@ -720,7 +701,6 @@ body.lang-az .lang-check i {
     transition-delay: 0s;
 }
 
-/* ---------- BAĞLAMA DÜYMƏSİ ---------- */
 .team-detail-close {
     position: absolute;
     top: 46px;
@@ -746,7 +726,6 @@ body.lang-az .lang-check i {
     transform: rotate(90deg);
 }
 
-/* ---------- FOTO ---------- */
 .team-detail-photo {
     width: 100%;
     aspect-ratio: 3 / 4;
@@ -755,7 +734,6 @@ body.lang-az .lang-check i {
     opacity: 0;
     transform: translateY(40px) scale(0.94);
     clip-path: inset(0 0 100% 0);
-    /* bağlananda: sürətli, gecikməsiz */
     transition: opacity 0.3s ease,
                 transform 0.4s ease,
                 clip-path 0.4s ease;
@@ -776,13 +754,11 @@ body.lang-az .lang-check i {
     object-fit: cover;
 }
 
-/* ---------- MƏTN BLOKU (özü animasiya olunmur) ---------- */
 .team-detail-text {
     opacity: 1;
     transform: none;
 }
 
-/* ---------- AD ---------- */
 .team-detail-name {
     font-family: 'Gabarito', sans-serif;
     font-size: clamp(28px, 3vw, 40px);
@@ -802,13 +778,12 @@ body.lang-az .lang-check i {
                 transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.45s;
 }
 
-/* ---------- ROL ---------- */
 .team-detail-role {
     font-size: 12px;
     font-weight: 700;
     letter-spacing: 2.5px;
     text-transform: uppercase;
-    color: #FFA500;
+    color: #fff;
     margin-bottom: 26px;
     opacity: 0;
     transform: translateY(20px);
@@ -822,7 +797,6 @@ body.lang-az .lang-check i {
                 transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.6s;
 }
 
-/* ---------- BIO ---------- */
 .team-detail-bio {
     font-size: 16px;
     line-height: 1.8;
@@ -841,12 +815,9 @@ body.lang-az .lang-check i {
     display: inline-block;
     transform: translateY(110%);
     opacity: 0;
-    /* bağlananda: sürətli, gecikməsiz */
     transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
-/* 0.75s-dən başlayır; --i söz nömrəsi, --step söz arası vaxt
-   (ikisini də about.js-dəki wrapWordsForReveal verir) */
 .team-detail.active .team-detail-bio .word-inner {
     transform: translateY(0);
     opacity: 1;
@@ -854,6 +825,7 @@ body.lang-az .lang-check i {
                 opacity 0.5s ease;
     transition-delay: calc(0.75s + var(--i, 0) * var(--step, 0.01s));
 }
+
 /* =========================================
    10. CONTENT STYLING & BRANDING
    ========================================= */
@@ -910,7 +882,7 @@ body.lang-az .hero-rolling-text {
    ========================================= */
 .block-title {
     font-size: 14px;
-    color: #FFA500;
+    color: #fff;
     letter-spacing: 2px;
     margin-bottom: 20px;
     font-weight: 700;
@@ -993,20 +965,18 @@ body.lang-az .hero-rolling-text {
 .rolling-link-item::after {
     content: var(--link-text, attr(data-text));
 }
+
 /* =========================================
    CONTACT SECTION – SLIM BORDERS
    ========================================= */
-
-/* Contact Section Yenilənməsi */
 .contact-section {
     border-top: 1px solid rgba(255,255,255,0.08);
     border-bottom: 1px solid rgba(255,255,255,0.08);
-    padding: 100px 0; /* Boşluğu idarə olunan səviyyəyə saldıq */
+    padding: 100px 0;
     margin: 0;
     position: relative;
 }
 
-/* Kreativ "Let's Connect" fon yazısı və ya başlığı üçün */
 .contact-header-text {
     font-family: 'Gabarito', sans-serif;
     font-weight: 900;
@@ -1020,40 +990,35 @@ body.lang-az .hero-rolling-text {
     opacity: 1;
 }
 
-/* Azerbaijan dili üçün font tənzimləməsi */
 body.lang-az .contact-header-text {
     font-family: 'Montserrat', sans-serif !important;
     letter-spacing: -2px;
 }
 
-
 /* =========================================
    CONTACT INFO GRID
    ========================================= */
-
 .contact-info-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 40px; /* Gap-i azaltdıq ki, dağınıq görünməsin */
+    gap: 40px;
     max-width: 1200px;
 }
 
 .contact-block {
     display: flex;
     flex-direction: column;
-    gap: 10px; /* Kateqoriya və dəyər arasındakı məsafəni azaltdıq */
+    gap: 10px;
 }
 
 .contact-value {
-    font-size: 18px; /* Daha premium və minimal görünüş üçün bir az kiçiltdik */
+    font-size: 18px;
     font-weight: 500;
 }
-
 
 /* =========================================
    CONTACT BLOCK
    ========================================= */
-
 .contact-block {
     display: flex;
     flex-direction: column;
@@ -1061,27 +1026,23 @@ body.lang-az .contact-header-text {
     text-align: left;
 }
 
-
 /* =========================================
    CONTACT CATEGORY
    ========================================= */
-
 .contact-category {
     font-family: 'Gabarito', sans-serif;
     font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 3px;
-    color: #FFA500;
+    color: #fff;
     opacity: 0.8;
     margin: 0;
 }
 
-
 /* =========================================
    CONTACT VALUE
    ========================================= */
-
 .contact-value {
     font-family: 'Gabarito', sans-serif;
     font-size: 22px;
@@ -1097,11 +1058,9 @@ body.lang-az .contact-header-text {
     color: #FFA500;
 }
 
-
 /* =========================================
    ROLLING LINK CLEANUP
    ========================================= */
-
 .contact-value.rolling-link-item {
     position: relative;
     display: inline-block;
@@ -1124,55 +1083,46 @@ body.lang-az .contact-header-text {
     transform: none !important;
 }
 
-/* Kontakt bölməsinin ümumi hündürlüyünü tənzimləyək */
 .contact-section-adjustment {
-    padding: 80px 0 !important; /* Çox böyük boşluğu 80px-ə endirdik */
+    padding: 80px 0 !important;
 }
 
-/* Kreativ böyük yazı */
-/* Başlıq və aşağıdakı məlumatlar arasındakı məsafəni açırıq */
 .contact-big-title {
     font-family: 'Gabarito', sans-serif;
     font-weight: 900;
     font-size: clamp(30px, 4vw, 60px);
     line-height: 1.1;
     letter-spacing: -2px;
-    color: #FFA500; /* Turuncu rəng */
+    color: #fff;
     text-transform: uppercase;
-    
-    /* Məsafəni buradan tənzimləyirik */
-    margin-bottom: 120px; /* 80px-dən 120px-ə qaldırdıq */
+    margin-bottom: 120px;
 }
 
-/* Məlumatların olduğu hissəni bir az da aşağı itələyirik */
 .contact-info-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 40px;
-    padding-top: 30px; /* Əlavə daxili boşluq */
-    border-top: 1px solid rgba(255, 255, 255, 0.05); /* Zəif bir xətt əlavə edərək ayırmaq olar (istəyə bağlı) */
+    padding-top: 30px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-/* Kateqoriya (EMAIL, PHONE) və dəyər arasındakı məsafəni də bir az artırıq */
 .contact-block {
     display: flex;
     flex-direction: column;
-    gap: 15px; /* EMAIL yazısı ilə info@... arasındakı məsafə */
+    gap: 15px;
 }
 
-/* Mobil tənzimləmə */
 @media (max-width: 768px) {
     .contact-big-title {
-        margin-bottom: 80px; /* Mobildə ekran balaca olduğu üçün bir az azaltdıq */
+        margin-bottom: 80px;
     }
     
     .contact-info-grid {
         padding-top: 20px;
-        gap: 50px; /* Mobildə alt-alta düşdükləri üçün aralarındakı məsafə */
+        gap: 50px;
     }
 }
 
-/* Mobil görünüşdə başlıq və məlumat arası məsafəni qoruyaq */
 @media (max-width: 768px) {
     .contact-big-title {
         margin-bottom: 60px;
@@ -1184,26 +1134,21 @@ body.lang-az .contact-header-text {
         padding: 50px 20px !important;
     }
 
-
-
 /* =========================================
    LANGUAGE OVERRIDES
    ========================================= */
-
 body.lang-az .contact-category,
 body.lang-az .contact-value {
     font-family: 'Montserrat', sans-serif !important;
 }
 
-
 /* =========================================
-   MOBILE
+   MOBILE (contact)
    ========================================= */
-
 @media (max-width: 768px) {
 
     .contact-section {
-        padding: 8px 0; /* ⬅️ mobile-da da slim */
+        padding: 8px 0;
     }
 
     .contact-info-grid {
@@ -1227,7 +1172,6 @@ body.lang-az .contact-value {
     }
 }
 
-
 /* =========================================
    13. SCROLL REVEAL
    ========================================= */
@@ -1244,7 +1188,6 @@ body.lang-az .contact-value {
     transform: translateY(0) !important;
     filter: blur(0) !important;
 }
-
 
 /* =========================================
    14. SCROLL HIDE/SHOW ANIMATION
@@ -1278,7 +1221,7 @@ body.lang-az .contact-value {
     padding: 80px 60px 40px;
     position: relative;
     z-index: 10;
-    border-top: none; /* Xətti ləğv etdik */
+    border-top: none;
     overflow: hidden;
 }
 
@@ -1386,7 +1329,7 @@ body.lang-az .contact-value {
 .footer-label {
     font-family: 'Gabarito', sans-serif;
     font-size: 12px;
-    color: #FFA500;
+    color: #fff;
     letter-spacing: 2px;
     text-transform: uppercase;
     font-weight: 600;
@@ -1526,10 +1469,9 @@ body.lang-az .contact-value {
 }
 
 /* ============================================================
-   17. MOBILE RESPONSIVE - PERFECTLY CENTERED
+   17. MOBILE RESPONSIVE
    ============================================================ */
 @media (max-width: 768px) {
-    /* ===== NAVİQASİYA ===== */
     .lang-selector {
         top: 33px !important;
         right: 125px !important;
@@ -1635,13 +1577,10 @@ body.lang-az .contact-value {
         height: 80px;
     }
 
-
-    /* ===== ✅ ƏSAS KONTEYNER - MÜKƏMMƏLLƏŞDİRİLMİŞ MƏRKƏZLƏŞDIRMƏ ===== */
     body {
         overflow-x: hidden;
     }
 
-    /* ✅ YALNIZ BU KONTEYNER PADDİNG VERİR - HƏR TƏRƏFDƏN EYNİ */
     .content-section {
         padding: 120px 25px 60px 25px !important;
         width: 100% !important;
@@ -1649,7 +1588,6 @@ body.lang-az .contact-value {
         box-sizing: border-box !important;
     }
 
-    /* ===== ✅ ALT ELEMENTLƏR - ƏLAVƏ PADDİNG/MARGİN YOX ===== */
     .chew-row, 
     .chew-team-grid, 
     .description-grid,
@@ -1678,14 +1616,12 @@ body.lang-az .contact-value {
         padding: 0 !important;
     }
 
-    /* ===== ✅ MƏTN BLOKLARI TAM MƏRKƏZ ===== */
     .text-footer-block {
         padding: 0 !important;
         margin: 0 !important;
         width: 100% !important;
     }
 
-    /* ===== MƏTN ELEMENTLƏR ===== */
     .hero-rolling-text {
         font-size: 10vw !important;
         padding: 6px 0 !important;
@@ -1725,37 +1661,30 @@ body.lang-az .contact-value {
         max-width: 100% !important;
     }
 
-   .subtitle {
+    .subtitle {
         text-align: center !important;
         width: 100% !important;
-        
-        /* 🔥 ƏSAS HİSSƏ: -20px yazırıq ki, aşağıdakı mətni özünə çəksin */
         margin: 0 auto 60px auto !important; 
-        
         padding: 0 !important;
         display: block !important;
         line-height: 1 !important; 
-        z-index: 5; /* Yazının digər elementlərin altında qalmaması üçün */
+        z-index: 5;
         position: relative;
     }
 
-
-    /* ===== ✅ KOMANDA SEKSİYASI - TAM DÜZƏLDİLMİŞ ===== */
- .sidebar-label {
+    .sidebar-label {
         position: relative !important;
         top: 0 !important;
         display: block !important;
         text-align: center !important;
         width: 100% !important;
-        /* margin: Yuxarı | Sağ | Aşağı | Sol */
-        margin: 40px auto 30px auto !important; /* <--- DƏYİŞİKLİK: Sonda 80px idi, 30px etdik */
+        margin: 40px auto 30px auto !important;
         padding: 0 !important;
         font-size: 14px !important;
         letter-spacing: 3px !important;
-        color: #FFA500 !important;
+        color: #fff !important;
     }
 
-    /* ✅ Team grid - ƏLAVƏ PADDİNG YOX */
     .chew-team-grid {
         display: grid !important;
         grid-template-columns: 1fr !important;
@@ -1766,7 +1695,6 @@ body.lang-az .contact-value {
         box-sizing: border-box !important;
     }
 
-    /* ✅ Team member - TAM MƏRKƏZ */
     .chew-card,
     .team-member {
         display: flex !important;
@@ -1780,19 +1708,18 @@ body.lang-az .contact-value {
         box-sizing: border-box !important;
     }
 
-    /* Şəkil */
-.chew-card .chew-img-box,
-.team-member .chew-img-box {
-    width: 100% !important;           /* ✅ 80%-dən 100%-ə */
-    max-width: 260px !important;      /* ✅ balacalaşdırıldı */
-    aspect-ratio: 3 / 4 !important;
-    overflow: hidden !important;
-    border-radius: 0 !important;  /* ✅ 50% əvəzinə 0 - kvadrat */
-    margin: 0 auto 20px auto !important;
-    padding: 0 !important;
-    display: block !important;
-    background: #111;
-}
+    .chew-card .chew-img-box,
+    .team-member .chew-img-box {
+        width: 100% !important;
+        max-width: 260px !important;
+        aspect-ratio: 3 / 4 !important;
+        overflow: hidden !important;
+        border-radius: 0 !important;
+        margin: 0 auto 20px auto !important;
+        padding: 0 !important;
+        display: block !important;
+        background: #111;
+    }
 
     .chew-card .chew-img-box img,
     .team-member .chew-img-box img {
@@ -1802,7 +1729,6 @@ body.lang-az .contact-value {
         display: block !important;
     }
 
-    /* Ad */
     .chew-card .member-name,
     .team-member .member-name {
         font-size: 20px !important;
@@ -1814,14 +1740,13 @@ body.lang-az .contact-value {
         padding: 0 !important;
     }
 
-    /* Vəzifə */
     .chew-card .member-position,
     .chew-card .member-role,
     .team-member .member-position,
     .team-member .member-role {
         font-size: 13px !important;
         font-weight: 500 !important;
-        color: #FFA500 !important;
+        color: #fff !important;
         text-transform: uppercase !important;
         letter-spacing: 1px !important;
         text-align: center !important;
@@ -1830,7 +1755,6 @@ body.lang-az .contact-value {
         padding: 0 !important;
     }
 
-    /* ✅ BİO MƏTN - TAM MƏRKƏZLƏŞDIRMƏ */
     .chew-card .member-bio,
     .chew-card p,
     .team-member .member-bio,
@@ -1849,7 +1773,6 @@ body.lang-az .contact-value {
         display: block !important;
     }
 
-    /* ✅ Əgər bio <div> içindədirsə */
     .chew-card div:not(.chew-img-box),
     .team-member div:not(.chew-img-box) {
         text-align: center !important;
@@ -1858,7 +1781,6 @@ body.lang-az .contact-value {
         padding: 0 !important;
     }
 
-    /* ✅ Bütün team card elementləri */
     .chew-team-grid .chew-card,
     .chew-team-grid .team-member {
         text-align: center !important;
@@ -1866,7 +1788,6 @@ body.lang-az .contact-value {
         padding: 0 !important;
     }
 
-    /* ===== GÖRÜNÜRLÜK ===== */
     .reveal-item, 
     .chew-card, 
     .chew-team-grid .reveal-item,
@@ -1925,7 +1846,6 @@ body.lang-az .contact-value {
         display: grid !important;
     }
 
-    /* ===== FOOTER MOBİL ===== */
     .main-footer {
         padding: 60px 15px 30px !important;
         overflow-x: hidden;
@@ -2005,7 +1925,6 @@ body.lang-az .contact-value {
         font-weight: 900 !important;
     }
 
-    /* Desktop üçün normal reveal animation */
     .reveal-item {
         opacity: 1;
         transform: translateY(60px);
@@ -2052,10 +1971,7 @@ body.lang-az .contact-value {
 
 /* ============================================================
    FOOTER MOBILE FIX - ABOUT PAGE
-   Yazılar ekranın kənarına yaxın olsun
    ============================================================ */
-
-/* Tablet və aşağı */
 @media (max-width: 1024px) {
     .main-footer {
         padding: 60px 30px 30px;
@@ -2073,7 +1989,6 @@ body.lang-az .contact-value {
     }
 }
 
-/* Mobile - Yazılar kenara yaxın */
 @media (max-width: 768px) {
     .main-footer {
         padding: 60px 15px 30px !important;
@@ -2141,7 +2056,6 @@ body.lang-az .contact-value {
     }
 }
 
-/* Çox kiçik ekranlar */
 @media (max-width: 480px) {
     .main-footer {
         padding: 50px 10px 25px !important;
@@ -2173,6 +2087,7 @@ body.lang-az .contact-value {
         font-size: 10px;
     }
 }
+
 /* ============================================================
    20. TEAM DETAIL STAGE — MOBILE
    ============================================================ */
@@ -2187,12 +2102,10 @@ body.lang-az .contact-value {
         gap: 24px !important;
     }
 
-    /* yuxarıda bağlama düyməsi üçün yer, sağda artıq boşluq yoxdur */
     .team-detail.active .team-detail-inner {
         padding: 90px 0 10px 0 !important;
     }
 
-    /* sticky silindi: foto yuxarıda, mətn onun ALTINDA axır */
     .team-detail-photo {
         position: static !important;
         top: auto !important;
@@ -2214,10 +2127,7 @@ body.lang-az .contact-value {
 
 /* ============================================================
    21. TEAM DETAIL: YUMŞAQ AÇILIŞ / BAĞLANIŞ
-   (faylın ƏN SONUNDA olmalıdır)
    ============================================================ */
-
-/* BAĞLANIŞ */
 .team-detail {
     transition: grid-template-rows 1s cubic-bezier(0.65, 0, 0.35, 1);
 }
@@ -2228,7 +2138,6 @@ body.lang-az .contact-value {
                 visibility 0s linear 1s;
 }
 
-/* AÇILIŞ */
 .team-detail.active {
     transition: grid-template-rows 1.6s cubic-bezier(0.45, 0, 0.15, 1);
 }
@@ -2261,7 +2170,6 @@ body.lang-az .contact-value {
     transition-delay: calc(1.1s + var(--i, 0) * var(--step, 0.01s));
 }
 
-/* MOBİL */
 @media (max-width: 768px) {
     .team-detail.active {
         transition: grid-template-rows 2.1s cubic-bezier(0.45, 0, 0.15, 1);
@@ -2320,4 +2228,592 @@ body.menu-is-open .center-logo {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;
+}
+
+/* ============================================================
+   22. VIDEO INSIDE TEXT HERO  (YENİ)
+   Ağ qat + qara yazı + mix-blend-mode: screen
+   → ağ yerlər ağ qalır, qara hərflərin yerində video görünür.
+   ============================================================ */
+.text-mask-hero {
+    position: relative;
+    isolation: isolate;
+    background: #000;
+}
+
+.text-mask-hero video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+}
+
+.text-mask {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: #fff;
+    mix-blend-mode: screen;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.mask-title {
+    font-family: 'Oswald', 'Anton', sans-serif;
+    font-weight: 700;
+    color: #000;
+    text-transform: uppercase;
+    font-size: clamp(4rem, 14.5vw, 16.5rem);
+    line-height: 0.88;
+    letter-spacing: -0.02em;
+    padding: 0 3vw;
+    margin: 0;
+    text-shadow: none;
+}
+
+.mask-line {
+    display: block;
+}
+
+/* yükləmə zamanı API mətni gələnə qədər gizli qalmasın deyə */
+.loading-state .text-mask-hero #main-title span {
+    opacity: 0 !important;
+}
+
+@media (max-width: 768px) {
+    .mask-title {
+        font-size: clamp(3rem, 17vw, 7rem);
+        padding: 0 4vw;
+    }
+}
+
+/* ============================================================
+   24. NARINCI HERO  (ağ → narıncı)
+   Qat 1 (.text-mask): ağ fon + qara yazı, screen  → kənar ağ, içi video
+   Qat 2 (.text-mask-tint): narıncı fon + ağ yazı, multiply
+        → ağ × narıncı = tam narıncı, video × ağ = video dəyişmir
+   Rəngi dəyişmək üçün yalnız --hero-color dəyişir.
+   ============================================================ */
+.text-mask-hero {
+    /* hero fonu sadə qara (sayt fonu ilə eyni) */
+    --hero-color: #0B0B0B;
+}
+
+.text-mask-tint {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: var(--hero-color);
+    mix-blend-mode: multiply;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+}
+
+.text-mask-tint .mask-title {
+    color: #fff;
+}
+
+.loading-state .text-mask-tint .mask-line {
+    opacity: 0 !important;
+}
+
+
+/* ============================================================
+   25. WHY CINECHORD — YENİ DÜZƏN (desktop)
+   Sola yaslı editorial görünüş, boş boşluq azaldıldı
+   ============================================================ */
+.subtitle:empty { display: none; }
+
+@media (min-width: 769px) {
+    .content-section { padding-top: 40px; }
+
+    .chew-row {
+        grid-template-columns: 200px 1fr;
+        gap: 40px;
+        padding: 90px 0;
+    }
+
+    /* sidebar etiketi: tək sətir, qısa narıncı xətt ilə */
+    .sidebar-label {
+        text-align: left;
+        white-space: nowrap;
+        font-size: 12px;
+        letter-spacing: 3px;
+        opacity: 1;
+        padding-top: 12px;
+    }
+
+    .why-row .text-footer-block {
+        padding-right: 0;
+        gap: 0;
+    }
+
+    .why-row .big-statement {
+        font-size: clamp(26px, 3vw, 46px);
+        line-height: 1.08;
+        letter-spacing: -1px;
+        text-align: left;
+        max-width: 1100px;
+        margin: 0 0 48px 0;
+        text-shadow: none;
+    }
+
+    /* başlığın altında narıncı vurğu xətti */
+    .why-row .big-statement::after {
+        content: '';
+        display: block;
+        width: 56px;
+        height: 3px;
+        background: #FFA500;
+        margin-top: 26px;
+    }
+
+    .why-row .description-grid {
+        max-width: 1100px;
+        margin: 0;
+        gap: 60px;
+    }
+
+    .why-row .desc-text {
+        font-size: 16px;
+        line-height: 1.75;
+        color: rgba(255, 255, 255, 0.68);
+        text-align: left;
+    }
+}
+
+@media (max-width: 768px) {
+    .content-section { padding-top: 40px !important; }
+}
+
+/* ============================================================
+   26. SCROLL REVEAL — aşağıdan yumşaq çıxış
+   JS (initScrollReveal) elementlərə .rv, görünəndə .rv-in verir.
+   Gecikmə --rv-delay ilə pilləli verilir.
+   ============================================================ */
+.rv {
+    transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.5s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--rv-delay, 0s);
+    will-change: transform, opacity;
+}
+
+.rv:not(.rv-in) {
+    opacity: 0 !important;
+    transform: translateY(70px);
+    filter: blur(6px);
+}
+
+.rv.rv-in {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+}
+
+@media (max-width: 768px) {
+    .rv:not(.rv-in) {
+        transform: translateY(40px);
+        filter: blur(3px);
+    }
+}
+
+/* Komanda kartları: daha uzaqdan və pilləli */
+@media (min-width: 769px) {
+    .chew-card.reveal-item {
+        transform: translateY(90px);
+        transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+                    transform 1.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .chew-card.reveal-item:nth-child(even) {
+        transition-delay: 0.15s;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rv, .rv:not(.rv-in) {
+        opacity: 1 !important;
+        transform: none;
+        filter: none;
+        transition: none;
+    }
+}
+
+/* ============================================================
+   27. DÜZƏLİŞLƏR
+   ============================================================ */
+
+/* --- 27.1 İki scrollbar problemi ---------------------------------
+   html/body hündürlüyü 100% + body{overflow-x:hidden} body-ni ayrıca
+   scroll konteynerinə çevirirdi. "clip" scroll konteyner yaratmır,
+   beləliklə yalnız brauzerin öz scrollbarı qalır. */
+html {
+    height: auto;
+}
+
+body {
+    height: auto;
+    min-height: 100%;
+    overflow-x: hidden;   /* köhnə brauzerlər üçün ehtiyat */
+    overflow-x: clip;
+}
+
+.container {
+    overflow-x: hidden;   /* köhnə brauzerlər üçün ehtiyat */
+    overflow-x: clip;
+}
+
+/* --- 27.2 OUR STORY hərflərinin kənarındakı ağ haşiyə -------------
+   Ağ qat hərfləri 1px qalınlaşdırır, beləliklə anti-alias zolağında
+   ağ yox, videonun özü qalır. */
+.text-mask .mask-title {
+    -webkit-text-stroke: 2px #000;
+    paint-order: stroke fill;
+}
+
+/* --- 27.3 "Yazılırmış kimi" hərf-hərf çıxış ----------------------- */
+/* --- 27.3 Sözlər maska içindən yumşaq qalxır --- */
+.rw {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.08em 0 0.16em;
+    margin: -0.08em 0 -0.16em;
+}
+
+.rw-i {
+    display: inline-block;
+    transform: translateY(115%);
+    opacity: 0;
+    filter: blur(5px);
+}
+
+.rv-in .rw-i {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+    transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s),
+                opacity 0.3s ease var(--d, 0s),
+                filter 0.35s ease var(--d, 0s);
+}
+
+/* yazılan elementin özü yalnız yüngülcə qalxır, əsas effekt hərflərdədir */
+.rv.rv-type {
+    transition: opacity 0.5s ease,
+                transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.rv.rv-type:not(.rv-in) {
+    transform: translateY(18px);
+    filter: none;
+}
+
+
+/* ============================================================
+   28. ATOM KİMLİYİ — ortaq üslub (home + menyu ilə eyni)
+   Qayda: statik mətn ağ və incə (Jost), narıncı yalnız qığılcımdır:
+   atomlar, kiçik nöqtələr, hero közərməsi, başlıq xətti.
+   ============================================================ */
+
+/* --- 28.1 Header: MENU xətləri yox (atom xətti), qlobus daim fırlanır --- */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+
+/* --- 28.2 Hero pərdəsi: atomlar başlığı yaradana qədər qara --- */
+.hero-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    background: #0B0B0B;
+    opacity: 1;
+    pointer-events: none;
+}
+.hero-veil.is-open {
+    opacity: 0;
+    transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --- 28.3 Kiçik etiketlər: Jost, incə, aralıqlı; yanında bir narıncı qığılcım --- */
+.sidebar-label,
+.contact-category,
+.footer-label,
+.block-title {
+    font-family: 'Jost', 'Gabarito', sans-serif !important;
+    font-weight: 400 !important;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.78);
+    opacity: 1;
+}
+
+.sidebar-label {
+    font-size: 12px;
+}
+
+.sidebar-label::before {
+    content: '';
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    margin-right: 12px;
+    border-radius: 50%;
+    background: #FFA500;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+    box-shadow: 0 0 8px rgba(255, 165, 0, 0.55);
+}
+
+.contact-category,
+.footer-label {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* --- 28.4 Komanda kartları: hover narıncı (orijinal) --- */
+.chew-card:hover .member-name { color: #FFA500; }
+
+.member-name {
+    font-family: 'Gabarito', sans-serif;
+    font-weight: 700;
+}
+.member-role {
+    font-family: 'Jost', 'Gabarito', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.22em;
+    color: rgba(255, 255, 255, 0.5);
+}
+.team-detail-role {
+    font-family: 'Jost', 'Gabarito', sans-serif;
+    font-weight: 400;
+    letter-spacing: 0.26em;
+    color: rgba(255, 255, 255, 0.6);
+}
+.team-detail-close:hover {
+    border-color: #FFA500;
+    color: #FFA500;
+}
+
+/* --- 28.5 Əlaqə: hover-də narıncı --- */
+.contact-value:not(p):hover,
+.contact-value.rolling-link-item:hover span {
+    color: #FFA500;
+}
+.contact-value.rolling-link-item { padding-bottom: 2px; }
+
+/* --- 28.6 Yazılan başlıqlar atomlardan yaranır (.tc) --- */
+.rv.rv-type:not(.rv-in) { transform: none; }
+
+/* "WANT TO START A PROJECT?" — sənin narıncın */
+.contact-big-title { color: #FFA500; }
+
+/* --- 28.7 Hero-da SCROLL yazısı (narıncı) --- */
+.hero-scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 34px;
+    z-index: 5;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+.hero-scroll.is-on { opacity: 1; }
+.hero-scroll.is-on.is-gone { opacity: 0; transition: opacity 0.4s ease; }
+
+.hero-scroll-text {
+    font-family: 'Jost', 'Gabarito', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    padding-left: 0.42em;
+    text-transform: uppercase;
+    color: #FFA500;
+}
+
+.hero-scroll-line {
+    position: relative;
+    width: 1px;
+    height: 54px;
+    background: rgba(255, 165, 0, 0.22);
+    overflow: hidden;
+}
+.hero-scroll-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 100%;
+    height: 40%;
+    background: #FFA500;
+    animation: heroScrollLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes heroScrollLine {
+    0%   { top: -40%; }
+    70%  { top: 100%; }
+    100% { top: 100%; }
+}
+@media (max-width: 768px) {
+    .hero-scroll { bottom: 22px; }
+    .hero-scroll-line { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-scroll-line::after { animation: none; top: 0; height: 100%; }
+}
+
+.contact-value,
+.contact-value:hover,
+.contact-value.rolling-link-item:hover {
+    text-decoration: none !important;
+}
+
+
+/* ============================================================
+   29. LOQO — home ilə eyni (hərəkətli video)
+   ============================================================ */
+.center-logo {
+    top: 2px;
+    left: 40px;
+    display: block;
+}
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+}
+.center-logo:hover .logo-img { opacity: 1; }
+
+@media (max-width: 768px) {
+    .center-logo { top: 15px !important; left: 20px !important; }
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+}
+@media (max-width: 480px) {
+    .center-logo { top: 12px !important; left: 15px !important; }
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+}
+
+
+/* ============================================================
+   GET IN TOUCH: sadə siyahı + interaktiv atom sahəsi
+   ============================================================ */
+.contact-section-adjustment { position: relative; padding: 90px 0 70px !important; }
+.contact-section-adjustment > .chew-sidebar,
+.contact-section-adjustment > .chew-main-content { position: relative; z-index: 2; }
+.ct-atoms { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; display: block; }
+
+.contact-section-adjustment .contact-big-title { margin-bottom: 56px; }
+
+.contact-section-adjustment .contact-info-grid {
+    display: flex; flex-direction: column; gap: 0; padding-top: 0; border-top: none; text-align: left;
+}
+.contact-section-adjustment .contact-block {
+    position: relative;
+    display: grid; grid-template-columns: 150px 1fr 40px; align-items: center; gap: 20px;
+    padding: 28px 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    cursor: default;
+}
+.contact-section-adjustment .contact-block:last-child { border-bottom: 1px solid rgba(255,255,255,0.1); }
+/* hover-də yuxarıdan keçən narıncı xətt */
+.contact-section-adjustment .contact-block::before {
+    content: ''; position: absolute; left: 0; top: -1px; height: 1px; width: 100%;
+    background: #FFA500; transform: scaleX(0); transform-origin: left;
+    transition: transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.contact-section-adjustment .contact-block:hover::before { transform: scaleX(1); }
+.contact-section-adjustment .contact-category { letter-spacing: 3px; font-size: 12px; opacity: .55; transition: opacity .4s, color .4s; }
+.contact-section-adjustment .contact-block:hover .contact-category { opacity: 1; color: #FFA500; }
+.contact-section-adjustment .contact-value {
+    font-size: clamp(20px, 2.6vw, 38px); line-height: 1.15; margin: 0; width: fit-content;
+    transition: transform .55s cubic-bezier(.2,.8,.2,1);
+}
+.contact-section-adjustment .contact-block:hover .contact-value { transform: translateX(14px); }
+.contact-section-adjustment .ct-arrow {
+    font-style: normal; font-size: 26px; color: #FFA500; justify-self: end;
+    opacity: 0; transform: translate(-10px, 10px); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.contact-section-adjustment .contact-block:hover .ct-arrow { opacity: 1; transform: none; }
+
+@media (max-width: 768px) {
+    .contact-section-adjustment { padding: 50px 0 40px !important; }
+    .contact-section-adjustment .contact-block { grid-template-columns: 1fr 28px; gap: 6px 10px; padding: 22px 0; }
+    .contact-section-adjustment .contact-category { grid-column: 1 / -1; }
+    .contact-section-adjustment .contact-value { font-size: 20px; }
+    .contact-section-adjustment .contact-big-title { margin-bottom: 36px; }
+}
+
+/* GET IN TOUCH: daha yığcam ölçülər */
+.contact-section-adjustment { padding: 64px 0 48px !important; }
+.contact-section-adjustment .contact-big-title { font-size: clamp(24px, 2.6vw, 40px); letter-spacing: -1px; margin-bottom: 34px; }
+.contact-section-adjustment .contact-block { grid-template-columns: 120px 1fr 30px; padding: 18px 0; }
+.contact-section-adjustment .contact-category { font-size: 11px; letter-spacing: 2.5px; }
+.contact-section-adjustment .contact-value { font-size: clamp(16px, 1.6vw, 24px); }
+.contact-section-adjustment .ct-arrow { font-size: 20px; }
+@media (max-width: 768px) {
+    .contact-section-adjustment .contact-big-title { font-size: 24px; margin-bottom: 26px; }
+    .contact-section-adjustment .contact-block { grid-template-columns: 1fr 24px; padding: 16px 0; }
+    .contact-section-adjustment .contact-value { font-size: 17px; }
 }

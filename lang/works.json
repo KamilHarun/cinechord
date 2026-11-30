@@ -6,6 +6,7 @@
     "work": "WORK",
     "service": "SERVICE",
     "archive": "ARCHIVE",
+    "backstage": "BACKSTAGE",
     "about": "ABOUT",
     "contact": "CONTACT",
     "works": "WORKS",
@@ -18,8 +19,14 @@
     "view_all_works": "VIEW ALL WORKS",
     "open_archive": "OPEN ARCHIVE",
     "address": "ADDRESS",
+    "city": "Baku, Azerbaijan",
     "get_in_touch": "GET IN TOUCH",
-    "follow_us": "FOLLOW US"
+    "follow_us": "FOLLOW US",
+    "copyright": "© 2025 CINE CHORD. ALL RIGHTS RESERVED.",
+    "language": "Language",
+    "page_title": "Cine Chord — Works",
+    "no_works": "No works found.",
+    "error_loading": "Error loading works."
   },
   "az": {
     "menu": "MENYU",
@@ -28,6 +35,7 @@
     "work": "İŞLƏR",
     "service": "XİDMƏTLƏR",
     "archive": "ARXİV",
+    "backstage": "KULİS",
     "about": "HAQQIMIZDA",
     "contact": "ƏLAQƏ",
     "works": "İŞLƏR",
@@ -40,10 +48,42 @@
     "view_all_works": "BÜTÜN İŞLƏRƏ BAX",
     "open_archive": "ARXİVİ AÇ",
     "address": "ÜNVAN",
+    "city": "Bakı, Azərbaycan",
     "get_in_touch": "ƏLAQƏ SAXLAYIN",
-    "follow_us": "BİZİ İZLƏYİN"
+    "follow_us": "BİZİ İZLƏYİN",
+    "copyright": "© 2025 CINE CHORD. BÜTÜN HÜQUQLAR QORUNUR.",
+    "language": "Dil",
+    "page_title": "Cine Chord — İşlər",
+    "no_works": "İş tapılmadı.",
+    "error_loading": "İşlər yüklənərkən xəta baş verdi."
+  },
+  "ru": {
+    "menu": "МЕНЮ",
+    "close": "ЗАКРЫТЬ",
+    "home": "ГЛАВНАЯ",
+    "work": "РАБОТЫ",
+    "service": "УСЛУГИ",
+    "archive": "АРХИВ",
+    "backstage": "ЗАКУЛИСЬЕ",
+    "about": "О НАС",
+    "contact": "КОНТАКТЫ",
+    "works": "РАБОТЫ",
+    "scroll": "Листайте",
+    "all": "ВСЕ",
+    "films": "ФИЛЬМЫ",
+    "commercial": "РЕКЛАМА",
+    "clips": "КЛИПЫ",
+    "play": "СМОТРЕТЬ",
+    "view_all_works": "СМОТРЕТЬ ВСЕ РАБОТЫ",
+    "open_archive": "ОТКРЫТЬ АРХИВ",
+    "address": "АДРЕС",
+    "city": "Баку, Азербайджан",
+    "get_in_touch": "СВЯЗАТЬСЯ С НАМИ",
+    "follow_us": "МЫ В СОЦСЕТЯХ",
+    "copyright": "© 2025 CINE CHORD. ВСЕ ПРАВА ЗАЩИЩЕНЫ.",
+    "language": "Язык",
+    "page_title": "Cine Chord — Работы",
+    "no_works": "Работы не найдены.",
+    "error_loading": "Не удалось загрузить работы."
   }
 }
-
-
-

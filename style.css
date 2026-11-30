@@ -1,9 +1,10 @@
 /* ================================================================
    CineChord Index - COMPLETE CSS
-   Version: 6.0 - FULLSCREEN MENU (narıncı panel, Anton, qara zolaq hover)
+   Version: 6.3 - Jost başlıq fontu (AZ daxil), hərəkətli loqo
    ================================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap');
 
 /* 1. RESET */
 * {
@@ -38,6 +39,24 @@ body.lang-az .social-icon-hover i,
 body.lang-az .ctrl-btn i,
 body.lang-az .lang-check i {
     font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+
+/* Açılış yazısı AZ dilində də öz şriftində qalsın */
+body.lang-az .hp-scroll,
+body.lang-az .hp-scroll * {
+  font-family: 'Jost', 'Montserrat', sans-serif !important;
+}
+body.lang-az .hp-hero,
+body.lang-az .hp-hero * {
+    font-family: 'Gabarito', 'Montserrat', sans-serif !important;
+}
+
+/* Slayd başlığı və alt başlığı AZ dilində də Jost qalsın */
+body.lang-az .hp-brand,
+body.lang-az .hp-brand *,
+body.lang-az .hp-sub,
+body.lang-az .hp-sub * {
+    font-family: 'Jost', 'Montserrat', sans-serif !important;
 }
 
 /* 2. GPU & TRANSITIONS */
@@ -96,9 +115,26 @@ body.lang-az .lang-check i {
 }
 
 .loader-logo {
-    width: clamp(140px, 38vw, 300px);
+    width: clamp(200px, 45vw, 420px);
     height: auto;
-    filter: brightness(0) invert(1);
+    display: block;
+    object-fit: contain;
+    filter: none;
+    background: transparent;
+}
+html body .loader-logo {
+    display: block;
+    width: clamp(260px, 40vw, 600px) !important;
+    max-width: 85vw !important;
+    height: auto !important;
+    object-fit: contain;
+}
+
+@media (max-width: 768px) {
+    html body .loader-logo {
+        width: 75vw !important;
+        max-width: 420px !important;
+    }
 }
 
 .loader-bar-bg {
@@ -579,7 +615,7 @@ body.lang-az .hamburger-text {
 }
 
 /* ============================================================
-   10. LOGO
+   10. LOGO (hərəkətli video)
    ============================================================ */
 
 .center-logo {
@@ -589,6 +625,7 @@ body.lang-az .hamburger-text {
     z-index: 100;
     pointer-events: auto;
     text-decoration: none;
+    display: block;
 }
 
 .logo-img {
@@ -601,107 +638,30 @@ body.lang-az .hamburger-text {
     transition: opacity 0.3s ease;
 }
 
+/* Video loqo: rəngini olduğu kimi saxla (ağ siluetə çevirmə) */
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;   /* videonun daxili boş sol hissəsi qədər sola çək (böyüt = daha çox sola) */
+    --logo-shift-y: 0.07;   /* yuxarı çək (böyüt = daha yuxarı) */
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
+    image-rendering: auto;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+}
+
 .center-logo:hover .logo-img {
     opacity: 0.8;
 }
 
 /* ============================================================
-   11. PLAY BUTTON
+   11. MODAL PLAY BUTTON (video modalının içində)
    ============================================================ */
-
-#mainPlayBtnContainer {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 10000 !important;
-    width: 220px;
-    height: 220px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    pointer-events: auto !important;
-}
-
-#mainPlayBtnContainer .play-button-wrapper {
-    position: relative;
-    width: 180px;
-    height: 180px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-#mainPlayBtnContainer .play-icon-img,
-#mainPlayBtnContainer .pause-icon {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    position: absolute;
-    top: 0;
-    left: 0;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.3));
-    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-#mainPlayBtnContainer .play-icon-img {
-    display: block;
-}
-
-#mainPlayBtnContainer .pause-icon {
-    display: none;
-}
-
-#mainPlayBtnContainer:hover .play-icon-img,
-#mainPlayBtnContainer:hover .pause-icon {
-    transform: scale(1.1);
-    filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.8));
-}
-
-#mainPlayBtnContainer.is-playing .play-icon-img {
-    display: none !important;
-}
-#mainPlayBtnContainer.is-playing .pause-icon {
-    display: block !important;
-}
-
-#mainPlayBtnContainer.is-paused .play-icon-img {
-    display: block !important;
-}
-#mainPlayBtnContainer.is-paused .pause-icon {
-    display: none !important;
-}
-
-#mainPlayBtnContainer.auto-hidden .play-button-wrapper {
-    opacity: 0;
-    visibility: hidden;
-    clip-path: inset(0 0 100% 0);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: none;
-}
-
-#mainPlayBtnContainer:not(.auto-hidden) .play-button-wrapper {
-    opacity: 1;
-    visibility: visible;
-    clip-path: inset(0 0 0 0);
-    transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-    pointer-events: auto;
-}
-
-#mainPlayBtnContainer.auto-hidden .play-icon-img,
-#mainPlayBtnContainer.auto-hidden .pause-icon {
-    transform: scale(0.5);
-    opacity: 0;
-    transition: all 0.5s ease;
-}
-
-#mainPlayBtnContainer:not(.auto-hidden) .play-icon-img,
-#mainPlayBtnContainer:not(.auto-hidden) .pause-icon {
-    transform: scale(1);
-    opacity: 1;
-    transition: all 0.5s ease;
-}
 
 .modal-play-btn-wrapper {
     position: absolute;
@@ -802,77 +762,6 @@ body.lang-az .hamburger-text {
     clip-path: inset(0 0 100% 0) !important;
     opacity: 0 !important;
     pointer-events: none !important;
-}
-
-body.lang-az .play-text {
-    font-size: 11px !important;
-    letter-spacing: 0.8px !important;
-}
-
-#mainPlayBtnContainer.auto-hidden {
-    pointer-events: none;
-}
-
-/* ============================================================
-   12. SOL ALT - EXPLORE WORKS
-   ============================================================ */
-
-.bottom-left-explore {
-    position: absolute;
-    bottom: 50px;
-    left: 50px;
-    z-index: 20;
-    pointer-events: auto;
-}
-
-.explore-btn {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    text-decoration: none;
-    cursor: pointer;
-    padding: 15px 0;
-}
-
-.explore-line {
-    width: 60px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.5);
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.explore-text {
-    font-family: 'Gabarito', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: #fff;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    transition: all 0.3s ease;
-}
-
-.explore-arrow {
-    font-size: 18px;
-    color: #fff;
-    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-    opacity: 0;
-    transform: translateX(-10px);
-}
-
-.explore-btn:hover .explore-line {
-    width: 40px;
-    background: #FFA500;
-}
-
-.explore-btn:hover .explore-text {
-    color: #FFA500;
-    letter-spacing: 3px;
-}
-
-.explore-btn:hover .explore-arrow {
-    opacity: 1;
-    transform: translateX(0);
-    color: #FFA500;
 }
 
 /* ============================================================
@@ -1157,117 +1046,6 @@ body.lang-az .play-text {
     transform: rotate(90deg);
 }
 
-.modal-play-btn {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1002;
-    opacity: 0;
-    pointer-events: auto !important;
-    transition: opacity 0.3s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.preview-container.is-paused .modal-play-btn,
-.preview-container:not(.is-paused):not(.user-inactive) .modal-play-btn {
-    opacity: 1;
-}
-
-.preview-container:not(.is-paused).user-inactive .modal-play-btn {
-    opacity: 0;
-}
-
-.play-button-container {
-    width: 250px;
-    height: 120px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.play-button {
-    position: relative;
-    width: 90px;
-    height: 34px;
-    background: transparent;
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    border-radius: 100px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.4s ease;
-    pointer-events: none;
-}
-
-.play-button::before {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 135px;
-    height: 46px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 100px;
-    transition: all 0.4s ease;
-    pointer-events: none;
-}
-
-.play-button::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 180px;
-    height: 58px;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    border-radius: 100px;
-    transition: all 0.4s ease;
-    pointer-events: none;
-}
-
-.play-button i {
-    display: none !important;
-}
-
-.play-text {
-    font-family: 'Gabarito', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 1px;
-    color: #fff;
-    text-transform: uppercase;
-    pointer-events: none;
-    transition: color 0.3s ease, letter-spacing 0.3s ease;
-}
-
-.play-button-container:hover .play-button {
-    border-color: #ffffff;
-    background: rgba(255, 255, 255, 0.15);
-    width: 98px;
-}
-
-.play-button-container:hover .play-text {
-    color: #ffffff;
-    letter-spacing: 3px;
-}
-
-.play-button-container:hover .play-button::before {
-    border-color: rgba(255, 255, 255, 0.8);
-    width: 145px;
-    height: 50px;
-}
-
-.play-button-container:hover .play-button::after {
-    border-color: rgba(255, 255, 255, 0.5);
-    width: 200px;
-    height: 66px;
-}
-
 .custom-controls {
     position: absolute;
     bottom: 0;
@@ -1435,20 +1213,9 @@ body.lang-az .play-text {
         right: 5%;
     }
 
-
     .lang-selector {
         top: 33px;
         right: 155px;
-    }
-
-    #mainPlayBtnContainer {
-        width: 220px;
-        height: 220px;
-    }
-
-    #mainPlayBtnContainer .play-button-wrapper {
-        width: 150px;
-        height: 150px;
     }
 
     .modal-play-btn-wrapper {
@@ -1503,7 +1270,6 @@ body.lang-az .play-text {
         letter-spacing: 1.5px;
     }
 
-
     .center-logo {
         top: 15px;
         left: 20px;
@@ -1514,20 +1280,13 @@ body.lang-az .play-text {
         height: 80px;
     }
 
-    /* --- 4. HOME SCREEN - ANA EKRAN PLAY BUTTON (MOBİL) --- */
-    #mainPlayBtnContainer {
-        width: 180px !important;
-        height: 180px !important;
-        top: 45% !important;
-        z-index: 10000 !important;
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
     }
 
-    #mainPlayBtnContainer .play-button-wrapper {
-        width: 120px !important;
-        height: 120px !important;
-    }
-
-    /* --- 5. MODAL PLAY BUTTON (MOBİL) --- */
+    /* --- MODAL PLAY BUTTON (MOBİL) --- */
     .modal-play-btn-wrapper {
         width: 140px !important;
         height: 140px !important;
@@ -1538,18 +1297,7 @@ body.lang-az .play-text {
         height: 95px !important;
     }
 
-    /* --- 6. DIGƏR ELEMENTLƏR --- */
-    .bottom-left-explore {
-        bottom: 100px;
-        left: 20px;
-        z-index: 15;
-    }
-
-    .explore-text {
-        font-size: 11px;
-        letter-spacing: 1px;
-    }
-
+    /* --- DİGƏR ELEMENTLƏR --- */
     .right-floating-nav {
         bottom: 100px;
         right: 50%;
@@ -1575,7 +1323,7 @@ body.lang-az .play-text {
         font-size: 22px;
     }
 
-    /* --- 7. MODAL INFO --- */
+    /* --- MODAL INFO --- */
     .preview-info {
         top: 70px;
         left: 20px;
@@ -1609,24 +1357,6 @@ body.lang-az .play-text {
    ============================================================ */
 
 @media (max-width: 991px) {
-    /* Modal Play Düyməsi Tənzimləmələri */
-    .modal-play-btn {
-        width: 100px !important;
-        height: 45px !important;
-        top: 50% !important;
-        left: 50% !important;
-        transform: translate(-50%, -50%) !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        padding: 0 !important;
-        overflow: visible !important;
-        font-size: 12px !important;
-        line-height: 1 !important;
-        border: 1px solid #fff !important;
-        border-radius: 50px !important;
-    }
-
     /* Kontrol Paneli və Düymələr */
     .custom-controls {
         padding: 0 10px 20px 10px;
@@ -1642,51 +1372,6 @@ body.lang-az .play-text {
 
     .time-display {
         font-size: 9px;
-    }
-
-    /* Azərbaycan dili - Modal tənzimləməsi */
-    body.lang-az .modal-play-btn .play-text {
-        font-size: 7px !important;
-        letter-spacing: 0.3px !important;
-    }
-
-    /* HOVER EFFEKTLƏRİNİ BLOKLA (Mobil üçün sabit görünüş) */
-    .preview-container .modal-play-btn:hover .play-button,
-    .preview-container .modal-play-btn:active .play-button,
-    .preview-container.active .modal-play-btn:hover .play-button,
-    .preview-container .play-button-container:hover .play-button,
-    .preview-container .play-button-container:active .play-button {
-        width: 60px !important;
-        height: 24px !important;
-        border-color: rgba(255, 255, 255, 0.9) !important;
-        background: transparent !important;
-        transform: none !important;
-        scale: 1 !important;
-    }
-
-    .preview-container .modal-play-btn:hover .play-button::before,
-    .preview-container .modal-play-btn:active .play-button::before,
-    .preview-container .play-button-container:hover .play-button::before {
-        width: 90px !important;
-        height: 32px !important;
-        border-color: rgba(255, 255, 255, 0.5) !important;
-    }
-
-    .preview-container .modal-play-btn:hover .play-button::after,
-    .preview-container .modal-play-btn:active .play-button::after,
-    .preview-container .play-button-container:hover .play-button::after {
-        width: 120px !important;
-        height: 40px !important;
-        border-color: rgba(255, 255, 255, 0.3) !important;
-    }
-
-    .preview-container .modal-play-btn:hover .play-text,
-    .preview-container .modal-play-btn:active .play-text,
-    .preview-container .play-button-container:hover .play-text,
-    .preview-container .play-button-container:active .play-text {
-        color: #fff !important;
-        letter-spacing: 0.5px !important;
-        transform: none !important;
     }
 
     .volume-wrapper {
@@ -1751,20 +1436,14 @@ body.lang-az .play-text {
         height: 65px;
     }
 
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+
     .hamburger {
         padding: 6px;
-    }
-
-
-    #mainPlayBtnContainer {
-        width: 150px !important;
-        height: 150px !important;
-        top: 40% !important;
-    }
-
-    #mainPlayBtnContainer .play-button-wrapper {
-        width: 100px !important;
-        height: 100px !important;
     }
 
     .modal-play-btn-wrapper {
@@ -1775,19 +1454,6 @@ body.lang-az .play-text {
     .modal-play-btn-inner {
         width: 75px !important;
         height: 75px !important;
-    }
-
-    .bottom-left-explore {
-        bottom: 90px;
-        left: 15px;
-    }
-
-    .explore-text {
-        font-size: 10px;
-    }
-
-    .explore-line {
-        width: 30px;
     }
 
     .bottom-right-socials {
@@ -1842,7 +1508,54 @@ body.lang-az .play-text {
         transition-delay: 0s !important;
         animation-duration: 0.01ms !important;
     }
-
-
 }
 
+/* ============================================================
+   HEADER: yeni üslub (MENU xətləri yox, hover-də atom xətti; qlobus daim fırlanır)
+   ============================================================ */
+/* xətlər görünmür, amma DOM-da və animasiyada qalır (menu.js onlara bağlı ola bilər; display:none klikı pozurdu) */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; }
+.lang-selector.active .globe-icon::after { background: #fff; }
+.lang-selector.active .current-lang { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+/* MENU düyməsi həmişə yuxarı-sağda (menu.css/menu.js yerini dəyişə bilməsin) */
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+
+
+/* LOADING SCREEN: xətt atomlardan yığılır (canvas); orijinal bar yalnız ölçü/irəliləyiş üçün qalır */
+.loader-bar-bg { background: transparent; }
+.loader-bar-fill { opacity: 0; box-shadow: none; }
+.loader-content, .loader-author { position: relative; z-index: 2; }
+.loader-author { position: absolute; }
+.loader-percentage { font-variant-numeric: tabular-nums; }

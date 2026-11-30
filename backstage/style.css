@@ -366,30 +366,46 @@ a {
 /* ================================================================
    HEADER — CONTACT STYLE
    ================================================================ */
-
 .center-logo {
     position: fixed;
-    top: 3px;
+    top: 2px;
     left: 40px;
-    z-index: 100;
+    z-index: 1000;
+    pointer-events: auto;
+    text-decoration: none;
+    display: block;
     transition: all .6s cubic-bezier(.16,1,.3,1);
 }
 
-.logo-img {
-    width: 150px;
-    height: 150px;
+/* Hərəkətli video loqo — contact.css ilə eyni ölçü */
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
     object-fit: contain;
-    filter: brightness(0) invert(1);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* JS (gsap) loqonu countdown-dan sonra opacity: 1 edir */
+.logo-img {
     opacity: 0;
     transition: opacity .5s;
 }
 
-.center-logo:hover .logo-img {
-    opacity: 0.8;
+/* Köhnə şəkil (img) variantı üçün ehtiyat */
+.center-logo img.logo-img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    filter: brightness(0) invert(1);
 }
-
 
 /* ================================================================
    HAMBURGER
@@ -2525,3 +2541,106 @@ body.lang-az .lang-check i {
     font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
 }
 
+/* ===== RU: kiril üçün Montserrat ===== */
+body.lang-ru,
+body.lang-ru * { font-family: 'Montserrat', sans-serif !important; }
+
+body.lang-ru .fa-solid,
+body.lang-ru .fa-brands,
+body.lang-ru [class^="fa-"],
+body.lang-ru [class*=" fa-"],
+body.lang-ru .ctrl-btn i,
+body.lang-ru .lang-check i {
+    font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+}
+
+body.lang-ru .hamburger-text { font-weight: 800 !important; }
+
+/* Sıralama: rus/AZ mətnləri uzundur */
+.custom-select-wrapper { width: 230px; }
+.custom-select-trigger span,
+.custom-option { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 768px) {
+    .custom-select-wrapper { width: 200px; }
+
+    body.lang-ru .nav-btn {
+        font-weight: 900 !important;
+        font-size: 9.5vw !important;
+        line-height: 1.2 !important;
+        margin: -0.3vh 0 !important;
+        letter-spacing: -1px !important;
+        width: 100% !important;
+        display: block !important;
+        overflow: visible !important;
+    }
+    body.lang-ru .menu-socials a,
+    body.lang-ru .menu-contact-info p,
+    body.lang-ru .menu-contact-info a {
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        transform: none !important;
+    }
+    body.lang-ru .video-word,
+    body.lang-ru .archive-title {
+        font-size: clamp(18px, 5.8vw, 42px) !important;
+        letter-spacing: -0.5px;
+        line-height: 1.3;
+    }
+}
+
+
+
+/* ================================================================
+   HEADER: home ilə eyni (MENU xətləri yox, hover-də atom xətti;
+   qlobus daim fırlanır). Atom xətti script.js-dədir.
+   ================================================================ */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.lang-option.active { background: rgba(255, 255, 255, 0.08); }
+.lang-option.active .lang-code { color: #fff; }
+.lang-option.active .lang-name { color: rgba(255, 255, 255, 0.85); }
+.lang-check { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+body.menu-is-open .center-logo {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* "play" hover-də böyümür: effekt atomlardadır (hərf xətləri ilə üst-üstə düşsün) */
+.poster-play:hover { transform: translate(-50%, -50%); }

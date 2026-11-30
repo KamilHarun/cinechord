@@ -77,6 +77,9 @@
                     <a href="#" class="nav-item" data-page="backstage">
                         <i class="fas fa-video"></i><span>Backstage</span><span class="badge" id="backstageCount">0</span>
                     </a>
+                    <a href="#" class="nav-item" data-page="homeslides">
+                        <i class="fas fa-images"></i><span>Ana Səhifə Slaydları</span><span class="badge" id="homeSlidesCount">0</span>
+                    </a>
                     <a href="#" class="nav-item" data-page="services">
                         <i class="fas fa-magic"></i><span>Xidmətlər</span><span class="badge" id="servicesCount">0</span>
                     </a>
@@ -172,7 +175,7 @@
                 <div id="pagination" class="pagination-container"></div>
             </div>
 
-            <!-- ============ BACKSTAGE (YENİ) ============ -->
+            <!-- ============ BACKSTAGE ============ -->
             <div class="page-view" id="view-backstage">
                 <div class="page-header">
                     <div>
@@ -182,6 +185,18 @@
                     <button class="btn-primary" onclick="openBackstageModal()"><i class="fas fa-plus"></i> Yeni Video</button>
                 </div>
                 <div class="bs-list" id="bsList"></div>
+            </div>
+
+            <!-- ============ HOME SLIDES (YENİ) ============ -->
+            <div class="page-view" id="view-homeslides">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Ana Səhifə Slaydları</h1>
+                        <p class="page-subtitle">Sıranı dəyişmək üçün sətirləri sürüşdürün</p>
+                    </div>
+                    <button class="btn-primary" onclick="openHomeSlideModal()"><i class="fas fa-plus"></i> Yeni Slayd</button>
+                </div>
+                <div class="bs-list" id="hsList"></div>
             </div>
 
             <!-- ============ SERVICES ============ -->
@@ -489,7 +504,7 @@
         </div>
     </div>
 
-    <!-- ================= BACKSTAGE MODAL (YENİ) ================= -->
+    <!-- ================= BACKSTAGE MODAL ================= -->
     <div class="modal fade" id="backstageModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content bg-dark text-white">
@@ -510,7 +525,7 @@
                                 <input type="text" id="bsTitle" maxlength="150" class="form-control bg-secondary text-white border-0" placeholder="SOCAR">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label"><i class="fas fa-video text-danger"></i> Video (MP4) <small class="text-muted">(maks. 500 MB)</small></label>
+                                <label class="form-label"><i class="fas fa-video text-danger"></i> Video (MP4) <small class="text-muted">(maks. 4 GB)</small></label>
                                 <input type="file" id="bsVideoFile" class="form-control bg-secondary text-white border-0" accept="video/mp4">
                                 <div id="bsVideoInfo" class="mt-2 text-info small"></div>
                             </div>
@@ -534,6 +549,56 @@
                 <div class="modal-footer border-secondary">
                     <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Ləğv et</button>
                     <button type="button" class="btn btn-primary" onclick="submitBackstage()"><i class="fas fa-save"></i> Yadda Saxla</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= HOME SLIDE MODAL (YENİ) ================= -->
+    <div class="modal fade" id="homeSlideModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content bg-dark text-white">
+                <div class="modal-header border-secondary">
+                    <h5 class="modal-title" id="hsModalLabel">Yeni Slayd</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="homeSlideForm" onsubmit="return false;">
+                        <input type="hidden" id="hsId">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Başlıq</label>
+                                <input type="text" id="hsTitle" class="form-control bg-secondary text-white border-0" placeholder="Slayd başlığı">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Alt başlıq <small class="text-muted">(maks. 150 simvol)</small></label>
+                                <input type="text" id="hsSubtitle" maxlength="150" class="form-control bg-secondary text-white border-0" placeholder="Qısa təsvir">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fas fa-video text-danger"></i> Video (MP4) <small class="text-muted">(maks. 4 GB)</small></label>
+                                <input type="file" id="hsVideoFile" class="form-control bg-secondary text-white border-0" accept="video/mp4">
+                                <div id="hsVideoInfo" class="mt-2 text-info small"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><i class="fas fa-image text-success"></i> Poster <small class="text-muted">(JPG/PNG/WEBP, maks. 5 MB)</small></label>
+                                <input type="file" id="hsPosterFile" class="form-control bg-secondary text-white border-0" accept="image/jpeg,image/png,image/webp">
+                                <small class="text-warning d-block mt-1">Seçilməsə, videonun ilk kadrı avtomatik götürülür</small>
+                                <div id="hsPosterPreview" class="mt-2"></div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="hsPublished">
+                                    <label class="form-check-label text-success" for="hsPublished">
+                                        <i class="fas fa-check-circle"></i> Dərc et (saytda göstər)
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-secondary">
+                    <button type="button" class="btn btn-outline-light" data-bs-dismiss="modal">Ləğv et</button>
+                    <button type="button" class="btn btn-primary" onclick="submitHomeSlide()"><i class="fas fa-save"></i> Yadda Saxla</button>
                 </div>
             </div>
         </div>

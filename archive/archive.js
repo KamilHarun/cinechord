@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Main JavaScript
-   Version: 6.9 - SYNCED WITH ADMIN PANEL ORDER (sortOrder)
+   Version: 7.0 - EN / AZ / RU + VIDEO LOGO + FIXES
    ============================================================ */
 
 (function() {
@@ -23,25 +23,97 @@
         ARCHIVE: `${CONFIG.BACKEND_URL}/api/archive`
     };
 
-    // Dynamic category translation - uses window.translations
+    const SUPPORTED_LANGS = ['en', 'az', 'ru'];
+
+    // Sıralama seçimləri → tərcümə açarları
+    const SORT_KEYS = {
+        'default': 'sort_default',
+        'newest-added': 'sort_newest_added',
+        'oldest-added': 'sort_oldest_added',
+        'name-az': 'sort_name_az',
+        'name-za': 'sort_name_za',
+        'year-newest': 'sort_year_newest',
+        'year-oldest': 'sort_year_oldest'
+    };
+
+    // Ehtiyat (default) tərcümələr. ../lang/translation.json yüklənəndə
+    // onun üzərinə yazılır; fayl tapılmasa / bəzi açarlar çatmasa bunlar işləyir.
+    const DEFAULT_TRANSLATIONS = {
+        en: {
+            menu: 'MENU', close: 'CLOSE', home: 'HOME', work: 'WORK', service: 'SERVICE',
+            archive: 'ARCHIVE', backstage: 'BACKSTAGE', about: 'ABOUT', contact: 'CONTACT',
+            archive_title: 'ARCHIVE', play: 'PLAY', address: 'ADDRESS',
+            get_in_touch: 'GET IN TOUCH', follow_us: 'FOLLOW US',
+            client: 'CLIENT', title: 'TITLE', type: 'TYPE', location: 'LOCATION',
+            agency: 'PRODUCTION', year: 'YEAR',
+            archive_subtitle_1: 'FULL FILM AVAILABLE ON REQUEST', archive_subtitle_2: 'SHOOT A MESSAGE',
+            category_film: 'FILM', category_commercial: 'COMMERCIAL', category_clip: 'CLIP',
+            category_music_video: 'MUSIC VIDEO', category_documentary: 'DOCUMENTARY', category_social: 'SOCIAL',
+            sort_by: 'SORT BY', sort_default: 'DEFAULT',
+            sort_newest_added: 'NEWEST ADDED', sort_oldest_added: 'OLDEST ADDED',
+            sort_name_az: 'NAME A–Z', sort_name_za: 'NAME Z–A',
+            sort_year_newest: 'YEAR: NEWEST', sort_year_oldest: 'YEAR: OLDEST',
+            no_data: 'No archive data found.',
+            error_api: 'API connection failed. Please check the backend server connection.'
+        },
+        az: {
+            menu: 'MENYU', close: 'BAĞLA', home: 'ANA SƏHİFƏ', work: 'İŞLƏR', service: 'XİDMƏTLƏR',
+            archive: 'ARXİV', backstage: 'KULİS', about: 'HAQQIMIZDA', contact: 'ƏLAQƏ',
+            archive_title: 'ARXİV', play: 'BAŞLAT', address: 'ÜNVAN',
+            get_in_touch: 'ƏLAQƏ SAXLAYIN', follow_us: 'BİZİ İZLƏYİN',
+            client: 'MÜŞTƏRİ', title: 'BAŞLIQ', type: 'NÖV', location: 'YER',
+            agency: 'PRODUKSİYA', year: 'İL',
+            archive_subtitle_1: 'TAM FİLM SORĞU ÜZRƏ MÖVCUDDUR', archive_subtitle_2: 'MESAJ GÖNDƏR',
+            category_film: 'FİLM', category_commercial: 'REKLAM', category_clip: 'KLİP',
+            category_music_video: 'MUSİQİ VİDEOSU', category_documentary: 'SƏNƏDLİ', category_social: 'SOSİAL',
+            sort_by: 'SIRALA', sort_default: 'STANDART',
+            sort_newest_added: 'ƏN YENİ ƏLAVƏ OLUNAN', sort_oldest_added: 'ƏN KÖHNƏ ƏLAVƏ OLUNAN',
+            sort_name_az: 'AD A–Z', sort_name_za: 'AD Z–A',
+            sort_year_newest: 'İL: ƏN YENİ', sort_year_oldest: 'İL: ƏN KÖHNƏ',
+            no_data: 'Arxiv məlumatı tapılmadı.',
+            error_api: 'API bağlantısı alınmadı. Backend serverin bağlantısını yoxlayın.'
+        },
+        ru: {
+            menu: 'МЕНЮ', close: 'ЗАКРЫТЬ', home: 'ГЛАВНАЯ', work: 'РАБОТЫ', service: 'УСЛУГИ',
+            archive: 'АРХИВ', backstage: 'ЗАКУЛИСЬЕ', about: 'О НАС', contact: 'КОНТАКТЫ',
+            archive_title: 'АРХИВ', play: 'СМОТРЕТЬ', address: 'АДРЕС',
+            get_in_touch: 'СВЯЖИТЕСЬ С НАМИ', follow_us: 'МЫ В СОЦСЕТЯХ',
+            client: 'КЛИЕНТ', title: 'НАЗВАНИЕ', type: 'ТИП', location: 'ЛОКАЦИЯ',
+            agency: 'ПРОДАКШН', year: 'ГОД',
+            archive_subtitle_1: 'ПОЛНЫЙ ФИЛЬМ ДОСТУПЕН ПО ЗАПРОСУ', archive_subtitle_2: 'НАПИШИТЕ НАМ',
+            category_film: 'ФИЛЬМ', category_commercial: 'РЕКЛАМА', category_clip: 'КЛИП',
+            category_music_video: 'МУЗЫКАЛЬНЫЙ КЛИП', category_documentary: 'ДОКУМЕНТАЛЬНЫЙ', category_social: 'СОЦСЕТИ',
+            sort_by: 'СОРТИРОВКА', sort_default: 'ПО УМОЛЧАНИЮ',
+            sort_newest_added: 'СНАЧАЛА НОВЫЕ', sort_oldest_added: 'СНАЧАЛА СТАРЫЕ',
+            sort_name_az: 'НАЗВАНИЕ А–Я', sort_name_za: 'НАЗВАНИЕ Я–А',
+            sort_year_newest: 'ГОД: НОВЫЕ', sort_year_oldest: 'ГОД: СТАРЫЕ',
+            no_data: 'Данные архива не найдены.',
+            error_api: 'Не удалось подключиться к API. Проверьте подключение к серверу.'
+        }
+    };
+
+    // Backend-dən gələn mətnləri innerHTML-ə qoymazdan əvvəl təmizləyir
+    function esc(value) {
+        return String(value ?? '').replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[c]));
+    }
+
+    // Cari dilin lüğəti (çatmayan açarlar ingilis dilindən doldurulur)
+    function getDict(lang) {
+        const all = window.translations || DEFAULT_TRANSLATIONS;
+        return Object.assign({}, all.en, all[lang]);
+    }
+
     function getCategoryDisplay(category) {
         category = category || '';
-
-        if (!window.translations || !window.translations[window.currentLang]) {
-            const fallbackMap = {
-                'FILM': 'FILM',
-                'COMMERCIAL': 'COMMERCIAL',
-                'CLIP': 'CLIP',
-                'MUSIC_VIDEO': 'MUSIC VIDEO',
-                'DOCUMENTARY': 'DOCUMENTARY',
-                'SOCIAL': 'SOCIAL'
-            };
-            return fallbackMap[category] || category;
-        }
-
-        const t = window.translations[window.currentLang];
-        const categoryKey = 'category_' + category.toLowerCase();
-        return t[categoryKey] || category;
+        const t = getDict(window.currentLang);
+        const key = 'category_' + category.toLowerCase();
+        return t[key] || category.replace(/_/g, ' ');
     }
 
     /* ============================================================
@@ -52,6 +124,7 @@
 
     const elements = {
         centerLogo: document.querySelector('.center-logo'),
+        logoVideo: document.querySelector('.center-logo .logo-video'),
         tableBody: document.querySelector('.archive-table tbody'),
         // Video Modal
         previewContainer: document.getElementById('previewContainer'),
@@ -78,6 +151,7 @@
        ============================================================ */
 
     let activityTimeout = null;
+    let closeTimeout = null;
     let archiveData = [];
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
 
@@ -172,8 +246,19 @@
     }
 
     /* ============================================================
-       5. LOGO CLICK
+       5. LOGO (hərəkətli video + klik)
        ============================================================ */
+
+    function initLogoVideo() {
+        const video = elements.logoVideo;
+        if (!video || !video.play) return;
+
+        // Səhifə örtüyü qalxandan sonra oynat
+        setTimeout(() => {
+            const p = video.play();
+            if (p && p.catch) p.catch(() => {});
+        }, CONFIG.PAGE_LOAD_DELAY + 300);
+    }
 
     function initLogoClick() {
         const logo = document.querySelector('.center-logo');
@@ -205,79 +290,56 @@
     }
 
     /* ============================================================
-       6. TRANSLATION SYSTEM
+       6. TRANSLATION SYSTEM (EN / AZ / RU)
        ============================================================ */
 
     async function loadTranslations() {
+        // Əvvəlcə default lüğət, sonra fayldan gələnlər onun üzərinə yazılır
+        const merged = {};
+        SUPPORTED_LANGS.forEach((l) => { merged[l] = Object.assign({}, DEFAULT_TRANSLATIONS[l]); });
+
         try {
             const response = await fetch('../lang/translation.json');
             if (!response.ok) throw new Error('Translation file not found');
-            window.translations = await response.json();
-            return window.translations;
+            const data = await response.json();
+
+            Object.keys(data || {}).forEach((l) => {
+                merged[l] = Object.assign({}, merged[l], data[l]);
+            });
         } catch (error) {
-            console.error('❌ Error loading translations:', error);
-            window.translations = {
-                "en": {
-                    "menu": "MENU",
-                    "close": "CLOSE",
-                    "home": "HOME",
-                    "work": "WORK",
-                    "service": "SERVICE",
-                    "archive": "ARCHIVE",
-                    "about": "ABOUT",
-                    "contact": "CONTACT",
-                    "archive_title": "ARCHIVE",
-                    "play": "PLAY",
-                    "address": "ADDRESS",
-                    "get_in_touch": "GET IN TOUCH",
-                    "follow_us": "FOLLOW US",
-                    "category_film": "FILM",
-                    "category_commercial": "COMMERCIAL",
-                    "category_clip": "CLIP",
-                    "category_music_video": "MUSIC VIDEO",
-                    "category_documentary": "DOCUMENTARY",
-                    "category_social": "SOCIAL",
-                    "archive_subtitle_1": "EXPLORE MORE",
-                    "archive_subtitle_2": "CONTACT"
-                },
-                "az": {
-                    "menu": "MENYU",
-                    "close": "BAĞLA",
-                    "home": "ANA SƏHİFƏ",
-                    "work": "İŞLƏR",
-                    "service": "XİDMƏTLƏR",
-                    "archive": "ARXİV",
-                    "about": "HAQQIMIZDA",
-                    "contact": "ƏLAQƏ",
-                    "archive_title": "ARXİV",
-                    "play": "BAŞLAT",
-                    "address": "ÜNVAN",
-                    "get_in_touch": "ƏLAQƏ SAXLAYIN",
-                    "follow_us": "BİZİ İZLƏYİN",
-                    "category_film": "FİLM",
-                    "category_commercial": "REKLAM",
-                    "category_clip": "KLİP",
-                    "category_music_video": "MUSİQİ VİDEOSU",
-                    "category_documentary": "SƏNƏDLİ",
-                    "category_social": "SOSIAL",
-                    "archive_subtitle_1": "DAHA ÇOXUNU KƏŞF ET",
-                    "archive_subtitle_2": "ƏLAQƏ"
-                }
-            };
-            return window.translations;
+            console.error('❌ Error loading translations (default lüğət istifadə olunur):', error);
         }
+
+        window.translations = merged;
+        return merged;
+    }
+
+    function updateSortLabels(t) {
+        // Görünən custom dropdown
+        document.querySelectorAll('.custom-option[data-value]').forEach((opt) => {
+            const key = SORT_KEYS[opt.getAttribute('data-value')];
+            if (key && t[key]) opt.textContent = t[key];
+        });
+
+        // Gizli <select>
+        document.querySelectorAll('#archiveSort option').forEach((opt) => {
+            const key = SORT_KEYS[opt.value];
+            if (key && t[key]) opt.textContent = t[key];
+        });
+
+        // Dropdown-un bağlı haldakı yazısı = seçili variant
+        const triggerLabel = document.querySelector('#customSelectTrigger span');
+        const selected = document.querySelector('.custom-option.selected');
+        if (triggerLabel && selected) triggerLabel.textContent = selected.textContent;
     }
 
     function applyTranslations(lang) {
-        if (!window.translations || !window.translations[lang]) {
-            console.warn('Translations not available for:', lang);
-            return;
-        }
+        if (!SUPPORTED_LANGS.includes(lang)) lang = 'en';
 
-        const t = window.translations[lang];
+        const t = getDict(lang);
         window.currentLang = lang;
 
-        // Hamburger Menu Text
+        // Hamburger Menu Text (menyu açıqdırsa CLOSE, bağlıdırsa MENU)
         const hamburgerTextEl = document.querySelector('.hamburger-text');
         if (hamburgerTextEl) {
             const hamburgerBtn = document.getElementById('hamburgerBtn');
@@ -285,77 +347,28 @@
             hamburgerTextEl.textContent = isMenuOpen ? t.close : t.menu;
         }
 
-        // Archive Title
-        const archiveTitle = document.querySelector('.archive-title');
-        if (archiveTitle) {
-            const key = archiveTitle.getAttribute('data-key');
-            if (key && t[key]) {
-                archiveTitle.textContent = t[key];
-            }
-        }
+        // data-key olan bütün elementlər (menyunun içi menu.js-in işidir)
+        document.querySelectorAll('[data-key]').forEach((el) => {
+            if (el.closest('#mobileMenu')) return;
 
-        // Play Button
-        const playTexts = document.querySelectorAll('.play-text');
-        playTexts.forEach(el => {
-            if (t.play) {
-                el.textContent = t.play;
-                el.setAttribute('data-text', t.play);
-            }
+            const key = el.getAttribute('data-key');
+            if (!key || !t[key]) return;
+
+            el.textContent = t[key];
+            if (el.hasAttribute('data-text')) el.setAttribute('data-text', t[key]);
         });
 
-        // Footer Labels
-        const footerLabels = document.querySelectorAll('.footer-label');
-        footerLabels.forEach(label => {
-            const key = label.getAttribute('data-key');
-            if (key && t[key]) {
-                label.textContent = t[key];
-            }
-        });
-
-        // Table Headers
-        const tableHeaders = document.querySelectorAll('.archive-table th[data-key]');
-        tableHeaders.forEach(header => {
-            const key = header.getAttribute('data-key');
-            if (key && t[key]) {
-                header.textContent = t[key];
-            }
-        });
-
-        // Video Words
-        const videoWords = document.querySelectorAll('.video-word[data-key]');
-        videoWords.forEach(word => {
-            const key = word.getAttribute('data-key');
-            if (key && t[key]) {
-                word.textContent = t[key];
-            }
-        });
-
-        // Archive Subtitle
-        const archiveSubtitle = document.querySelector('.archive-subtitle');
-        if (archiveSubtitle) {
-            const fullFilmSpan = archiveSubtitle.querySelector('span[data-key="archive_subtitle_1"]');
-            const shootMessageLink = archiveSubtitle.querySelector('a[data-key="archive_subtitle_2"]');
-
-            if (fullFilmSpan && t.archive_subtitle_1) {
-                fullFilmSpan.textContent = t.archive_subtitle_1;
-            }
-
-            if (shootMessageLink && t.archive_subtitle_2) {
-                shootMessageLink.textContent = t.archive_subtitle_2;
-            }
-        }
+        // Sıralama dropdown-u
+        updateSortLabels(t);
 
         // Cədvəli tərcümə olunmuş kateqoriyalarla yenidən çək (cari sıralamanı saxlayaraq)
         reloadTableWithTranslations();
 
-        // Apply font class
-        if (lang === 'az') {
-            document.body.classList.add('lang-az');
-            document.documentElement.setAttribute('lang', 'az');
-        } else {
-            document.body.classList.remove('lang-az');
-            document.documentElement.setAttribute('lang', 'en');
-        }
+        // Hər dil üçün öz klası (lang-az, lang-ru); ingilis dilində klas yoxdur
+        SUPPORTED_LANGS.forEach((l) => {
+            document.body.classList.toggle('lang-' + l, l === lang && l !== 'en');
+        });
+        document.documentElement.setAttribute('lang', lang);
     }
 
     /* ============================================================
@@ -370,20 +383,16 @@
 
         if (!langSelector || !langGlobeBtn) return;
 
-        const savedLang = localStorage.getItem('selectedLang') || 'en';
+        let savedLang = localStorage.getItem('selectedLang') || 'en';
+        if (!SUPPORTED_LANGS.includes(savedLang)) savedLang = 'en';
         window.currentLang = savedLang;
 
         applyTranslations(savedLang);
 
+        if (currentLangText) currentLangText.textContent = savedLang.toUpperCase();
+
         langOptions.forEach(option => {
-            if (option.dataset.lang === savedLang) {
-                option.classList.add('active');
-                if (currentLangText) {
-                    currentLangText.textContent = savedLang.toUpperCase();
-                }
-            } else {
-                option.classList.remove('active');
-            }
+            option.classList.toggle('active', option.dataset.lang === savedLang);
         });
 
         langGlobeBtn.addEventListener('click', (e) => {
@@ -418,6 +427,7 @@
                     langSelector.classList.remove('active');
                 }, 200);
 
+                // menu.js bu hadisəyə qulaq asa bilər
                 document.dispatchEvent(new CustomEvent('languageChanged', {
                     detail: { language: lang }
                 }));
@@ -496,19 +506,6 @@
         return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
     }
 
-    function applyScrambleEffect(element, textElement, originalText) {
-        let iteration = 0;
-        clearInterval(element.interval);
-        element.interval = setInterval(() => {
-            textElement.innerText = originalText.split("").map((letter, index) => {
-                if (index < iteration) return originalText[index];
-                return letters[Math.floor(Math.random() * letters.length)];
-            }).join("");
-            if (iteration >= originalText.length) clearInterval(element.interval);
-            iteration += 1 / 3;
-        }, 30);
-    }
-
     /* ============================================================
        11. LOAD ARCHIVE DATA
        ============================================================ */
@@ -534,7 +531,7 @@
             console.error("Error loading archive:", error);
             elements.tableBody.innerHTML = `
                 <tr><td colspan="7" style="color:red; text-align:center; padding:60px;">
-                    API connection failed. Please check the backend server connection.
+                    ${esc(getDict(window.currentLang).error_api)}
                 </td></tr>
             `;
         }
@@ -546,7 +543,8 @@
         elements.tableBody.innerHTML = '';
 
         if (works.length === 0) {
-            elements.tableBody.innerHTML = '<tr><td colspan="7" style="color:white; text-align:center; padding:60px; opacity:0.5;">No archive data found.</td></tr>';
+            elements.tableBody.innerHTML =
+                `<tr><td colspan="7" style="color:white; text-align:center; padding:60px; opacity:0.5;">${esc(getDict(window.currentLang).no_data)}</td></tr>`;
             return;
         }
 
@@ -572,12 +570,12 @@
 
             row.innerHTML = `
                 <td class="number-col">${String(index + 1).padStart(2, '0')}</td>
-                <td class="client-col">${work.clientName || '-'}</td>
-                <td class="title-col">${work.title || 'Untitled'}</td>
-                <td class="type-col">${categoryDisplay}</td>
-                <td class="location-col">${work.location || '-'}</td>
-                <td class="agency-col">${work.agency || '-'}</td>
-                <td class="year-col">${work.productionYear || '-'}</td>
+                <td class="client-col">${esc(work.clientName || '-')}</td>
+                <td class="title-col">${esc(work.title || 'Untitled')}</td>
+                <td class="type-col">${esc(categoryDisplay)}</td>
+                <td class="location-col">${esc(work.location || '-')}</td>
+                <td class="agency-col">${esc(work.agency || '-')}</td>
+                <td class="year-col">${esc(work.productionYear || '-')}</td>
             `;
 
             elements.tableBody.appendChild(row);
@@ -685,6 +683,9 @@
     function openModal(videoSrc, title) {
         if (!videoSrc) return;
 
+        // Əvvəlki bağlanma taymeri yenidən açılan modalı gizlətməsin
+        clearTimeout(closeTimeout);
+
         if (elements.previewTitleEl) {
             elements.previewTitleEl.textContent = title;
             elements.previewTitleEl.setAttribute('data-text', title);
@@ -711,7 +712,8 @@
         clearTimeout(activityTimeout);
         document.body.style.overflow = 'auto';
 
-        setTimeout(() => {
+        clearTimeout(closeTimeout);
+        closeTimeout = setTimeout(() => {
             elements.previewVideo.pause();
             elements.previewVideo.currentTime = 0;
             elements.previewVideo.removeAttribute('src');
@@ -725,7 +727,8 @@
         const modalBtn = document.getElementById('modalPlayBtnContainer');
 
         if (elements.previewVideo.paused) {
-            elements.previewVideo.play();
+            const p = elements.previewVideo.play();
+            if (p && p.catch) p.catch(() => {});
             if (modalBtn) {
                 modalBtn.classList.remove('is-paused');
                 modalBtn.classList.add('is-playing');
@@ -792,7 +795,12 @@
 
     function togglePlay(e) {
         if (e) e.stopPropagation();
-        elements.previewVideo.paused ? elements.previewVideo.play() : elements.previewVideo.pause();
+        if (elements.previewVideo.paused) {
+            const p = elements.previewVideo.play();
+            if (p && p.catch) p.catch(() => {});
+        } else {
+            elements.previewVideo.pause();
+        }
     }
 
     function initVideoModal() {
@@ -825,7 +833,8 @@
         initPlayPauseIcons();
 
         elements.previewVideo.addEventListener('timeupdate', () => {
-            const percent = (elements.previewVideo.currentTime / elements.previewVideo.duration) * 100;
+            const duration = elements.previewVideo.duration;
+            const percent = duration ? (elements.previewVideo.currentTime / duration) * 100 : 0;
             if (elements.progressPlayed) elements.progressPlayed.style.width = percent + '%';
             if (elements.currentTimeEl) elements.currentTimeEl.textContent = formatTime(elements.previewVideo.currentTime);
         });
@@ -838,7 +847,9 @@
                 const clickX = e.clientX - rect.left;
                 const width = elements.progressBarContainer.clientWidth;
                 const percentage = clickX / width;
-                elements.previewVideo.currentTime = elements.previewVideo.duration * percentage;
+                if (elements.previewVideo.duration) {
+                    elements.previewVideo.currentTime = elements.previewVideo.duration * percentage;
+                }
                 handleUserActivity();
             });
         }
@@ -1002,9 +1013,19 @@
 
         const optionEls = optionsBox.querySelectorAll('.custom-option');
 
-        trigger.addEventListener('click', function (e) {
+        function toggleDropdown(e) {
             e.stopPropagation();
             wrapper.classList.toggle('open');
+        }
+
+        trigger.addEventListener('click', toggleDropdown);
+
+        // Klaviatura ilə də açılsın (Enter / Space)
+        trigger.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleDropdown(e);
+            }
         });
 
         optionEls.forEach(function (opt) {
@@ -1042,11 +1063,13 @@
     async function init() {
         await loadTranslations();
         initPageTransition();
+        initLogoVideo();
         initLogoClick();
         initArchiveSorting();      // dropdown əvvəl hazırlanır ki, 'default' seçili olsun
         initLanguageSelector();
         initScrollReveal();
         initVideoModal();
+        initEscapeClose();         // əvvəl heç yerdən çağırılmırdı — Escape modalı bağlamırdı
         loadArchiveData();
         setupOtherLinks();
     }

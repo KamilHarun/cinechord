@@ -5,9 +5,35 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="ad839318-e5f0-4fd1-9b16-48781f6c8cf4" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/47743a9f-b0e3-44ab-8282-32694e6fbd5a.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/47743a9f-b0e3-44ab-8282-32694e6fbd5a.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/dataSources/47743a9f-b0e3-44ab-8282-32694e6fbd5a/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/47743a9f-b0e3-44ab-8282-32694e6fbd5a/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/menu.css" beforeDir="false" afterPath="$PROJECT_DIR$/menu.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/menu.js" beforeDir="false" afterPath="$PROJECT_DIR$/menu.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/about/about.js" beforeDir="false" afterPath="$PROJECT_DIR$/about/about.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/about/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/about/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/admin.html" beforeDir="false" afterPath="$PROJECT_DIR$/admin.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/admin.js" beforeDir="false" afterPath="$PROJECT_DIR$/admin.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/archive/archive.css" beforeDir="false" afterPath="$PROJECT_DIR$/archive/archive.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/archive/archive.js" beforeDir="false" afterPath="$PROJECT_DIR$/archive/archive.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/archive/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/archive/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backstage/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/backstage/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backstage/script.js" beforeDir="false" afterPath="$PROJECT_DIR$/backstage/script.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backstage/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/backstage/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/contact/contact.css" beforeDir="false" afterPath="$PROJECT_DIR$/contact/contact.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/contact/contact.js" beforeDir="false" afterPath="$PROJECT_DIR$/contact/contact.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/contact/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/contact/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lang/archive.json" beforeDir="false" afterPath="$PROJECT_DIR$/lang/archive.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lang/contact.json" beforeDir="false" afterPath="$PROJECT_DIR$/lang/contact.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lang/home.json" beforeDir="false" afterPath="$PROJECT_DIR$/lang/home.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lang/services.json" beforeDir="false" afterPath="$PROJECT_DIR$/lang/services.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lang/works.json" beforeDir="false" afterPath="$PROJECT_DIR$/lang/works.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/script.js" beforeDir="false" afterPath="$PROJECT_DIR$/script.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/services/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/service.css" beforeDir="false" afterPath="$PROJECT_DIR$/services/service.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/services/service.js" beforeDir="false" afterPath="$PROJECT_DIR$/services/service.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/style.css" beforeDir="false" afterPath="$PROJECT_DIR$/style.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/works/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/works/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/works/works.css" beforeDir="false" afterPath="$PROJECT_DIR$/works/works.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/works/works.js" beforeDir="false" afterPath="$PROJECT_DIR$/works/works.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -26,20 +52,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "master",
-    "last_opened_file_path": "C:/Users/User"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
+    &quot;last_opened_file_path&quot;: &quot;C:/Users/User&quot;
   },
-  "keyToStringList": {
-    "DatabaseDriversLRU": [
-      "postgresql"
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;postgresql&quot;
     ]
   }
-}]]></component>
+}</component>
   <component name="TaskManager">
     <task active="true" id="Default" summary="Default task">
       <changelist id="ad839318-e5f0-4fd1-9b16-48781f6c8cf4" name="Changes" comment="" />

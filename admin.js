@@ -12,10 +12,11 @@ const API = {
     SERVICES: `${BASE_URL}/admin/services`,
     CONTACTS: `${BASE_URL}/admin/contact`,
     ABOUT: `${BASE_URL}/admin/about`,
-    BACKSTAGE: `${BASE_URL}/admin/backstage-item`
+    BACKSTAGE: `${BASE_URL}/admin/backstage-item`,
+    HOME_SLIDES: `${BASE_URL}/admin/home-slides`
 };
 
-const VALID_PAGES = ['dashboard', 'works', 'backstage', 'services', 'messages', 'about'];
+const VALID_PAGES = ['dashboard', 'works', 'backstage', 'homeslides', 'services', 'messages', 'about'];
 
 let worksChart, categoryChart;
 let currentPage = 0;
@@ -184,6 +185,7 @@ function navigateTo(page) {
     if (page === 'dashboard') loadDashboard();
     if (page === 'works') loadWorks();
     if (page === 'backstage') loadBackstage();
+    if (page === 'homeslides') loadHomeSlides();
     if (page === 'services') loadServices();
     if (page === 'messages') loadMessages();
     if (page === 'about') loadAbout();
@@ -227,6 +229,18 @@ async function loadDashboard() {
             }
         } catch (e) {
             console.warn('Backstage sayı alınmadı:', e);
+        }
+
+        // Sidebar-dakı Home Slides sayı
+        try {
+            const hsRes = await authFetch(`${API.HOME_SLIDES}?t=${Date.now()}`);
+            if (hsRes && hsRes.ok) {
+                const hsItems = await hsRes.json();
+                const badge = document.getElementById('homeSlidesCount');
+                if (badge && Array.isArray(hsItems)) badge.textContent = hsItems.length;
+            }
+        } catch (e) {
+            console.warn('Home slides sayı alınmadı:', e);
         }
 
     } catch (error) {
@@ -297,7 +311,7 @@ async function loadWorks(page = 0) {
     grid.innerHTML = '<div class="loading-state"><i class="fas fa-spinner fa-spin"></i><p>Yüklənir...</p></div>';
 
     try {
-        const res = await authFetch(`${API.WORKS}/getAllWorks?page=${page}&size=${wPageSize}&sort=id,desc&t=${Date.now()}`);
+        const res = await authFetch(`${API.WORKS}/getAllWorks?page=${page}&size=${wPageSize}&sort=sortOrder,asc&t=${Date.now()}`);
         if (!res || !res.ok) throw new Error("Yüklənmə xətası");
 
         const data = await res.json();
@@ -366,7 +380,6 @@ function openWorkModal() {
     setChecked('wActive', true);
     setChecked('wShowInGallery', true);
     setChecked('wFeatured', false);
-    if (document.getElementById('wSortOrder')) document.getElementById('wSortOrder').value = 0;
 
     const modalEl = document.getElementById('workModal');
     if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -951,22 +964,30 @@ async function loadAbout() {
 
         const data = await res.json();
 
-        const fields = {
+    const fields = {
             'aMainTitle': data.mainTitle,
             'aMainTitleAz': data.mainTitleAz,
+            'aMainTitleRu': data.mainTitleRu,
             'aSubTitle': data.subTitle,
             'aSubTitleAz': data.subTitleAz,
+            'aSubTitleRu': data.subTitleRu,
             'aWhyTitle': data.whyTitle,
             'aWhyTitleAz': data.whyTitleAz,
+            'aWhyTitleRu': data.whyTitleRu,
             'aWhyDesc': data.whyDescription,
             'aWhyDescAz': data.whyDescriptionAz,
+            'aWhyDescRu': data.whyDescriptionRu,
             'who-we-are': data.whoWeAreText,
+            'who-we-are-ru': data.whoWeAreTextRu,
             'our-mission': data.ourMissionText,
+            'our-mission-ru': data.ourMissionTextRu,
             'our-approach': data.ourApproachText,
+            'our-approach-ru': data.ourApproachTextRu,
             'aEmail': data.email,
             'aPhone': data.phone,
             'aAddress': data.address,
-            'aAddressAz': data.addressAz
+            'aAddressAz': data.addressAz,
+            'aAddressRu': data.addressRu
         };
 
         for (const [id, value] of Object.entries(fields)) {
@@ -1027,21 +1048,29 @@ async function submitAbout() {
         const aboutData = {
             mainTitle: document.getElementById('aMainTitle')?.value || '',
             mainTitleAz: document.getElementById('aMainTitleAz')?.value || '',
+            mainTitleRu: document.getElementById('aMainTitleRu')?.value || '',
             subTitle: document.getElementById('aSubTitle')?.value || '',
             subTitleAz: document.getElementById('aSubTitleAz')?.value || '',
+            subTitleRu: document.getElementById('aSubTitleRu')?.value || '',
             whyTitle: document.getElementById('aWhyTitle')?.value || '',
             whyTitleAz: document.getElementById('aWhyTitleAz')?.value || '',
+            whyTitleRu: document.getElementById('aWhyTitleRu')?.value || '',
             whyDescription: document.getElementById('aWhyDesc')?.value || '',
             whyDescriptionAz: document.getElementById('aWhyDescAz')?.value || '',
+            whyDescriptionRu: document.getElementById('aWhyDescRu')?.value || '',
             whoWeAreText: document.getElementById('who-we-are')?.value || '',
+            whoWeAreTextRu: document.getElementById('who-we-are-ru')?.value || '',
             ourMissionText: document.getElementById('our-mission')?.value || '',
+            ourMissionTextRu: document.getElementById('our-mission-ru')?.value || '',
             ourApproachText: document.getElementById('our-approach')?.value || '',
+            ourApproachTextRu: document.getElementById('our-approach-ru')?.value || '',
             whyMediaUrl: finalMediaUrl,
             whyMediaType: mediaType,
             email: document.getElementById('aEmail')?.value || '',
             phone: document.getElementById('aPhone')?.value || '',
             address: document.getElementById('aAddress')?.value || '',
-            addressAz: document.getElementById('aAddressAz')?.value || ''
+            addressAz: document.getElementById('aAddressAz')?.value || '',
+            addressRu: document.getElementById('aAddressRu')?.value || ''
         };
 
         Object.keys(aboutData).forEach(key => fd.append(key, aboutData[key]));
@@ -1159,19 +1188,25 @@ function editTeamMember(id) {
     const teamId = document.getElementById('teamId');
     const name = document.getElementById('tName');
     const nameAz = document.getElementById('tNameAz');
+    const nameRu = document.getElementById('tNameRu');
     const role = document.getElementById('tRole');
     const roleAz = document.getElementById('tRoleAz');
+    const roleRu = document.getElementById('tRoleRu');
     const bio = document.getElementById('tBio');
     const bioAz = document.getElementById('tBioAz');
+    const bioRu = document.getElementById('tBioRu');
     const order = document.getElementById('tOrder');
 
     if (teamId) teamId.value = member.id;
     if (name) name.value = member.name || '';
     if (nameAz) nameAz.value = member.nameAz || '';
+    if (nameRu) nameRu.value = member.nameRu || '';
     if (role) role.value = member.role || '';
     if (roleAz) roleAz.value = member.roleAz || '';
+    if (roleRu) roleRu.value = member.roleRu || '';
     if (bio) bio.value = member.bio || '';
     if (bioAz) bioAz.value = member.bioAz || '';
+    if (bioRu) bioRu.value = member.bioRu || '';
     if (order) order.value = member.displayOrder ?? 0;
 
     bootstrap.Modal.getOrCreateInstance(modalEl).show();
@@ -1191,10 +1226,13 @@ async function submitTeamMember() {
 
     fd.append('name', name);
     fd.append('nameAz', document.getElementById('tNameAz')?.value?.trim() || name);
+    fd.append('nameRu', document.getElementById('tNameRu')?.value?.trim() || name);
     fd.append('role', role);
     fd.append('roleAz', document.getElementById('tRoleAz')?.value?.trim() || role);
+    fd.append('roleRu', document.getElementById('tRoleRu')?.value?.trim() || role);
     fd.append('bio', document.getElementById('tBio')?.value?.trim() || '');
     fd.append('bioAz', document.getElementById('tBioAz')?.value?.trim() || '');
+    fd.append('bioRu', document.getElementById('tBioRu')?.value?.trim() || '');
     fd.append('displayOrder', document.getElementById('tOrder')?.value || '0');
 
     const img = document.getElementById('tImage')?.files[0];
@@ -1286,7 +1324,7 @@ async function deleteTeamMember(id) {
 // BACKSTAGE: siyahı, yükləmə (R2), dərc, sıralama, silmə
 // ============================================================
 
-const BS_MAX_VIDEO = 5000 * 1024 * 1024;   // backend limiti ilə eyni olsun
+const BS_MAX_VIDEO = 4 * 1024 * 1024 * 1024;   // 4 GB (R2 tək PUT limiti 5 GB-dır)
 const BS_MAX_POSTER   = 5 * 1024 * 1024;
 const BS_VIDEO_TYPES  = ['video/mp4'];
 const BS_POSTER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -1296,7 +1334,7 @@ let bsDragReady = false;
 let bsPreviewUrl = null;
 const bsState = { autoPoster: null };
 
-// ---------- köməkçilər ----------
+// ---------- köməkçilər (HomeSlides də istifadə edir) ----------
 
 function bsEsc(s) {
     return String(s ?? '').replace(/[&<>"']/g, c => (
@@ -1305,9 +1343,9 @@ function bsEsc(s) {
 }
 
 function bsFmtSize(bytes) {
-    return bytes >= 1048576
-        ? (bytes / 1048576).toFixed(1) + ' MB'
-        : Math.round(bytes / 1024) + ' KB';
+    if (bytes >= 1073741824) return (bytes / 1073741824).toFixed(2) + ' GB';
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    return Math.round(bytes / 1024) + ' KB';
 }
 
 // Backend tam link qaytarırsa onu, yoxsa key-dən link düzəldir
@@ -1777,8 +1815,389 @@ async function bsDelete(id) {
     }
 }
 
+// ============================================================
+// HOME SLIDES: siyahı, yükləmə (R2), dərc, sıralama, silmə
+// (bs* köməkçi funksiyalarından istifadə edir)
+// ============================================================
+
+const HS_MAX_VIDEO    = 4 * 1024 * 1024 * 1024;   // 4 GB (R2 tək PUT limiti 5 GB-dır)
+const HS_MAX_POSTER   = 5 * 1024 * 1024;
+const HS_VIDEO_TYPES  = ['video/mp4'];
+const HS_POSTER_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+let hsCache = [];
+let hsDragReady = false;
+let hsPreviewUrl = null;
+const hsState = { autoPoster: null };
+
+// Backend key qaytarmırsa, tam URL-dən key çıxarır
+function hsKey(item, kind) {
+    const key = kind === 'video' ? item.videoKey : item.posterKey;
+    if (key) return key;
+    const url = kind === 'video' ? item.videoUrl : item.posterUrl;
+    if (url && url.startsWith(R2_PUBLIC_URL + '/')) return url.slice(R2_PUBLIC_URL.length + 1);
+    return null;
+}
+
+function hsPosterSrc(item) {
+    return item.posterUrl || 'https://placehold.co/160x90/1a1a1a/FFF?text=No+Poster';
+}
+
+function hsNextSortOrder() {
+    return hsCache.length ? Math.max(...hsCache.map(i => i.sortOrder ?? 0)) + 1 : 0;
+}
+
+// ---------- siyahı ----------
+
+async function loadHomeSlides() {
+    const list = document.getElementById('hsList');
+    if (!list) return;
+    list.innerHTML = '<div class="loading-state"><i class="fas fa-spinner fa-spin"></i><p>Yüklənir...</p></div>';
+
+    try {
+        const res = await authFetch(`${API.HOME_SLIDES}?t=${Date.now()}`);
+        if (!res) return;
+        if (!res.ok) throw new Error(await bsErrorMessage(res, 'Siyahı yüklənmədi'));
+
+        const items = await res.json();
+        hsCache = (Array.isArray(items) ? items : []).sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+
+        const badge = document.getElementById('homeSlidesCount');
+        if (badge) badge.textContent = hsCache.length;
+
+        if (!hsCache.length) {
+            list.innerHTML = '<div class="empty-state"><i class="fas fa-images"></i><h3>Hələ heç bir slayd yoxdur</h3></div>';
+            return;
+        }
+
+        list.innerHTML = hsCache.map(it => `
+            <div class="bs-row" draggable="true" data-id="${bsEsc(it.id)}">
+                <span class="bs-handle" title="Sürüşdür"><i class="fas fa-grip-vertical"></i></span>
+                <img class="bs-thumb" src="${bsEsc(hsPosterSrc(it))}" alt="">
+                <div class="bs-info">
+                    <div class="bs-brand">${it.title ? bsEsc(it.title) : '<span class="text-muted">(başlıqsız)</span>'}</div>
+                    <div class="bs-title">${bsEsc(it.subtitle)}</div>
+                </div>
+                <div class="form-check form-switch m-0 bs-switch">
+                    <input class="form-check-input" type="checkbox" id="hsPub_${bsEsc(it.id)}" ${it.published ? 'checked' : ''}
+                           onchange="hsTogglePublish('${bsEsc(it.id)}', this)">
+                    <label class="form-check-label small" for="hsPub_${bsEsc(it.id)}">Dərc</label>
+                </div>
+                <button class="btn-edit" onclick="hsEdit('${bsEsc(it.id)}')"><i class="fas fa-edit"></i></button>
+                <button class="btn-delete" onclick="hsDelete('${bsEsc(it.id)}')"><i class="fas fa-trash"></i></button>
+            </div>
+        `).join('');
+
+        hsInitDragSort(list);
+
+    } catch (e) {
+        console.error('HomeSlides yüklənmə xətası:', e);
+        list.innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-circle"></i><h3>Xəta baş verdi</h3></div>';
+    }
+}
+
+// ---------- dərc et / gizlət ----------
+
+async function hsTogglePublish(id, checkbox) {
+    const wanted = checkbox.checked;
+    checkbox.disabled = true;
+    try {
+        const res = await authFetch(`${API.HOME_SLIDES}/${id}/publish`, {
+            method: 'PATCH',
+            body: JSON.stringify({ published: wanted })
+        });
+        if (!res || !res.ok) throw new Error(res ? await bsErrorMessage(res, 'Status dəyişmədi') : 'Sessiya bitib');
+
+        const item = hsCache.find(i => String(i.id) === String(id));
+        if (item) item.published = wanted;
+        bsToast(wanted ? 'Dərc olundu' : 'Gizlədildi');
+    } catch (e) {
+        checkbox.checked = !wanted;
+        Swal.fire('Xəta', e.message, 'error');
+    } finally {
+        checkbox.disabled = false;
+    }
+}
+
+// ---------- sürüşdürərək sıralama ----------
+
+function hsInitDragSort(container) {
+    if (hsDragReady) return;
+    hsDragReady = true;
+
+    let dragEl = null;
+    let orderBefore = [];
+
+    container.addEventListener('dragstart', e => {
+        const row = e.target.closest('.bs-row');
+        if (!row) return;
+        dragEl = row;
+        orderBefore = bsCurrentOrder(container);
+        row.classList.add('bs-dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', row.dataset.id);
+    });
+
+    container.addEventListener('dragover', e => {
+        if (!dragEl) return;
+        e.preventDefault();
+        const after = bsDragAfter(container, e.clientY);
+        if (after == null) container.appendChild(dragEl);
+        else container.insertBefore(dragEl, after);
+    });
+
+    container.addEventListener('dragend', async () => {
+        if (!dragEl) return;
+        dragEl.classList.remove('bs-dragging');
+        dragEl = null;
+
+        const ids = bsCurrentOrder(container);
+        if (ids.join() === orderBefore.join()) return;
+
+        try {
+            const res = await authFetch(`${API.HOME_SLIDES}/reorder`, {
+                method: 'PATCH',
+                body: JSON.stringify({ ids: ids.map(Number) })   // backend List<Long> gözləyir
+            });
+            if (!res || !res.ok) throw new Error(res ? await bsErrorMessage(res, 'Sıra saxlanmadı') : 'Sessiya bitib');
+            bsToast('Sıra saxlanıldı');
+            hsCache.sort((a, b) => ids.indexOf(String(a.id)) - ids.indexOf(String(b.id)));
+        } catch (e) {
+            Swal.fire('Xəta', e.message, 'error');
+            loadHomeSlides();
+        }
+    });
+}
+
+// ---------- modal ----------
+
+function openHomeSlideModal() {
+    document.getElementById('homeSlideForm').reset();
+    document.getElementById('hsId').value = '';
+    document.getElementById('hsModalLabel').textContent = 'Yeni Slayd';
+    document.getElementById('hsVideoInfo').textContent = '';
+    hsState.autoPoster = null;
+    hsRefreshPosterPreview();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('homeSlideModal')).show();
+}
+
+function hsEdit(id) {
+    const item = hsCache.find(i => String(i.id) === String(id));
+    if (!item) {
+        Swal.fire('Xəta', 'Məlumat tapılmadı!', 'error');
+        return;
+    }
+
+    document.getElementById('homeSlideForm').reset();
+    document.getElementById('hsId').value = item.id;
+    document.getElementById('hsModalLabel').textContent = 'Slaydı Redaktə Et';
+    document.getElementById('hsTitle').value = item.title || '';
+    document.getElementById('hsSubtitle').value = item.subtitle || '';
+    document.getElementById('hsPublished').checked = !!item.published;
+    document.getElementById('hsVideoInfo').textContent = 'Yeni fayl seçməsən, mövcud video qalır';
+    hsState.autoPoster = null;
+    hsRefreshPosterPreview();
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('homeSlideModal')).show();
+}
+
+function hsRefreshPosterPreview() {
+    const box = document.getElementById('hsPosterPreview');
+    if (!box) return;
+
+    const posterFile = document.getElementById('hsPosterFile').files[0];
+    const blob = posterFile || hsState.autoPoster;
+
+    if (hsPreviewUrl) {
+        URL.revokeObjectURL(hsPreviewUrl);
+        hsPreviewUrl = null;
+    }
+
+    let src = '';
+    let label = '';
+
+    if (blob) {
+        hsPreviewUrl = URL.createObjectURL(blob);
+        src = hsPreviewUrl;
+        label = posterFile ? 'Seçilmiş poster' : 'Videodan götürülən kadr';
+    } else {
+        const id = document.getElementById('hsId').value;
+        const item = id ? hsCache.find(i => String(i.id) === id) : null;
+        if (item && item.posterUrl) {
+            src = item.posterUrl;
+            label = 'Mövcud poster';
+        }
+    }
+
+    box.innerHTML = src
+        ? `<img src="${bsEsc(src)}" class="bs-poster-preview" alt=""><div class="small text-muted mt-1">${label}</div>`
+        : '';
+}
+
+document.getElementById('hsVideoFile')?.addEventListener('change', async function () {
+    const file = this.files[0];
+    const info = document.getElementById('hsVideoInfo');
+    hsState.autoPoster = null;
+
+    if (!file) {
+        info.textContent = '';
+        hsRefreshPosterPreview();
+        return;
+    }
+    if (!HS_VIDEO_TYPES.includes(file.type)) {
+        Swal.fire('Diqqət', 'Yalnız MP4 video qəbul olunur', 'warning');
+        this.value = '';
+        info.textContent = '';
+        return;
+    }
+    if (file.size > HS_MAX_VIDEO) {
+        Swal.fire('Diqqət', `Video ${bsFmtSize(HS_MAX_VIDEO)}-dan böyük ola bilməz`, 'warning');
+        this.value = '';
+        info.textContent = '';
+        return;
+    }
+
+    const base = `${file.name} (${bsFmtSize(file.size)})`;
+    info.textContent = base;
+
+    if (!document.getElementById('hsPosterFile').files[0]) {
+        info.textContent = base + ' · poster hazırlanır...';
+        try {
+            hsState.autoPoster = await bsExtractFrame(file);
+            info.textContent = base;
+        } catch (e) {
+            info.textContent = base + ' · avtomatik poster alınmadı, poster seçin';
+        }
+        hsRefreshPosterPreview();
+    }
+});
+
+document.getElementById('hsPosterFile')?.addEventListener('change', function () {
+    const file = this.files[0];
+    if (file) {
+        if (!HS_POSTER_TYPES.includes(file.type)) {
+            Swal.fire('Diqqət', 'Poster JPG, PNG və ya WEBP olmalıdır', 'warning');
+            this.value = '';
+        } else if (file.size > HS_MAX_POSTER) {
+            Swal.fire('Diqqət', `Poster ${bsFmtSize(HS_MAX_POSTER)}-dan böyük ola bilməz`, 'warning');
+            this.value = '';
+        }
+    }
+    hsRefreshPosterPreview();
+});
+
+// ---------- R2-yə yükləmə ----------
+
+async function hsUploadFile(kind, file, label) {
+    const res = await authFetch(`${API.HOME_SLIDES}/upload-url`, {
+        method: 'POST',
+        body: JSON.stringify({
+            kind,
+            fileName: bsSanitizeFileName(file.name),
+            contentType: file.type
+        })
+    });
+    if (!res) throw new Error('Sessiya bitib');
+    if (!res.ok) throw new Error(await bsErrorMessage(res, 'Yükləmə icazəsi alınmadı'));
+
+    const { uploadUrl, key } = await res.json();
+
+    bsSetProgress(`${label} yüklənir...`, 0);
+    await bsPutToR2(uploadUrl, file, p => bsSetProgress(`${label} yüklənir...`, p));
+    return key;
+}
+
+// ---------- yadda saxla ----------
+
+async function submitHomeSlide() {
+    const id = document.getElementById('hsId').value;
+    const title = document.getElementById('hsTitle').value.trim();
+    const subtitle = document.getElementById('hsSubtitle').value.trim();
+    const published = document.getElementById('hsPublished').checked;
+    const videoFile = document.getElementById('hsVideoFile').files[0] || null;
+    const posterFile = document.getElementById('hsPosterFile').files[0] || hsState.autoPoster || null;
+    const existing = id ? hsCache.find(i => String(i.id) === String(id)) : null;
+
+    if (subtitle.length > 150) {
+        Swal.fire('Diqqət', 'Alt başlıq 150 simvoldan çox ola bilməz', 'warning');
+        return;
+    }
+    if (!existing && !videoFile) {
+        Swal.fire('Diqqət', 'Video faylı seçin', 'warning');
+        return;
+    }
+    if (!existing && !posterFile) {
+        Swal.fire('Diqqət', 'Poster seçin (videodan avtomatik kadr alınmayıb)', 'warning');
+        return;
+    }
+
+    bsShowProgress();
+
+    try {
+        let videoKey = existing ? hsKey(existing, 'video') : null;
+        let posterKey = existing ? hsKey(existing, 'poster') : null;
+
+        if (videoFile)  videoKey  = await hsUploadFile('VIDEO', videoFile, 'Video');
+        if (posterFile) posterKey = await hsUploadFile('POSTER', posterFile, 'Poster');
+
+        if (!videoKey || !posterKey) {
+            throw new Error('Video və ya poster açarı tapılmadı (admin cavabında videoKey/posterKey olmalıdır)');
+        }
+
+        bsSetProgress('Bazaya qeyd edilir...', 100);
+
+        const body = {
+            title,
+            subtitle,
+            videoKey,
+            posterKey,
+            published,
+            sortOrder: existing ? existing.sortOrder : hsNextSortOrder()
+        };
+
+        const res = await authFetch(id ? `${API.HOME_SLIDES}/${id}` : API.HOME_SLIDES, {
+            method: id ? 'PUT' : 'POST',
+            body: JSON.stringify(body)
+        });
+
+        if (!res) throw new Error('Sessiya bitib');
+        if (!res.ok) throw new Error(await bsErrorMessage(res, 'Server məlumatı qəbul etmədi'));
+
+        bootstrap.Modal.getInstance(document.getElementById('homeSlideModal'))?.hide();
+        await Swal.fire('Uğurlu!', id ? 'Slayd yeniləndi.' : 'Slayd əlavə olundu.', 'success');
+        loadHomeSlides();
+
+    } catch (e) {
+        console.error('HomeSlide submit error:', e);
+        Swal.fire('Xəta!', e.message || 'Xəta baş verdi', 'error');
+    }
+}
+
+// ---------- sil ----------
+
+async function hsDelete(id) {
+    const r = await Swal.fire({
+        title: 'Silinsin?',
+        text: 'Slayd bazadan silinəcək. Geri qaytarmaq olmur.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        confirmButtonText: 'Bəli, sil!',
+        cancelButtonText: 'Ləğv et'
+    });
+    if (!r.isConfirmed) return;
+
+    try {
+        const res = await authFetch(`${API.HOME_SLIDES}/${id}`, { method: 'DELETE' });
+        if (!res || !res.ok) throw new Error(res ? await bsErrorMessage(res, 'Silinmədi') : 'Sessiya bitib');
+        bsToast('Silindi');
+        loadHomeSlides();
+    } catch (e) {
+        Swal.fire('Xəta', e.message, 'error');
+    }
+}
+
 // ============================================
-// INITIALIZATION (faylın ƏN SONUNDA olmalıdır)
+// INITIALIZATION
 // ============================================
 
 document.addEventListener('DOMContentLoaded', () => {

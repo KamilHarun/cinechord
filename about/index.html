@@ -9,14 +9,14 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Jost:wght@300;400;500&family=Montserrat:wght@400;500;600;700;800;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Səhifənin öz stili -->
-    <link rel="stylesheet" href="about.css?v=2">
+    <link rel="stylesheet" href="about.css?v=21">
     <!-- Ortaq menyu stili (about.css-dən SONRA gəlməlidir) -->
-    <link rel="stylesheet" href="../menu.css">
+    <link rel="stylesheet" href="../menu.css?v=2">
 </head>
 <body>
 
@@ -42,12 +42,17 @@
                 <span class="lang-name">Azərbaycan</span>
                 <span class="lang-check"><i class="fa-solid fa-check"></i></span>
             </button>
+            <button class="lang-option" data-lang="ru">
+                <span class="lang-code">RU</span>
+                <span class="lang-name">Русский</span>
+                <span class="lang-check"><i class="fa-solid fa-check"></i></span>
+            </button>
         </div>
     </div>
 
     <!-- HAMBURGER DÜYMƏSİ (menu.js bunu idarə edir) -->
     <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
-        <span class="hamburger-text">MENU</span>
+        <span class="hamburger-text" data-key="menu">MENU</span>
         <span class="hamburger-icon">
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
@@ -59,30 +64,44 @@
     <nav class="mobile-menu" id="mobileMenu"></nav>
 
     <!-- LOGO -->
-    <a href="../" class="center-logo">
-        <img src="../photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+    <a href="../" class="center-logo" aria-label="Cine Chord">
+        <video class="logo-img logo-video" muted playsinline preload="auto" aria-label="Cine Chord Logo">
+            <source src="../videos/CineChord_Logo.webm" type="video/webm">
+        </video>
     </a>
 
     <div class="container">
+
+        <!-- ============ YENİ: VİDEO YAZININ İÇİNDƏ HERO ============ -->
+        <section class="video-section text-mask-hero">
+            <video id="about-video" muted loop playsinline autoplay></video>
+
+            <div class="text-mask">
+                <h1 class="mask-title" id="main-title" data-text="OUR STORY">
+                    <span class="mask-line">OUR STORY</span>
+                </h1>
+            </div>
+
+            <!-- Tünd közərmə qatı: yazıdan kənar hər yer qaralır (aşağıdan narıncı közərmə), hərflərin içi video qalır -->
+            <div class="text-mask-tint" aria-hidden="true">
+                <div class="mask-title mask-title-clone"><span class="mask-line">OUR STORY</span></div>
+            </div>
+        </section>
+
         <div class="content-section">
             <div class="main-content">
-
-                <h1 class="hero-rolling-text" id="main-title" data-text="ABOUT US"><span>ABOUT US</span></h1>
 
                 <p id="subtitle" class="subtitle">A story-first creative studio specialising in cinematic production.</p>
 
                 <!-- 1. WHY CINECHORD -->
-                <section class="chew-row">
+                <section class="chew-row why-row">
                     <div class="chew-sidebar">
                         <span class="sidebar-label" id="why-label" data-key="who_we_are">WHY CINECHORD</span>
                     </div>
 
                     <div class="chew-main-content">
-                        <div class="video-container reveal-item" id="why-media-container">
-                            <video autoplay muted loop playsinline class="side-video"></video>
-                        </div>
 
-                        <div class="text-footer-block reveal-item">
+                        <div class="text-footer-block">
                             <h2 class="big-statement" id="why-title">
                                 WE CRAFT VISUAL STORIES THAT RESONATE.
                             </h2>
@@ -98,7 +117,7 @@
                     </div>
                 </section>
 
-                <!-- Gizli elementlər -->
+                <!-- Gizli elementlər (about-video artıq hero-dadır) -->
                 <div style="display:none;">
                     <p id="who-we-are"></p>
                     <p id="our-mission"></p>
@@ -106,11 +125,10 @@
                     <a id="email-link" href="#"><span></span></a>
                     <a id="phone-link" href="#"><span></span></a>
                     <p id="address"></p>
-                    <video id="about-video"></video>
                 </div>
 
                 <!-- 2. MEET US (KOMANDA) -->
-                <section class="chew-row reveal-item">
+                <section class="chew-row">
                     <div class="chew-sidebar">
                         <span class="sidebar-label" data-key="meet_us">Meet Us</span>
                     </div>
@@ -121,32 +139,36 @@
                 </section>
 
                 <!-- 3. ƏLAQƏ BÖLMƏSİ -->
-                <section class="chew-row reveal-item contact-section-adjustment">
+                <section class="chew-row contact-section-adjustment">
+                    <canvas class="ct-atoms" aria-hidden="true"></canvas>
                     <div class="chew-sidebar">
                         <span class="sidebar-label" data-key="get_in_touch">GET IN TOUCH</span>
                     </div>
 
                     <div class="chew-main-content">
-                        <h2 class="contact-big-title reveal-item" data-key="contact_headline">WANT TO START A PROJECT?</h2>
+                        <h2 class="contact-big-title" data-key="contact_headline">WANT TO START A PROJECT?</h2>
 
                         <div class="contact-info-grid">
                             <div class="contact-block">
-                                <span class="contact-category">EMAIL</span>
+                                <span class="contact-category" data-key="email_label">EMAIL</span>
                                 <a href="mailto:info@cinechord.com" class="contact-value rolling-link-item" id="contact-email" data-text="info@cinechord.com">
                                     <span>info@cinechord.com</span>
                                 </a>
+                                <i class="ct-arrow" aria-hidden="true">&#8599;</i>
                             </div>
 
                             <div class="contact-block">
-                                <span class="contact-category">PHONE</span>
+                                <span class="contact-category" data-key="phone_label">PHONE</span>
                                 <a href="tel:+994502330454" class="contact-value rolling-link-item" id="contact-phone" data-text="(+994) 50 233 04 54">
                                     <span>(+994) 50 233 04 54</span>
                                 </a>
+                                <i class="ct-arrow" aria-hidden="true">&#8599;</i>
                             </div>
 
                             <div class="contact-block">
-                                <span class="contact-category">ADDRESS</span>
+                                <span class="contact-category" data-key="address_label">ADDRESS</span>
                                 <p class="contact-value" id="contact-address">Baku, Azerbaijan</p>
+                                <i class="ct-arrow" aria-hidden="true">&#8599;</i>
                             </div>
                         </div>
                     </div>
@@ -203,12 +225,12 @@
         </div>
 
         <div class="footer-bottom">
-            <span class="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
+            <span class="copyright" data-key="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
         </div>
     </footer>
 
     <!-- Ortaq menyu (about.js-dən ƏVVƏL yüklənməlidir) -->
     <script src="../menu.js"></script>
-    <script src="about.js"></script>
+    <script src="about.js?v=24"></script>
 </body>
 </html>

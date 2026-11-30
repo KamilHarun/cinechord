@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="az">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,12 +15,13 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Montserrat kiril hərflərini avtomatik dəstəkləyir; Gabarito dəstəkləmir -->
     <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;500;600;700;800;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Səhifənin öz stili -->
-    <link rel="stylesheet" href="archive.css?v=4">
+    <link rel="stylesheet" href="archive.css?v=5">
     <!-- Ortaq menyu stili (archive.css-dən SONRA gəlməlidir) -->
     <link rel="stylesheet" href="../menu.css">
 </head>
@@ -29,7 +30,7 @@
     <div class="page-transition"></div>
     <div class="grain-overlay"></div>
 
-    <!-- DİL SEÇİCİ (QLOB) -->
+    <!-- DİL SEÇİCİ (QLOB) — EN / AZ / RU -->
     <div class="lang-selector" id="langSelector">
         <button class="lang-globe-btn" id="langGlobeBtn" aria-label="Language">
             <span class="globe-icon">
@@ -48,12 +49,17 @@
                 <span class="lang-name">Azərbaycan</span>
                 <span class="lang-check"><i class="fa-solid fa-check"></i></span>
             </button>
+            <button class="lang-option" data-lang="ru">
+                <span class="lang-code">RU</span>
+                <span class="lang-name">Русский</span>
+                <span class="lang-check"><i class="fa-solid fa-check"></i></span>
+            </button>
         </div>
     </div>
 
     <!-- VİDEO MODAL -->
     <div class="preview-container is-paused" id="previewContainer">
-        <button class="close-preview" id="closePreview">×</button>
+        <button class="close-preview" id="closePreview" aria-label="Close">×</button>
 
         <div class="preview-info" id="previewInfo">
             <div class="text-mask">
@@ -78,20 +84,20 @@
             <div class="custom-controls" id="customControls">
                 <div class="progress-bar-container" id="progressBarContainer">
                     <div class="progress-played" id="progressPlayed"></div>
-                    <input type="range" class="progress-slider" id="progressSlider" value="0" min="0" max="100" step="0.1">
+                    <input type="range" class="progress-slider" id="progressSlider" value="0" min="0" max="100" step="0.1" aria-label="Seek">
                 </div>
 
                 <div class="controls-buttons">
-                    <button class="ctrl-btn skip-btn" id="rewindBtn" title="-5s">
+                    <button class="ctrl-btn skip-btn" id="rewindBtn" title="-5s" aria-label="Rewind 5 seconds">
                         <i class="fa-solid fa-rotate-left"></i>
                     </button>
 
-                    <button class="ctrl-btn main-play-btn" id="playPauseBtn">
+                    <button class="ctrl-btn main-play-btn" id="playPauseBtn" aria-label="Play / Pause">
                         <i class="fas fa-play" id="playIcon"></i>
                         <i class="fas fa-pause" id="pauseIcon" style="display:none;"></i>
                     </button>
 
-                    <button class="ctrl-btn skip-btn" id="forwardBtn" title="+5s">
+                    <button class="ctrl-btn skip-btn" id="forwardBtn" title="+5s" aria-label="Forward 5 seconds">
                         <i class="fa-solid fa-rotate-right"></i>
                     </button>
 
@@ -101,10 +107,10 @@
 
                     <div class="right-controls-group">
                         <div class="volume-wrapper">
-                            <input type="range" class="volume-slider" id="volumeSlider" value="100" min="0" max="100">
+                            <input type="range" class="volume-slider" id="volumeSlider" value="100" min="0" max="100" aria-label="Volume">
                         </div>
-                        <button class="ctrl-btn speed-btn" id="speedBtn">1x</button>
-                        <button class="ctrl-btn" id="fullscreenBtn">
+                        <button class="ctrl-btn speed-btn" id="speedBtn" aria-label="Playback speed">1x</button>
+                        <button class="ctrl-btn" id="fullscreenBtn" aria-label="Fullscreen">
                             <i class="fas fa-expand"></i>
                         </button>
                     </div>
@@ -113,7 +119,7 @@
         </div>
     </div>
 
-    <!-- HAMBURGER DÜYMƏSİ (menu.js bunu idarə edir) -->
+    <!-- HAMBURGER DÜYMƏSİ (menu.js bunu idarə edir; mətni archive.js tərcümə edir) -->
     <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
         <span class="hamburger-text">MENU</span>
         <span class="hamburger-icon">
@@ -126,9 +132,11 @@
     <div class="mobile-menu-overlay" id="mobileMenuOverlay"></div>
     <nav class="mobile-menu" id="mobileMenu"></nav>
 
-    <!-- LOGO -->
-    <a href="../" class="center-logo" title="Home">
-        <img src="../photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+    <!-- LOGO (hərəkətli video — contact səhifəsi ilə eyni) -->
+    <a href="../" class="center-logo" title="Home" aria-label="Cine Chord">
+        <video class="logo-video" muted playsinline preload="auto" aria-label="Cine Chord Logo">
+            <source src="../videos/CineChord_Logo.webm" type="video/webm">
+        </video>
     </a>
 
     <main>
@@ -151,15 +159,15 @@
 
             <!-- SIRALAMA (CUSTOM MİNİMALİST DİZAYN) -->
             <div class="archive-sort-wrapper">
-                <label class="archive-sort-label">SORT BY</label>
+                <span class="archive-sort-label" data-key="sort_by">SORT BY</span>
 
                 <div class="custom-select-wrapper" id="customSelectWrapper">
-                    <div class="custom-select-trigger" id="customSelectTrigger">
+                    <div class="custom-select-trigger" id="customSelectTrigger" role="button" tabindex="0" aria-haspopup="listbox">
                         <span>NEWEST ADDED</span>
                         <div class="custom-arrow"></div>
                     </div>
 
-                    <div class="custom-select-options" id="customSelectOptions">
+                    <div class="custom-select-options" id="customSelectOptions" role="listbox">
                         <div class="custom-option selected" data-value="newest-added">NEWEST ADDED</div>
                         <div class="custom-option" data-value="oldest-added">OLDEST ADDED</div>
                         <div class="custom-option" data-value="name-az">NAME A–Z</div>
@@ -168,7 +176,7 @@
                         <div class="custom-option" data-value="year-oldest">YEAR: OLDEST</div>
                     </div>
 
-                    <select id="archiveSort" style="display: none;">
+                    <select id="archiveSort" style="display: none;" aria-label="Sort">
                         <option value="newest-added">NEWEST ADDED</option>
                         <option value="oldest-added">OLDEST ADDED</option>
                         <option value="name-az">NAME A–Z</option>

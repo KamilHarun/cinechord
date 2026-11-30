@@ -6,14 +6,22 @@
     "work": "WORK",
     "service": "SERVICE",
     "archive": "ARCHIVE",
+    "backstage": "BACKSTAGE",
     "about": "ABOUT",
     "contact": "CONTACT",
     "our_services": "Our Services",
     "lets_chat": "LET'S CHAT",
     "contact_btn": "CONTACT",
     "address": "ADDRESS",
+    "city": "Baku, Azerbaijan",
     "get_in_touch": "GET IN TOUCH",
-    "follow_us": "FOLLOW US"
+    "follow_us": "FOLLOW US",
+    "copyright": "© 2025 CINE CHORD. ALL RIGHTS RESERVED.",
+    "loading": "Loading services...",
+    "no_services": "No services available.",
+    "unavailable": "Services are currently unavailable.",
+    "language": "Language",
+    "page_title": "Cine Chord - Service"
   },
   "az": {
     "menu": "MENYU",
@@ -22,16 +30,45 @@
     "work": "İŞLƏR",
     "service": "XİDMƏTLƏR",
     "archive": "ARXİV",
+    "backstage": "KULİS",
     "about": "HAQQIMIZDA",
     "contact": "ƏLAQƏ",
     "our_services": "Xidmətlərimiz",
     "lets_chat": "GƏLİN SÖHBƏT EDƏK",
     "contact_btn": "ƏLAQƏ",
     "address": "ÜNVAN",
+    "city": "Bakı, Azərbaycan",
     "get_in_touch": "ƏLAQƏ SAXLAYIN",
-    "follow_us": "BİZİ İZLƏYİN"
+    "follow_us": "BİZİ İZLƏYİN",
+    "copyright": "© 2025 CINE CHORD. BÜTÜN HÜQUQLAR QORUNUR.",
+    "loading": "Xidmətlər yüklənir...",
+    "no_services": "Xidmətlər mövcud deyil.",
+    "unavailable": "Xidmətlər hazırda mövcud deyil.",
+    "language": "Dil",
+    "page_title": "Cine Chord - Xidmətlər"
+  },
+  "ru": {
+    "menu": "МЕНЮ",
+    "close": "ЗАКРЫТЬ",
+    "home": "ГЛАВНАЯ",
+    "work": "РАБОТЫ",
+    "service": "УСЛУГИ",
+    "archive": "АРХИВ",
+    "backstage": "ЗАКУЛИСЬЕ",
+    "about": "О НАС",
+    "contact": "КОНТАКТЫ",
+    "our_services": "Наши услуги",
+    "lets_chat": "ДАВАЙТЕ ПОГОВОРИМ",
+    "contact_btn": "СВЯЗАТЬСЯ",
+    "address": "АДРЕС",
+    "city": "Баку, Азербайджан",
+    "get_in_touch": "СВЯЗАТЬСЯ С НАМИ",
+    "follow_us": "МЫ В СОЦСЕТЯХ",
+    "copyright": "© 2025 CINE CHORD. ВСЕ ПРАВА ЗАЩИЩЕНЫ.",
+    "loading": "Загрузка услуг...",
+    "no_services": "Услуги недоступны.",
+    "unavailable": "Услуги временно недоступны.",
+    "language": "Язык",
+    "page_title": "Cine Chord - Услуги"
   }
 }
-
-
-

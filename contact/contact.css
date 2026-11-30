@@ -464,32 +464,57 @@ body.lang-az .hamburger-text {
     transform: scale(1);
 }
 
-
-/* ============================================================
-   9. LOGO
-   ============================================================ */
-
 .center-logo {
     position: fixed;
-    top: 3px;
+    top: 2px;
     left: 40px;
-    z-index: 100;
+    z-index: 1000;
     pointer-events: auto;
     text-decoration: none;
+    display: block;
 }
 
-.logo-img {
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+}
+
+.center-logo img.logo-img {
     width: 150px;
     height: 150px;
     object-fit: contain;
     filter: brightness(0) invert(1);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    transition: opacity 0.3s ease;
+}
+.center-logo:hover img.logo-img { opacity: 0.8; }
+
+@media (max-width: 768px) {
+    .center-logo { top: 15px; left: 20px; }
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 80px; height: 80px; }
 }
 
-.center-logo:hover .logo-img {
-    opacity: 0.8;
+@media (max-width: 480px) {
+    .center-logo { top: 12px; left: 15px; }
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 65px; height: 65px; }
 }
 
 /* =========================================
@@ -1032,10 +1057,6 @@ body.lang-az .mask-link span::after {
    14. RESPONSIVE - TABLET (1024px)
    ========================================= */
 @media (max-width: 1024px) {
-    .mobile-menu {
-        width: 50%;
-    }
-    
     .contact-wrapper {
         grid-template-columns: 1fr;
         gap: 80px;
@@ -1141,83 +1162,6 @@ body.lang-az .mask-link span::after {
         transform: translateY(-4px) rotate(-45deg);
     }
     
-    /* === MOBILE MENU === */
-    .mobile-menu {
-        width: 100%;
-        background-color: #000 !important;
-    }
-    
-    /* İNGİLİS DİLİ (Standart) */
-    .nav-btn {
-        font-family: 'Montserrat', sans-serif !important;
-        font-size: 13vw !important;
-        margin: -0.3vh 0 !important;      
-        line-height: 1.0 !important;
-        display: block !important;
-        overflow: visible !important;
-        color: #fff !important;
-    }
-    
-    /* ✅ AZƏRBAYCAN DİLİ - İ HƏRFİ PROBLEMSIZ + SIX MARGIN */
-body.lang-az .nav-btn {
-    font-family: 'Montserrat', sans-serif !important;
-    font-weight: 900 !important;
-    text-shadow: 1px 0 0 #fff !important;
-    font-size: 10.5vw !important;
-    line-height: 1.2 !important;              /* 1.3-dən 1.2-yə endirdim */
-    margin: -0.3vh 0 !important;              /* Daha sıx (0.01vh-dən sıx) */
-    letter-spacing: -2px !important;
-    width: 100% !important;
-    display: block !important;
-    overflow: visible !important;             /* İ hərfi üçün */
-    /* padding-lər silindi */
-}
-    
-    /* Menyu açılarkən sürüşmə effekti */
-    body.lang-az .mobile-menu.active .nav-btn:nth-child(odd) { 
-        transform: translateX(-5px) !important; 
-    }
-    body.lang-az .mobile-menu.active .nav-btn:nth-child(even) { 
-        transform: translateX(5px) !important; 
-    }
-
-    /* ✅ SOSİAL BÖLMƏ (INDEX İLƏ EYNİ - SABİTLƏNMİŞ) */
-    body.lang-az .menu-socials a {
-        font-family: 'Montserrat', sans-serif !important;
-        font-size: 12px !important;
-        font-weight: 800 !important;      
-        letter-spacing: 0.5px !important; 
-        transform: none !important;
-    }
-
-    /* ✅ KONTAKT BÖLMƏ - XƏTT OLMADAN */
-    body.lang-az .menu-contact-info p, 
-    body.lang-az .menu-contact-info a {
-        font-family: 'Montserrat', sans-serif !important;
-        font-size: 12px !important;
-        font-weight: 700 !important;      
-        letter-spacing: 0.5px !important; 
-        transform: none !important;
-    }
-    
-    /* ✅ EMAIL VƏ TELEFON - XƏTT SİLİNDİ */
-    .menu-contact-info p,
-    .menu-contact-info p a,
-    .menu-contact-info a {
-        color: rgba(255,255,255,0.4) !important;
-        text-decoration: none !important;
-        border-bottom: none !important;           /* Alt xətt yox */
-        -webkit-tap-highlight-color: transparent;
-    }
-
-    .menu-contact-info p:visited,
-    .menu-contact-info p a:visited,
-    .menu-contact-info a:visited {
-        color: rgba(255,255,255,0.4) !important;
-        text-decoration: none !important;
-        border-bottom: none !important;           /* Alt xətt yox */
-    }
-    
     /* === LOGO === */
     .center-logo {
         top: 15px;
@@ -1271,101 +1215,6 @@ body.lang-az .nav-btn {
     .footer-bottom {
         margin-top: 50px;
         text-align: center;
-    }
-}
-
-/* ============================================================
-   MOBİL MENU FOOTER - SABİTLƏŞDİRMƏ (DİL DƏYİŞƏNDƏ OYNAMASIN)
-   ============================================================ */
-
-/* Menu footer özü */
-.menu-footer {
-    position: relative;
-    transform: none !important;
-}
-
-.mobile-menu.active .menu-footer {
-    transform: none !important;
-}
-
-/* Sosial container */
-.menu-socials {
-    transform: none !important;
-    transition: none !important;
-}
-
-/* Sosial linklər - İNGİLİS */
-.menu-socials a {
-    transform: none !important;
-    transition: color 0.3s ease !important;
-    display: inline-block !important;
-}
-
-.menu-socials a:hover {
-    transform: none !important;
-    scale: 1 !important;
-}
-
-/* Sosial linklər - AZƏRBAYCAN */
-body.lang-az .menu-socials a {
-    font-family: 'Montserrat', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 800 !important;      
-    letter-spacing: 0.5px !important; 
-    transform: none !important;
-    transition: color 0.3s ease !important;
-    scale: 1 !important;
-}
-
-body.lang-az .menu-socials a:hover {
-    transform: none !important;
-    scale: 1 !important;
-}
-
-/* Kontakt info container */
-.menu-contact-info {
-    transform: none !important;
-    transition: none !important;
-}
-
-/* Kontakt mətnləri - İNGİLİS */
-.menu-contact-info p,
-.menu-contact-info a {
-    transform: none !important;
-    transition: none !important;
-    display: block !important;
-}
-
-/* Kontakt mətnləri - AZƏRBAYCAN */
-body.lang-az .menu-contact-info p, 
-body.lang-az .menu-contact-info a {
-    font-family: 'Montserrat', sans-serif !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;      
-    letter-spacing: 0.5px !important; 
-    transform: none !important;
-    transition: none !important;
-    scale: 1 !important;
-}
-
-/* DESKTOP və MOBİL - Hər iki hal üçün */
-@media (max-width: 768px) {
-    .menu-footer,
-    .menu-socials,
-    .menu-socials a,
-    .menu-contact-info,
-    .menu-contact-info p,
-    .menu-contact-info a {
-        transform: none !important;
-        scale: 1 !important;
-    }
-    
-    body.lang-az .menu-socials a,
-    body.lang-az .menu-contact-info p,
-    body.lang-az .menu-contact-info a {
-        transform: none !important;
-        scale: 1 !important;
-        transition: color 0.3s ease !important;
     }
 }
 
@@ -1491,3 +1340,174 @@ body.lang-az .menu-contact-info a {
 
 
 
+
+
+/* ============================================================
+   HEADER: home ilə eyni (MENU xətləri yox, hover-də atom xətti;
+   qlobus daim fırlanır). Atom xətti contact.js-dədir.
+   ============================================================ */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.lang-option.active { background: rgba(255, 255, 255, 0.08); }
+.lang-option.active .lang-code { color: #fff; }
+.lang-option.active .lang-name { color: rgba(255, 255, 255, 0.85); }
+.lang-check { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+body.menu-is-open .center-logo {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+
+/* ============================================================
+   ATOM KİMLİYİ: başlıq atomlardan yaranır, açılış effekti sadələşdi
+   ============================================================ */
+/* başlıq atomlar yaradana qədər gizli (JS işləməsə, görünməsi üçün yalnız JS əlavə edir) */
+.hero.atoms-pending .hero-line,
+.hero.atoms-pending .hero-rolling-text {
+    opacity: var(--ha, 0);
+}
+.hero.reveal-item {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+}
+
+/* form xanalarının düz narıncı xətti atom xətti ilə əvəz olunur */
+html.cc-atoms .focus-line { opacity: 0; }
+
+/* səhifə açılışı: bulanıqlıq və kiçilmə yox, yumşaq qalxma */
+.reveal-item {
+    transform: translateY(46px);
+    filter: none;
+    transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.33, 1, 0.68, 1);
+}
+.reveal-item.active {
+    transform: translateY(0);
+    filter: none;
+}
+
+
+/* ============================================================
+   SCROLL-DA YAZILAR: sözlər maska içindən qalxır (About ilə eyni)
+   ============================================================ */
+.rw {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.08em 0 0.16em;
+    margin: -0.08em 0 -0.16em;
+}
+.rw-i {
+    display: inline-block;
+    transform: translateY(115%);
+    opacity: 0;
+    filter: blur(5px);
+}
+.rv-in .rw-i {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+    transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s),
+                opacity 0.3s ease var(--d, 0s),
+                filter 0.35s ease var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+    .rw { overflow: visible; }
+    .rw-i { transform: none; opacity: 1; filter: none; }
+}
+
+
+/* --- 28.7 Hero-da SCROLL yazısı (narıncı) --- */
+.hero-scroll {
+    position: fixed;
+    left: 50%;
+    bottom: 34px;
+    z-index: 50;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+.hero-scroll.is-on { opacity: 1; }
+.hero-scroll.is-on.is-gone { opacity: 0; transition: opacity 0.4s ease; }
+
+.hero-scroll-text {
+    font-family: 'Jost', 'Gabarito', sans-serif;
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0.42em;
+    padding-left: 0.42em;
+    text-transform: uppercase;
+    color: #FFA500;
+}
+
+.hero-scroll-line {
+    position: relative;
+    width: 1px;
+    height: 54px;
+    background: rgba(255, 165, 0, 0.22);
+    overflow: hidden;
+}
+.hero-scroll-line::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 100%;
+    height: 40%;
+    background: #FFA500;
+    animation: heroScrollLine 2.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes heroScrollLine {
+    0%   { top: -40%; }
+    70%  { top: 100%; }
+    100% { top: 100%; }
+}
+@media (max-width: 768px) {
+    .hero-scroll { bottom: 22px; }
+    .hero-scroll-line { height: 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-scroll-line::after { animation: none; top: 0; height: 100%; }
+}

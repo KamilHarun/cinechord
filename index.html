@@ -19,9 +19,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@300;400;500;600;700;800;900&family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=20261130c">
     <!-- Ortaq menyu: səhifənin CSS-indən SONRA -->
-    <link rel="stylesheet" href="menu.css">
+    <link rel="stylesheet" href="menu.css?v=3">
 </head>
 <body>
 
@@ -29,7 +29,9 @@
 
     <div class="loading-screen">
         <div class="loader-content">
-            <img src="photos/CineChord.png" alt="CineChord" class="loader-logo">
+            <video class="loader-logo" autoplay muted playsinline preload="auto">
+                <source src="videos/CineChord_Logo.webm" type="video/webm">
+            </video>
             <div class="loader-bar-bg">
                 <div class="loader-bar-fill"></div>
             </div>
@@ -49,7 +51,7 @@
             <div class="hero-overlay"></div>
         </div>
 
-        <!-- LANGUAGE SELECTOR WITH GLOBE -->
+        <!-- LANGUAGE SELECTOR WITH GLOBE (EN / AZ / RU) -->
         <div class="lang-selector" id="langSelector">
             <button class="lang-globe-btn" id="langGlobeBtn" aria-label="Language">
                 <span class="globe-icon">
@@ -68,6 +70,11 @@
                     <span class="lang-name">Azərbaycan</span>
                     <span class="lang-check"><i class="fa-solid fa-check"></i></span>
                 </button>
+                <button class="lang-option" data-lang="ru">
+                    <span class="lang-code">RU</span>
+                    <span class="lang-name">Русский</span>
+                    <span class="lang-check"><i class="fa-solid fa-check"></i></span>
+                </button>
             </div>
         </div>
 
@@ -80,29 +87,12 @@
             </span>
         </button>
 
-        <!-- LOGO -->
-        <a href="/" class="center-logo">
-            <img src="photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+        <!-- LOGO (hərəkətli video) -->
+        <a href="/" class="center-logo" aria-label="Cine Chord">
+            <video class="logo-img logo-video" muted playsinline preload="auto" aria-label="Cine Chord Logo">
+                <source src="videos/CineChord_Logo.webm" type="video/webm">
+            </video>
         </a>
-
-        <!-- PLAY BUTTON - ANA EKRAN -->
-        <div class="play-button-container" id="mainPlayBtnContainer">
-            <div class="play-button-wrapper">
-                <!-- Play ikonu -->
-                <img src="play-btn.png" alt="Play Video" class="play-icon-img" id="mainPlayIcon">
-                <!-- Pause ikonu -->
-                <img src="pause-btn.png" alt="Pause Video" class="play-icon-img pause-icon" id="mainPauseIcon" style="display:none;">
-            </div>
-        </div>
-
-        <!-- BOTTOM LEFT - Explore Works -->
-        <div class="bottom-left-explore">
-            <a href="works/" class="explore-btn">
-                <span class="explore-line"></span>
-                <span class="explore-text" data-key="explore">EXPLORE OUR WORKS</span>
-                <span class="explore-arrow">→</span>
-            </a>
-        </div>
 
         <!-- BOTTOM RIGHT SOCIALS -->
         <div class="bottom-right-socials">
@@ -125,7 +115,7 @@
     </div>
 
     <!-- ============================================================
-         VIDEO PREVIEW MODAL
+         VIDEO PREVIEW MODAL (posterə klik edəndə açılır)
          ============================================================ -->
     <div class="preview-container is-paused" id="previewContainer">
         <button class="close-preview" id="closePreview">×</button>
@@ -172,7 +162,9 @@
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <!-- Ortaq menyu: səhifənin JS-indən ƏVVƏL -->
-    <script src="menu.js"></script>
-    <script src="script.js"></script>
+    <script src="menu.js?v=3"></script>
+    <script src="script.js?v=20261130g"></script>
+    <!-- Hero hərfləri (script.js-dən SONRA) -->
+    <script src="cinechord-letters.js" defer></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
     "work": "WORK",
     "service": "SERVICE",
     "archive": "ARCHIVE",
+    "backstage": "BACKSTAGE",
     "about": "ABOUT",
     "contact": "CONTACT",
     "lets_work": "LET'S WORK",
@@ -22,8 +23,12 @@
     "phone": "PHONE",
     "description": "We are always looking for new talent and exciting projects. Let's create something visual.",
     "address": "ADDRESS",
+    "city": "Baku, Azerbaijan",
     "get_in_touch": "GET IN TOUCH",
-    "follow_us": "FOLLOW US"
+    "follow_us": "FOLLOW US",
+    "copyright": "© 2025 CINE CHORD. ALL RIGHTS RESERVED.",
+    "language": "Language",
+    "page_title": "Cine Chord — Contact"
   },
   "az": {
     "menu": "MENYU",
@@ -32,10 +37,11 @@
     "work": "İŞLƏR",
     "service": "XİDMƏTLƏR",
     "archive": "ARXİV",
+    "backstage": "KULİS",
     "about": "HAQQIMIZDA",
     "contact": "ƏLAQƏ",
-    "lets_work": "GƏLİN İŞLƏYƏK",
-    "together": "BİRLİKDƏ",
+    "lets_work": "GƏLİN BİRLİKDƏ",
+    "together": "İŞLƏYƏK",
     "name_label": "ADINIZ NƏDİR?",
     "email_label": "E-POÇT ÜNVANI",
     "message_label": "LAYİHƏNİZ HAQQINDA BİZƏ MƏLUMAT VERİN",
@@ -48,10 +54,42 @@
     "phone": "TELEFON",
     "description": "Həmişə yeni istedadlar və maraqlı layihələr axtarırıq. Gəlin görkəmli bir şey yaradaq.",
     "address": "ÜNVAN",
+    "city": "Bakı, Azərbaycan",
     "get_in_touch": "ƏLAQƏ SAXLAYIN",
-    "follow_us": "BİZİ İZLƏYİN"
+    "follow_us": "BİZİ İZLƏYİN",
+    "copyright": "© 2025 CINE CHORD. BÜTÜN HÜQUQLAR QORUNUR.",
+    "language": "Dil",
+    "page_title": "Cine Chord — Əlaqə"
+  },
+  "ru": {
+    "menu": "МЕНЮ",
+    "close": "ЗАКРЫТЬ",
+    "home": "ГЛАВНАЯ",
+    "work": "РАБОТЫ",
+    "service": "УСЛУГИ",
+    "archive": "АРХИВ",
+    "backstage": "ЗАКУЛИСЬЕ",
+    "about": "О НАС",
+    "contact": "КОНТАКТЫ",
+    "lets_work": "ДАВАЙТЕ РАБОТАТЬ",
+    "together": "ВМЕСТЕ",
+    "name_label": "КАК ВАС ЗОВУТ?",
+    "email_label": "АДРЕС ЭЛ. ПОЧТЫ",
+    "message_label": "РАССКАЖИТЕ О ВАШЕМ ПРОЕКТЕ",
+    "newsletter": "Получайте новости и обновления",
+    "send_message": "ОТПРАВИТЬ",
+    "sending": "ОТПРАВКА...",
+    "message_sent": "СООБЩЕНИЕ ОТПРАВЛЕНО!",
+    "error": "ОШИБКА! ПОПРОБУЙТЕ СНОВА",
+    "email": "ЭЛ. ПОЧТА",
+    "phone": "ТЕЛЕФОН",
+    "description": "Мы всегда в поиске новых талантов и интересных проектов. Давайте создадим что-то визуальное.",
+    "address": "АДРЕС",
+    "city": "Баку, Азербайджан",
+    "get_in_touch": "СВЯЗАТЬСЯ С НАМИ",
+    "follow_us": "МЫ В СОЦСЕТЯХ",
+    "copyright": "© 2025 CINE CHORD. ВСЕ ПРАВА ЗАЩИЩЕНЫ.",
+    "language": "Язык",
+    "page_title": "Cine Chord — Контакты"
   }
 }
-
-
-

@@ -12,16 +12,16 @@
     <link rel="apple-touch-icon" href="../photos/CineChord.png">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="service.css">
+    <link rel="stylesheet" href="service.css?v=7">
     <!-- Ortaq menyu: səhifənin CSS-indən SONRA -->
-    <link rel="stylesheet" href="../menu.css">
+    <link rel="stylesheet" href="../menu.css?v=2">
 </head>
 <body>
     <div class="page-transition"></div>
     <div class="grain-overlay"></div>
     <div class="progress-bar-top"></div>
 
-    <!-- LANGUAGE SELECTOR WITH GLOBE -->
+    <!-- LANGUAGE SELECTOR WITH GLOBE (EN / AZ / RU) -->
     <div class="lang-selector" id="langSelector">
         <button class="lang-globe-btn" id="langGlobeBtn" aria-label="Language">
             <span class="globe-icon">
@@ -40,21 +40,28 @@
                 <span class="lang-name">Azərbaycan</span>
                 <span class="lang-check"><i class="fa-solid fa-check"></i></span>
             </button>
+            <button class="lang-option" data-lang="ru">
+                <span class="lang-code">RU</span>
+                <span class="lang-name">Русский</span>
+                <span class="lang-check"><i class="fa-solid fa-check"></i></span>
+            </button>
         </div>
     </div>
 
     <!-- HAMBURGER BUTTON (menyunun özünü ../menu.js yaradır) -->
     <button class="hamburger" id="hamburgerBtn" aria-label="Menu">
-        <span class="hamburger-text">MENU</span>
+        <span class="hamburger-text" data-key="menu">MENU</span>
         <span class="hamburger-icon">
             <span class="hamburger-line"></span>
             <span class="hamburger-line"></span>
         </span>
     </button>
 
-    <!-- LOGO -->
-    <a href="../" class="center-logo">
-        <img src="../photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+    <!-- LOGO (hərəkətli video, home ilə eyni) -->
+    <a href="../" class="center-logo" aria-label="Cine Chord">
+        <video class="logo-img logo-video" muted playsinline preload="auto" aria-label="Cine Chord Logo">
+            <source src="../videos/CineChord_Logo.webm" type="video/webm">
+        </video>
     </a>
 
     <main class="container">
@@ -70,16 +77,14 @@
             <!-- Loading state -->
             <div class="services-loading" style="text-align: center; padding: 100px 20px;">
                 <div class="loading-spinner" style="width: 50px; height: 50px; border: 3px solid rgba(255,165,0,0.1); border-top-color: #FFA500; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px;"></div>
-                <p style="color: rgba(255,255,255,0.5); font-family: 'Gabarito', sans-serif;">Loading services...</p>
+                <p data-key="loading" style="color: rgba(255,255,255,0.5); font-family: 'Gabarito', sans-serif;">Loading services...</p>
             </div>
         </div>
 
         <section class="chat-section">
             <h2 class="chat-title" data-key="lets_chat">LET'S CHAT</h2>
             <div class="chat-video-container">
-                <video class="chat-video" autoplay muted loop playsinline preload="auto" webkit-playsinline="true">
-                    <source src="../videos/loopvideo.mp4" type="video/mp4">
-                </video>
+                <canvas class="chat-atoms" aria-hidden="true"></canvas>
                 <div class="chat-content">
                     <a href="../contact/" class="chat-cta-button" data-key="contact_btn">CONTACT <i class="fas fa-long-arrow-alt-right"></i></a>
                 </div>
@@ -94,7 +99,7 @@
                 <span class="footer-label" data-key="address">ADDRESS</span>
                 <div class="footer-content">
                     <p class="footer-text">CineChord</p>
-                    <p class="footer-text">Baku, Azerbaijan</p>
+                    <p class="footer-text" data-key="city">Baku, Azerbaijan</p>
                 </div>
             </div>
             <div class="footer-col">
@@ -133,12 +138,12 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <span class="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
+            <span class="copyright" data-key="copyright">© 2025 CINE CHORD. ALL RIGHTS RESERVED.</span>
         </div>
     </footer>
 
     <!-- Ortaq menyu: səhifənin JS-indən ƏVVƏL -->
     <script src="../menu.js"></script>
-    <script src="service.js"></script>
+    <script src="service.js?v=8"></script>
 </body>
 </html>

@@ -463,32 +463,62 @@ body.lang-az .nav-btn {
 .nav-btn:hover::after { transform: translateY(-100%) skewY(0deg); }
 
 /* ============================================================
-   10. LOGO
+   HEADER LOGO - home səhifəsi ilə eyni (hərəkətli video)
    ============================================================ */
 
 .center-logo {
-    position: absolute;
-    top: 5px;
+    position: fixed;          /* works scroll olunur, home isə yox; görünüş eynidir */
+    top: 2px;
     left: 40px;
-    z-index: 100;
+    z-index: 1000;
     pointer-events: auto;
     text-decoration: none;
+    display: block;
 }
 
-.logo-img {
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
+    image-rendering: auto;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+}
+
+/* Video yüklənməyib PNG-yə qayıdanda (fallback) */
+.center-logo img.logo-img {
     width: 150px;
     height: 150px;
     object-fit: contain;
     filter: brightness(0) invert(1);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    transition: opacity 0.3s ease;
 }
 
-.center-logo:hover .logo-img {
-    opacity: 0.8;
+@media (max-width: 768px) {
+    .center-logo { top: 15px; left: 20px; }
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 80px; height: 80px; }
 }
 
+@media (max-width: 480px) {
+    .center-logo { top: 12px; left: 15px; }
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 65px; height: 65px; }
+}
 /* =========================================
    11. SCROLL REVEAL ANIMATION
    ========================================= */
@@ -2476,3 +2506,162 @@ body.lang-az .cta-text-link:not(:hover) .cta-text::after {
         font-size: 18px;
     }
 }
+/* ============================================================
+   HEADER: home ilə eyni (MENU xətləri yox, hover-də atom xətti;
+   qlobus daim fırlanır, hover rəngləri ağ)
+   ============================================================ */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+@media (hover: hover) { .hamburger:hover .hamburger-text { color: #fff; } }
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.lang-option.active { background: rgba(255, 255, 255, 0.08); }
+.lang-option.active .lang-code { color: #fff; }
+.lang-option.active .lang-name { color: rgba(255, 255, 255, 0.85); }
+.lang-check { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+body.menu-is-open .center-logo {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ============================================================
+   WORKS KİMLİYİ
+   ============================================================ */
+
+/* --- Hero başlıq: atomlardan yaranır (JS), sonra yumşaq görünür --- */
+.title-main span { opacity: 0; }
+body.wk-done .title-main span { opacity: 1; transition: opacity 0.9s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.hero-left-title { will-change: translate; }
+
+/* --- Kateqoriyalar: solğun deyil; altındakı narıncı xətt hover-də düymələr arasında süzülür --- */
+.categories-container { position: relative; }
+.category-btn { color: rgba(255, 255, 255, 0.62); }
+.category-btn:hover { color: #fff; }
+.category-btn.active { color: #FFA500; }
+@media (max-width: 768px) {
+    .category-btn { opacity: 0.9; }
+    .category-btn.active { opacity: 1; }
+}
+
+/* --- Kartlar: blur əvəzinə pərdə kimi açılır, içində video yavaş kiçilir ---
+   (pərdə kartın özündə yox, içindəki qabda: kartın özü gizlədilsə
+   IntersectionObserver onu görmür və heç vaxt açılmazdı) */
+.project-card { opacity: 1; filter: none; transform: none; transition: none; will-change: auto; }
+.project-card.active { opacity: 1; filter: none; transform: none; }
+.project-card .project-image-container {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1.15s cubic-bezier(0.77, 0, 0.18, 1);
+    transition-delay: inherit;
+}
+.project-card.active .project-image-container { clip-path: inset(0 0 0 0); }
+.project-video, .project-hover-image {
+    scale: 1.2;
+    transition: opacity 0.4s ease, transform 0.7s cubic-bezier(0.16, 1, 0.3, 1), scale 1.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.project-card.active .project-video,
+.project-card.active .project-hover-image { scale: 1; }
+
+/* --- Başlıqlarda hover: narıncı mətn dəyişməsi əvəzinə atom sahəsi (JS) --- */
+.title-main::after, .cta-text::after, body.lang-az .title-main::after, body.lang-az .cta-text::after { display: none !important; }
+body .title-main:hover span, body.lang-az .title-main:hover span,
+body .cta-text-link:hover .cta-text span, body.lang-az .cta-text-link:hover .cta-text span { transform: none !important; }
+.title-main, .cta-text { text-shadow: none; }
+
+
+/* ============================================================
+   VIEW ALL WORKS: Service-dəki LET'S CHAT ilə eyni (atom sahəsi + yuvarlaq düymə)
+   ============================================================ */
+.chat-section { position: relative; margin-top: 90px; margin-bottom: 0; width: 100%; background: #0B0B0B; }
+.chat-title {
+    font-family: 'Gabarito', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900; margin: 0 0 20px; color: #fff; text-transform: uppercase; text-align: center;
+    -webkit-text-stroke: 0; text-shadow: none; line-height: 1.15;
+    clip-path: inset(0 0 100% 0); transform: translateY(40%);
+    transition: clip-path 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chat-section.active .chat-title { clip-path: inset(-10% 0 -10% 0); transform: translateY(0); }
+.chat-video-container {
+    position: relative; width: 100%; height: 340px; background: #0B0B0B; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.chat-atoms { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.chat-content {
+    position: absolute; inset: 0; z-index: 10; padding: 0;
+    display: flex; align-items: center; justify-content: center;
+}
+.chat-cta-button {
+    width: 128px; height: 128px; padding: 0; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    background: #FFA500; color: #000; text-decoration: none;
+    font-family: 'Gabarito', sans-serif; font-weight: 700; font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase;
+    text-align: center; line-height: 1.2; cursor: pointer;
+    opacity: 0; visibility: hidden; scale: 0.5;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s,
+                scale 0.9s cubic-bezier(0.34, 1.56, 0.64, 1),
+                translate 0.25s ease-out, background 0.3s ease, box-shadow 0.4s ease;
+}
+.chat-section.active .chat-cta-button {
+    opacity: 1; visibility: visible; scale: 1;
+    transition-delay: 0.5s, 0s, 0.5s, 0s, 0s, 0s;
+}
+.chat-cta-button i { font-size: 16px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.chat-cta-button:hover { background: #FFA500; box-shadow: 0 0 46px rgba(255, 165, 0, 0.28); }
+.chat-cta-button:hover i { transform: translateX(6px); }
+body.lang-az .chat-title, body.lang-az .chat-cta-button { font-family: 'Montserrat', sans-serif !important; }
+.main-footer { border-top: 1px solid rgba(255, 255, 255, 0.1); }
+@media (max-width: 768px) {
+    .chat-section { margin-top: 60px; }
+    .chat-video-container { height: 280px; }
+    .chat-cta-button { width: 108px; height: 108px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .chat-title { clip-path: none; transform: none; }
+}
+
+.chat-cta-button span { display: block; max-width: 86px; }
+
+/* Pagination ilə VIEW ALL WORKS arasındakı boşluq qısaldıldı */
+.works-section { padding-bottom: 10px; }
+.pagination { padding-bottom: 10px; }
+.chat-section { margin-top: 40px; }
+@media (max-width: 768px) {
+    .chat-section { margin-top: 30px; }
+}
+@media (max-width: 600px) {
+    .pagination { padding-bottom: 6px; }
+}
+
+/* VIEW ALL WORKS bir az aşağı */
+.chat-section { margin-top: 85px; }
+@media (max-width: 768px) { .chat-section { margin-top: 60px; } }

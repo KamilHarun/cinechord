@@ -6,11 +6,20 @@
     "work": "WORK",
     "service": "SERVICE",
     "archive": "ARCHIVE",
+    "backstage": "BACKSTAGE",
     "about": "ABOUT",
     "contact": "CONTACT",
     "play": "PLAY",
     "explore": "EXPLORE OUR WORKS",
-    "designed_by": "Designed By Harunov"
+    "designed_by": "Designed By Harunov",
+    "previous": "previous",
+    "next": "next",
+    "previous_aria": "Previous poster",
+    "next_aria": "Next poster",
+    "play_video": "Play video",
+    "language": "Language",
+    "page_title": "Cine Chord - Home",
+    "page_description": "Cine Chord - Portfolio of Director Rauf Gurbanaliyev. Explore works, services, and creative visual experiences."
   },
   "az": {
     "menu": "MENYU",
@@ -19,13 +28,41 @@
     "work": "İŞLƏR",
     "service": "XİDMƏTLƏR",
     "archive": "ARXİV",
+    "backstage": "KULİS",
     "about": "HAQQIMIZDA",
     "contact": "ƏLAQƏ",
     "play": "BAŞLAT",
     "explore": "İŞLƏRİMİZLƏ TANIŞ OLUN",
-    "designed_by": "Dizayn: Harunov"
+    "designed_by": "Dizayn: Harunov",
+    "previous": "əvvəlki",
+    "next": "növbəti",
+    "previous_aria": "Əvvəlki poster",
+    "next_aria": "Növbəti poster",
+    "play_video": "Videonu oynat",
+    "language": "Dil",
+    "page_title": "Cine Chord - Ana səhifə",
+    "page_description": "Cine Chord - Rejissor Rauf Qurbanəliyevin portfoliosu. İşlərimizi, xidmətlərimizi və yaradıcı vizual təcrübələri kəşf edin."
+  },
+  "ru": {
+    "menu": "МЕНЮ",
+    "close": "ЗАКРЫТЬ",
+    "home": "ГЛАВНАЯ",
+    "work": "РАБОТЫ",
+    "service": "УСЛУГИ",
+    "archive": "АРХИВ",
+    "backstage": "ЗАКУЛИСЬЕ",
+    "about": "О НАС",
+    "contact": "КОНТАКТЫ",
+    "play": "СМОТРЕТЬ",
+    "explore": "ПОСМОТРЕТЬ НАШИ РАБОТЫ",
+    "designed_by": "Дизайн: Harunov",
+    "previous": "назад",
+    "next": "далее",
+    "previous_aria": "Предыдущий постер",
+    "next_aria": "Следующий постер",
+    "play_video": "Воспроизвести видео",
+    "language": "Язык",
+    "page_title": "Cine Chord - Главная",
+    "page_description": "Cine Chord - портфолио режиссёра Рауфа Гурбанальева. Знакомьтесь с работами, услугами и креативными визуальными проектами."
   }
 }
-
-
-

@@ -466,31 +466,57 @@ body.modal-open .hamburger {
 }
 
 
-/* ============================================================
-   7. LOGO
-   ============================================================ */
-
 .center-logo {
     position: fixed;
-    top: 3px;
+    top: 2px;
     left: 40px;
-    z-index: 100;
+    z-index: 1000;
     pointer-events: auto;
     text-decoration: none;
+    display: block;
 }
 
-.logo-img {
+.center-logo .logo-video {
+    --logo-w: clamp(220px, 19vw, 340px);
+    --logo-shift-x: 0.33;
+    --logo-shift-y: 0.07;
+    width: var(--logo-w);
+    height: auto;
+    margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1);
+    margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1);
+    display: block;
+    filter: none;
+    object-fit: contain;
+    background: transparent;
+    pointer-events: none;
+}
+
+.center-logo img.logo-img {          /* video yüklənməsə PNG fallback */
     width: 150px;
     height: 150px;
     object-fit: contain;
     filter: brightness(0) invert(1);
-    image-rendering: -webkit-optimize-contrast;
-    image-rendering: crisp-edges;
-    transition: opacity 0.3s ease;
+}
+.center-logo:hover img.logo-img { opacity: 0.8; }
+
+@media (max-width: 768px) {
+    .center-logo { top: 15px; left: 20px; }
+    .center-logo .logo-video {
+        --logo-w: clamp(130px, 32vw, 190px);
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 80px; height: 80px; }
 }
 
-.center-logo:hover .logo-img {
-    opacity: 0.8;
+@media (max-width: 480px) {
+    .center-logo { top: 12px; left: 15px; }
+    .center-logo .logo-video {
+        --logo-w: 120px;
+        --logo-shift-x: 0.38;
+        --logo-shift-y: 0.06;
+    }
+    .center-logo img.logo-img { width: 65px; height: 65px; }
 }
 
 /* =========================================
@@ -1414,3 +1440,265 @@ body.lang-az .services-title:hover span {
 body.lang-az .services-title:hover::after {
     transform: translateY(-100%) !important;
 }
+
+/* ============================================================
+   HEADER: home ilə eyni (MENU xətləri yox, hover-də atom xətti;
+   qlobus daim fırlanır, hover rəngləri ağ). Atom xətti service.js-dədir.
+   ============================================================ */
+.hamburger .hamburger-line { opacity: 0; }
+.hamburger { gap: 0; }
+
+@media (hover: hover) {
+    .hamburger:hover .hamburger-text { color: #fff; }
+}
+.hamburger.active:hover .hamburger-text { color: #fff; }
+.lang-globe-btn:hover .globe-icon { transform: none; }
+.lang-globe-btn:hover .globe-icon::before,
+.lang-globe-btn:hover .globe-ellipse { border-color: #fff; }
+.lang-globe-btn:hover .globe-icon::after { background: #fff; }
+.lang-globe-btn:hover .current-lang { color: #fff; }
+.lang-selector.active .globe-icon::before,
+.lang-selector.active .globe-ellipse { border-color: #fff; box-shadow: none; }
+.lang-selector.active .globe-icon::after { background: #fff; box-shadow: none; }
+.lang-selector.active .current-lang { color: #fff; }
+.lang-option.active { background: rgba(255, 255, 255, 0.08); }
+.lang-option.active .lang-code { color: #fff; }
+.lang-option.active .lang-name { color: rgba(255, 255, 255, 0.85); }
+.lang-check { color: #fff; }
+.globe-icon .globe-ellipse,
+.lang-selector.active .globe-ellipse { animation: globeSpin 4.2s linear infinite; }
+.globe-icon::after { animation: globeTilt 4.2s ease-in-out infinite; }
+@keyframes globeSpin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@keyframes globeTilt { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.92); } }
+@media (prefers-reduced-motion: reduce) {
+    .globe-icon .globe-ellipse, .globe-icon::after { animation: none; }
+}
+html body:not(.menu-is-open):not(.menu-open) .hamburger {
+    position: fixed !important;
+    top: 38px !important;
+    right: 40px !important;
+    left: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    translate: none !important;
+}
+@media (max-width: 768px) {
+    html body:not(.menu-is-open):not(.menu-open) .hamburger { top: 20px !important; right: 20px !important; }
+}
+body.menu-is-open .center-logo {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+/* ============================================================
+   SERVICE KİMLİYİ
+   ============================================================ */
+
+/* --- Başlıq: atomla yox, maskadan qalxır; hover-də atom effekti (JS) --- */
+@keyframes svcTitleRise {
+    from { transform: translateY(105%); }
+    to   { transform: translateY(0); }
+}
+.services-title span {
+    animation: svcTitleRise 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+}
+.services-title::after { display: none !important; }
+.services-title:hover span,
+body.lang-az .services-title:hover span { transform: none !important; }
+.services-title { text-shadow: none; }
+
+/* --- Sətirlərin özü sabit, içindəkilər pilləli açılır --- */
+.reveal-item,
+.reveal-item.active {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+    will-change: auto;
+}
+
+/* video: pərdə kimi açılır, içində yavaş kiçilir, scroll-da parallax */
+.page-wrapper .media-container {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1.15s cubic-bezier(0.77, 0, 0.18, 1);
+}
+.page-wrapper.active .media-container { clip-path: inset(0 0 0 0); }
+
+.page-wrapper .media-content {
+    transform: scale(1.22);
+    translate: 0 var(--py, 0px);
+    filter: grayscale(0.35) contrast(1.04);
+    transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s, filter 0.7s ease;
+    will-change: transform, translate;
+}
+.page-wrapper.active .media-content { transform: scale(1.1); }
+.page-wrapper.active .media-container:hover .media-content { filter: grayscale(0) contrast(1.06); }
+
+/* ikon: yumşaq görünür (hover animasiyası transform-da qalır) */
+.page-wrapper .icon-container {
+    opacity: 0;
+    scale: 0.6;
+    transition: transform 0.3s ease, border-color 0.3s ease,
+                opacity 0.6s ease 0.25s, scale 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s;
+}
+.page-wrapper.active .icon-container { opacity: 1; scale: 1; }
+
+/* siyahı: sətir-sətir, narıncı nöqtələr tək-tək yanır */
+.page-wrapper .bullet-list li,
+.page-wrapper .numbered-list li {
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 0.6s ease calc(0.75s + var(--i, 0) * 0.09s),
+                translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(0.75s + var(--i, 0) * 0.09s);
+}
+.page-wrapper.active .bullet-list li,
+.page-wrapper.active .numbered-list li { opacity: 1; translate: 0 0; }
+
+.page-wrapper .bullet-list li::before {
+    transform: scale(0);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(0.95s + var(--i, 0) * 0.09s);
+}
+.page-wrapper.active .bullet-list li::before { transform: scale(1); }
+
+.page-wrapper .divider {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.8s;
+}
+.page-wrapper.active .divider { transform: scaleX(1); }
+
+/* CONTACT düyməsi sonda gəlir */
+.page-wrapper .cta-button {
+    opacity: 0;
+    translate: 0 16px;
+    transition: opacity 0.6s ease 1.1s, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1.1s,
+                background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease,
+                color 0.3s ease, border-color 0.3s ease;
+}
+.page-wrapper.active .cta-button { opacity: 1; translate: 0 0; }
+
+/* sözlər maska içindən qalxır */
+.rw {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding: 0.08em 0 0.16em;
+    margin: -0.08em 0 -0.16em;
+}
+.rw-i {
+    display: inline-block;
+    transform: translateY(115%);
+    opacity: 0;
+    filter: blur(5px);
+}
+.active .rw-i {
+    transform: translateY(0);
+    opacity: 1;
+    filter: blur(0);
+    transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1) var(--d, 0s),
+                opacity 0.3s ease var(--d, 0s),
+                filter 0.35s ease var(--d, 0s);
+}
+
+/* LET'S CHAT: maskadan qalxır */
+.chat-title {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(40%);
+    text-shadow: none;
+    transition: clip-path 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.chat-section.active .chat-title { clip-path: inset(-10% 0 -10% 0); transform: translateY(0); }
+
+/* yuxarıdakı scroll xətti: incə, ağ-narıncı */
+.progress-bar-top { height: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .services-title span { animation: none; }
+    .page-wrapper .media-container { clip-path: none; transition: none; }
+    .page-wrapper .media-content { transform: none; }
+    .page-wrapper .icon-container, .page-wrapper .bullet-list li, .page-wrapper .numbered-list li,
+    .page-wrapper .cta-button { opacity: 1; translate: none; scale: none; }
+    .rw { overflow: visible; }
+    .rw-i { transform: none; opacity: 1; filter: none; }
+    .chat-title { clip-path: none; transform: none; }
+}
+
+
+/* ============================================================
+   LET'S CHAT: video əvəzinə canlı atom sahəsi + maqnit düymə
+   ============================================================ */
+.chat-video-container {
+    background: #0B0B0B;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.chat-atoms {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+.chat-content { padding: 0; }
+.chat-cta-button {
+    margin-top: 0;
+    width: 168px;
+    height: 168px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    letter-spacing: 3px;
+    background: #FFA500;
+    color: #000;
+    scale: 0.5;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s,
+                scale 0.9s cubic-bezier(0.34, 1.56, 0.64, 1),
+                translate 0.25s ease-out, background 0.3s ease, box-shadow 0.4s ease;
+}
+.chat-section.active .chat-cta-button {
+    scale: 1;
+    transition-delay: 0.5s, 0s, 0.5s, 0s, 0s, 0s;
+}
+.chat-cta-button i { font-size: 18px; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.chat-cta-button:hover {
+    transform: none;
+    background: #fff;
+    box-shadow: 0 0 60px rgba(255, 165, 0, 0.35);
+}
+.chat-cta-button:hover i { transform: translateX(6px); }
+@media (max-width: 768px) {
+    .chat-video-container { height: 380px; }
+    .chat-cta-button { width: 136px; height: 136px; font-size: 12px; }
+}
+
+
+/* LET'S CHAT: daha yığcam; hover-də düymə ağarmır (atomlar ona yapışır) */
+.chat-section { margin-top: 90px; margin-bottom: 60px; }
+.chat-title { margin-bottom: 20px; }
+.chat-video-container { height: 340px; }
+.chat-cta-button { width: 128px; height: 128px; font-size: 12px; letter-spacing: 2.5px; gap: 6px; }
+.chat-cta-button i { font-size: 16px; }
+.chat-cta-button:hover {
+    background: #FFA500;
+    box-shadow: 0 0 46px rgba(255, 165, 0, 0.28);
+}
+@media (max-width: 768px) {
+    .chat-video-container { height: 280px; }
+    .chat-cta-button { width: 108px; height: 108px; font-size: 11px; }
+}
+
+/* LET'S CHAT bölməsinin alt xətti silindi */
+.chat-video-container { border-bottom: none !important; }
+
+/* footer xətti atom sahəsinin dibində */
+.chat-section { margin-bottom: 0 !important; }
+.chat-video-container { margin-bottom: 0 !important; }
+
+.container { padding-bottom: 0 !important; }
