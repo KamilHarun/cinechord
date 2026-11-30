@@ -690,7 +690,11 @@
         if (elements.mainTitle) {
             const span = elements.mainTitle.querySelector('span');
             if (span) {
-                span.textContent = content.mainTitle;
+                if (span.textContent !== content.mainTitle) {
+                    if (span.firstChild && span.firstChild.nodeType === 3) span.firstChild.nodeValue = content.mainTitle;
+                    else span.textContent = content.mainTitle;
+                    window.dispatchEvent(new Event('cc:hero-text'));
+                }
             } else {
                 elements.mainTitle.innerHTML = `<span class="mask-line">${content.mainTitle}</span>`;
             }
@@ -699,8 +703,9 @@
 
         // Narıncı qatdakı klon başlıq da eyni mətni göstərsin
         document.querySelectorAll('.mask-title-clone .mask-line').forEach(s => {
-            s.textContent = content.mainTitle;
+            if (s.textContent !== content.mainTitle) s.textContent = content.mainTitle;
         });
+        try { if (content.mainTitle) localStorage.setItem('cc_about_title_' + (localStorage.getItem('selectedLang') || 'en'), content.mainTitle); } catch (e) {}
         
         // 2. Text Content
         safeUpdate(elements.subtitle, content.subTitle);
@@ -1283,7 +1288,7 @@
             const cs = getComputedStyle(line);
             const fs = parseFloat(cs.fontSize) || 100;
             const up = cs.textTransform === 'uppercase';
-            const txt = node.nodeValue;
+            let txt = node.nodeValue;
             const rg = document.createRange();
             let chars = [];
             const measureChars = () => {
@@ -1363,7 +1368,7 @@
                 const dx = tx - sx, dy = ty - sy, len = Math.hypot(dx, dy) || 1, bend = (Math.random() - .5) * 0.8 * len;
                 return {
                     sx, sy, tx, ty, cx: (sx + tx) / 2 - dy / len * bend, cy: (sy + ty) / 2 + dx / len * bend,
-                    delay: Math.random() * 0.8, dur: 1.1 + Math.random() * 0.7,
+                    delay: Math.random() * 0.25, dur: 0.9 + Math.random() * 0.5,
                     node: ii < 48, r: ii < 48 ? 1.0 + Math.random() * 1.2 : 0.55 + fs / 700,
                     ph: Math.random() * TAU, fq: (Math.random() < .5 ? -1 : 1) * (.5 + Math.random() * .9), wb: 8 + Math.random() * 22
                 };
@@ -1412,6 +1417,7 @@
             }, { passive: true });
             document.addEventListener('mouseleave', () => { st.out = true; });
             window.addEventListener('resize', () => { fit(); measureChars(); bounds(); fKey = ''; });
+            window.addEventListener('cc:hero-text', () => { txt = node.nodeValue; fit(); measureChars(); bounds(); fKey = ''; });
 
             let last = performance.now(), visible = true, raf = 0;
             if ('IntersectionObserver' in window) {
@@ -1439,7 +1445,7 @@
                 /* ---- yaranma ---- */
                 if (wr) {
                     const el = (now - wr.t0) / 1000;
-                    const L0 = 0.9, Ld = 1.7, L1 = L0 + Ld;
+                    const L0 = 0.15, Ld = 1.2, L1 = L0 + Ld;
                     const prog = c01((el - L0) / Ld), gr = sst(c01((el - L0) / 1.4));
                     const sa = sst(c01((el - L1 + 0.3) / 0.5));
                     const se = sst(c01((el - L1 + 0.1) / 0.9));
@@ -1822,6 +1828,33 @@
         heroVeilCreate(heroSection);
         heroScrollHint(heroSection);
 
+        // Hero dərhal başlasın: API-ni gözləmirik. Başlıq mətni keşdən (və ya HTML-dən) götürülür.
+        let heroStarted = false;
+        const startHeroEarly = () => {
+            if (heroStarted || !heroSection) return;
+            heroStarted = true;
+            document.body.classList.add('hero-early');
+            Promise.race([
+                (document.fonts && document.fonts.ready) || Promise.resolve(),
+                new Promise(r => setTimeout(r, 500))
+            ]).then(() => initHeroAtoms(heroSection));
+        };
+        try {
+            const cached = localStorage.getItem('cc_about_title_' + currentLang);
+            const h1 = document.getElementById('main-title');
+            const sp = h1 && h1.querySelector('.mask-line');
+            if (sp && cached && sp.textContent !== cached) {
+                sp.textContent = cached;
+                document.querySelectorAll('.mask-title-clone .mask-line').forEach(x => { x.textContent = cached; });
+                h1.setAttribute('data-text', cached);
+            }
+            // keş varsa və ya ingilis dilidirsə (HTML mətni "OUR STORY") — gözləmədən başla
+            if (cached || currentLang === 'en') startHeroEarly();
+        } catch (e) { if (currentLang === 'en') startHeroEarly(); }
+
+        // Qara pərdə API-ni gözləmədən qalxsın (əvvəl data gələnə qədər qara qalırdı)
+        initPageTransition();
+
         await loadTranslations();
         
         // ƏSAS: Datanı bazadan çəkirik
@@ -1830,7 +1863,6 @@
         // Statik hissələri (menyu və s.) tərcümə edirik
         applyTranslations(currentLang);
         
-        initPageTransition();
         initLanguageSelector(); 
         initLogoAnimation();
         initHeaderLogo();
@@ -1846,7 +1878,9 @@
         // Hər şey hazır olandan sonra pərdəni açırıq
         setTimeout(() => {
             document.body.classList.remove('loading-state');
-            if (heroSection) {
+            if (heroSection && !heroStarted) {
+                heroStarted = true;
+                document.body.classList.add('hero-early');
                 Promise.race([
                     (document.fonts && document.fonts.ready) || Promise.resolve(),
                     new Promise(r => setTimeout(r, 1500))

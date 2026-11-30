@@ -1330,7 +1330,15 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
                 const node = el.firstChild;
                 if (!node || node.nodeType !== 3) return null;
                 const cs = getComputedStyle(el);
-                const f = parseFloat(cs.fontSize) || 20;
+                // panelin içi (video-panel-inner) scroll zamanı 1.15 → 1 arası scale olunur;
+                // hərflər canvas-da eyni miqyasda çəkilsin deyə həmin miqyası hesablayırıq
+                const inner = el.closest('.video-panel-inner');
+                let sc = 1;
+                if (inner && inner.offsetHeight) {
+                    sc = inner.getBoundingClientRect().height / inner.offsetHeight;
+                    if (!(sc > 0.5 && sc < 2)) sc = 1;
+                }
+                const f = (parseFloat(cs.fontSize) || 20) * sc;
                 const font = (cs.fontStyle || 'normal') + ' ' + (cs.fontWeight || 600) + ' ' + f + 'px ' + cs.fontFamily;
                 o.font = font;
                 const m = o.measureText('H');

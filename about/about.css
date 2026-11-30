@@ -2837,3 +2837,10 @@ html body:not(.menu-is-open):not(.menu-open) .hamburger {
     .content-section { padding-top: 0 !important; }
     .why-row { padding-top: 40px !important; }
 }
+
+
+/* hero erkən başlayır: başlıq API gözləmədən görünsün (atomlar yaradır) */
+body.hero-early.loading-state .text-mask-hero #main-title span,
+body.hero-early.loading-state .text-mask-tint .mask-line {
+    opacity: 1 !important;
+}
