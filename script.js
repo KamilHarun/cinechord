@@ -662,7 +662,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
 
         const startDelay = isPageTransition ? "-=0.7" : 0;
 
-        mainTl.to(".center-logo", { y: 0, autoAlpha: 1, duration: 0.9, ease: "power2.out" }, startDelay);
+        mainTl.to(".center-logo", { y: 0, autoAlpha: 1, duration: 0.9, ease: "power2.out", onComplete: () => gsap.set(".center-logo", { clearProps: "transform,willChange" }) }, startDelay);
         mainTl.to(".lang-selector", { y: 0, autoAlpha: 1, duration: 0.85, ease: "power2.out" }, startDelay + 0.05);
         mainTl.to(".right-floating-nav", { y: 0, autoAlpha: 1, duration: 0.85, ease: "power2.out" }, startDelay + 0.15);
         mainTl.to(".bottom-right-socials", { y: 0, autoAlpha: 1, duration: 0.85, ease: "power2.out" }, startDelay + 0.2);
@@ -771,7 +771,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
         autoplay: false
     };
 
-    const HP_HERO = 'CineChord';   // açılış ekranının mərkəzindəki yazı
+    const HP_HERO = 'CİneChord';   // açılış ekranının mərkəzindəki yazı
 
     const hp = {
         items: [], slides: [], n: 0, cur: 0,
@@ -829,7 +829,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
 .hp-brand:empty,.hp-sub:empty{display:none;}
 .hp-sub:empty::before{display:none;}
 
-/* Açılış ekranı: mərkəzdə CINECHORD; kursor ətrafında hərflər konturlanır */
+/* Açılış ekranı: mərkəzdə CİNECHORD; kursor ətrafında hərflər konturlanır */
 .hp-introbg{filter:brightness(.5) saturate(1.1);}
 .hp-tint{position:absolute;inset:0;background:#0b3d1e;mix-blend-mode:multiply;opacity:.5;pointer-events:none;}
 .hp-shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 0,rgba(0,0,0,.55) 100%);pointer-events:none;}
@@ -837,7 +837,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
   display:grid;justify-content:center;pointer-events:none;
   font:700 clamp(30px,8.6vw,210px)/1 var(--hp-hero-font,'Gabarito','Bai Jamjuree',sans-serif);
   text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;}
-.hp-hl{grid-area:1/1;display:inline-block;margin-right:-.01em;}
+.hp-hl{grid-area:1/1;display:inline-block;margin-right:-.01em;padding:.25em 0;margin-top:-.25em;margin-bottom:-.25em;}   /* İ-nin nöqtəsi (mask qutusundan yuxarı çıxır) kəsilməsin */
 .hp-fill{color:#fff;
   -webkit-mask-image:linear-gradient(#000,#000);mask-image:linear-gradient(#000,#000);
   mask-composite:subtract,add,add,add,add,add,add,add;
@@ -1136,7 +1136,7 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             if (u >= 1) { hpGEnd(); return; }
         }
         hpG.anims.forEach(a => { a.currentTime = hpG.p * HP_TL; });
-        // posterə keçəndə CINECHORD yazısı + taglayn poster açıldıqca sönür (posterin üstündə qalmasın)
+        // posterə keçəndə CİNECHORD yazısı + taglayn poster açıldıqca sönür (posterin üstündə qalmasın)
         if (hp.cur === 0 && hpG.next !== 0) {
             const fo = Math.max(0, 1 - hpG.p * 2.6);
             if (hp.heroEl) hp.heroEl.style.opacity = fo >= 1 ? '1' : fo.toFixed(3);

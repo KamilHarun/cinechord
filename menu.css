@@ -737,3 +737,23 @@ html body .fm i[class*="fa-"] {
 
 /* loqo: video canvas-a çəkilir (menu.js), qara fon şəffaflaşır */
 html body .center-logo video.logo-video { background: transparent !important; filter: none !important; }
+
+/* ============================================================
+   TELEFON: loqo / qlob / MENU bir qədər böyük (bütün səhifələrdə eyni)
+   ============================================================ */
+@media (max-width: 768px) {
+    html body .center-logo .logo-video { --logo-w: clamp(150px, 40vw, 210px) !important; }
+    html body .center-logo { translate: 0 -4px; }
+
+    html body .lang-selector { right: 118px !important; }
+    html body .lang-selector .globe-icon { width: 21px !important; height: 21px !important; }
+    html body .lang-selector .globe-icon::before { width: 19px !important; height: 19px !important; }
+    html body .lang-selector .globe-icon::after { width: 19px !important; }
+    html body .lang-selector .globe-icon .globe-ellipse { width: 9px !important; height: 19px !important; }
+    html body .lang-selector .current-lang { font-size: 13px !important; }
+
+    html body .hamburger .hamburger-text { font-size: 13px !important; }
+}
+@media (max-width: 480px) {
+    html body .center-logo .logo-video { --logo-w: 172px !important; }
+}
