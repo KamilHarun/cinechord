@@ -742,8 +742,17 @@ html body .center-logo video.logo-video { background: transparent !important; fi
    TELEFON: loqo / qlob / MENU bir qədər böyük (bütün səhifələrdə eyni)
    ============================================================ */
 @media (max-width: 768px) {
-    html body .center-logo .logo-video { --logo-w: clamp(150px, 40vw, 210px) !important; }
-    html body .center-logo { translate: 0 -4px; }
+    /* LOQO: bütün səhifələrdə BACKSTAGE ilə eyni yer və ölçü (səhifə CSS-lərindən asılı deyil) */
+    html body .center-logo { top: 8px !important; left: 20px !important; translate: 0 -4px; }
+    html body .center-logo .logo-video {
+        --logo-w: clamp(150px, 40vw, 210px) !important;
+        --logo-shift-x: 0.38 !important;
+        --logo-shift-y: 0.06 !important;
+        width: var(--logo-w) !important;
+        height: auto !important;
+        margin-left: calc(var(--logo-w) * var(--logo-shift-x) * -1) !important;
+        margin-top: calc(var(--logo-w) * var(--logo-shift-y) * -1) !important;
+    }
 
     html body .lang-selector { right: 118px !important; }
     html body .lang-selector .globe-icon { width: 21px !important; height: 21px !important; }
@@ -755,5 +764,6 @@ html body .center-logo video.logo-video { background: transparent !important; fi
     html body .hamburger .hamburger-text { font-size: 13px !important; }
 }
 @media (max-width: 480px) {
+    html body .center-logo { top: 3px !important; left: 28px !important; }
     html body .center-logo .logo-video { --logo-w: 172px !important; }
 }
