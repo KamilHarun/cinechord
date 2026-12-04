@@ -268,6 +268,8 @@ function initCharts(works) {
         const labels = works.slice(0, 7).map(w => w.title.substring(0, 10));
         const data = works.slice(0, 7).map(() => Math.floor(Math.random() * 10) + 1);
 
+        const _cs = getComputedStyle(document.documentElement);
+        const _tick = _cs.getPropertyValue('--text-3').trim(), _grid = _cs.getPropertyValue('--line-soft').trim(), _line = _cs.getPropertyValue('--line').trim(), _ac = _cs.getPropertyValue('--accent').trim(), _bg = _cs.getPropertyValue('--bg').trim();
         worksChart = new Chart(ctx, {
             type: 'line',
             data: {
@@ -275,18 +277,22 @@ function initCharts(works) {
                 datasets: [{
                     label: 'Yeni İşlər',
                     data: data.length ? data : [0],
-                    borderColor: '#8b5cf6',
-                    tension: 0.4,
+                    borderColor: _ac,
+                    borderWidth: 1.5,
+                    pointRadius: 3,
+                    pointBackgroundColor: _bg,
+                    pointBorderColor: _ac,
+                    tension: 0.35,
                     fill: true,
-                    backgroundColor: 'rgba(139, 92, 246, 0.1)'
+                    backgroundColor: 'rgba(255, 165, 0, 0.06)'
                 }]
             },
             options: {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { color: 'rgba(139, 92, 246, 0.1)' } },
-                    y: { grid: { color: 'rgba(139, 92, 246, 0.1)' } }
+                    x: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost' } } },
+                    y: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost' } } }
                 }
             }
         });
@@ -299,6 +305,15 @@ function initCharts(works) {
 
 let wDataCache = [];
 let wCurrentPage = 0;
+// Cloudinary şəkillərini kiçik ölçüdə (480px, auto format/keyfiyyət) yüklə -> kartlar sürətli açılır
+function optimizeThumb(url, w = 480) {
+    if (typeof url !== 'string') return url;
+    if (url.includes('res.cloudinary.com') && url.includes('/image/upload/') && !/\/image\/upload\/[^/]*(w_|f_auto|q_auto)/.test(url)) {
+        return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${w}/`);
+    }
+    return url;
+}
+
 const wPageSize = 10;
 let wSelectedItems = [];
 let wSearchTimeout;
@@ -327,9 +342,15 @@ async function loadWorks(page = 0) {
 
         grid.innerHTML = '';
         works.forEach(w => {
-            const imageSrc = w.thumbnailUrl && w.thumbnailUrl !== 'null'
-                ? w.thumbnailUrl
-                : 'https://placehold.co/600x400/1a1a1a/FFF?text=Video+Yoxdur';
+            const hasThumb = w.thumbnailUrl && w.thumbnailUrl !== 'null';
+            const rawVideo = w.previewVideoUrl || w.videoUrl || '';
+            const playable = rawVideo && !/youtube\.com|youtu\.be|vimeo\.com/i.test(rawVideo);
+            const noMedia = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="375" viewBox="0 0 600 375"><text x="300" y="195" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="14" letter-spacing="5" fill="#8a8a8a">VİDEO YOXDUR</text></svg>')}`;
+            const imageSrc = hasThumb ? w.thumbnailUrl : noMedia;
+            // Thumbnail yoxdursa, videonun bir kadrı poster kimi göstərilir (hərəkətsiz)
+            const videoTag = (!hasThumb && playable)
+                ? `<video src="${rawVideo}#t=1" class="work-preview-video is-frame" muted playsinline preload="metadata" tabindex="-1"></video>`
+                : '';
 
             grid.innerHTML += `
                 <div class="work-card" data-id="${w.id}">
@@ -337,8 +358,8 @@ async function loadWorks(page = 0) {
                         <input type="checkbox" class="bulk-checkbox" data-id="${w.id}" onchange="toggleBulkSelect(${w.id})">
                     </div>
                     <div class="work-image-wrapper">
-                        <img src="${imageSrc}" class="work-image" alt="" style="object-fit: cover;">
-                        ${w.videoUrl ? `<video src="${w.videoUrl}" class="work-preview-video" muted loop onmouseover="this.play()" onmouseout="this.pause()"></video>` : ''}
+                        <img src="${hasThumb ? optimizeThumb(imageSrc) : imageSrc}" class="work-image" alt="" loading="lazy" decoding="async" style="object-fit: cover;">
+                        ${videoTag}
                     </div>
                     <div class="work-body">
                         <h3 class="work-title">${w.title}</h3>
@@ -866,7 +887,7 @@ async function loadMessages() {
             const preview = (m.message || '').substring(0, 50) + ((m.message?.length || 0) > 50 ? '...' : '');
 
             list.innerHTML += `
-                <div class="message-item" onclick="viewMessage(${messageId}, '${safeName}', '${safeEmail}', '${safeMsg}')" style="${!isRead ? 'border-left: 3px solid #8b5cf6;' : ''}">
+                <div class="message-item" onclick="viewMessage(${messageId}, '${safeName}', '${safeEmail}', '${safeMsg}')" style="${!isRead ? 'border-left: 3px solid #FFA500;' : ''}">
                     <div class="rounded-circle">
                         <i class="fas fa-envelope${isRead ? '-open' : ''}"></i>
                     </div>
@@ -897,16 +918,16 @@ async function viewMessage(id, name, email, message) {
         title: name,
         html: `
             <div style="text-align:left;">
-                <p style="color:#94a3b8;margin-bottom:1rem;font-size:0.9rem;">
-                    <i class="fas fa-envelope" style="margin-right:0.5rem;color:#8b5cf6;"></i>${email}
+                <p style="color:var(--text-2);margin-bottom:1rem;font-size:0.9rem;">
+                    <i class="fas fa-envelope" style="margin-right:0.5rem;color:var(--accent);"></i>${email}
                 </p>
-                <div style="background:rgba(139,92,246,0.1);padding:1rem;border-radius:10px;white-space:pre-wrap;max-height:250px;overflow-y:auto;font-size:0.95rem;line-height:1.6;">
+                <div style="background:rgba(var(--w),0.05);padding:1rem;border:1px solid var(--line);white-space:pre-wrap;max-height:250px;overflow-y:auto;font-size:0.95rem;line-height:1.6;">
                     ${cleanMessage}
                 </div>
             </div>
         `,
         confirmButtonText: 'Bağla',
-        confirmButtonColor: '#8b5cf6',
+        confirmButtonColor: '#E08600',
         width: '500px'
     });
 
@@ -927,8 +948,8 @@ async function deleteMessage(id) {
         text: "Bu əməliyyat geri qaytarıla bilməz!",
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonColor: '#ef4444',
-        cancelButtonColor: '#64748b',
+        confirmButtonColor: '#d94b4b',
+        cancelButtonColor: '#2a2a2a',
         confirmButtonText: 'Bəli, sil!',
         cancelButtonText: 'Ləğv et'
     });
@@ -1141,7 +1162,7 @@ async function loadTeamMembers() {
             <div class="col-md-4 mb-3">
                 <div class="card bg-dark border-secondary h-100 shadow-sm">
                     <img src="${getImageUrl(m.imageUrl)}"
-                         class="card-img-top"
+                         class="card-img-top" loading="lazy" decoding="async"
                          style="height:200px; object-fit:cover; object-position:top;"
                          alt="${m.name}"
                          onerror="this.src='https://via.placeholder.com/300x400?text=No+Photo'">
@@ -1286,7 +1307,7 @@ async function deleteTeamMember(id) {
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        cancelButtonColor: '#6c757d',
+        cancelButtonColor: '#2a2a2a',
         confirmButtonText: 'Bəli, sil!',
         cancelButtonText: 'Ləğv et'
     });
@@ -1399,7 +1420,7 @@ async function loadBackstage() {
         list.innerHTML = bsCache.map(it => `
             <div class="bs-row" draggable="true" data-id="${bsEsc(it.id)}">
                 <span class="bs-handle" title="Sürüşdür"><i class="fas fa-grip-vertical"></i></span>
-                <img class="bs-thumb" src="${bsEsc(bsMediaUrl(it, 'poster'))}" alt="">
+                <img class="bs-thumb" src="${bsEsc(optimizeThumb(bsMediaUrl(it, 'poster'), 320))}" alt="" loading="lazy" decoding="async">
                 <div class="bs-info">
                     <div class="bs-brand">${bsEsc(it.brand)}</div>
                     <div class="bs-title">${bsEsc(it.title)}</div>
@@ -1873,7 +1894,7 @@ async function loadHomeSlides() {
         list.innerHTML = hsCache.map(it => `
             <div class="bs-row" draggable="true" data-id="${bsEsc(it.id)}">
                 <span class="bs-handle" title="Sürüşdür"><i class="fas fa-grip-vertical"></i></span>
-                <img class="bs-thumb" src="${bsEsc(hsPosterSrc(it))}" alt="">
+                <img class="bs-thumb" src="${bsEsc(optimizeThumb(hsPosterSrc(it), 320))}" alt="" loading="lazy" decoding="async">
                 <div class="bs-info">
                     <div class="bs-brand">${it.title ? bsEsc(it.title) : '<span class="text-muted">(başlıqsız)</span>'}</div>
                     <div class="bs-title">${bsEsc(it.subtitle)}</div>
@@ -2221,3 +2242,13 @@ function bsSanitizeFileName(name) {
 
     return `${cleanBase || 'file'}${cleanExt}`;
 }
+
+// Posterlər yüklənəndə yumşaq görünsün (skeleton -> şəkil)
+document.addEventListener('load', e => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('work-image')) t.classList.add('is-loaded');
+}, true);
+document.addEventListener('error', e => {
+    const t = e.target;
+    if (t && t.tagName === 'IMG' && t.classList.contains('work-image')) t.classList.add('is-loaded');
+}, true);

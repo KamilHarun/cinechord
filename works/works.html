@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WORKS — Cine Chord</title>
+  <link rel="stylesheet" href="works.css">
+</head>
+<body>
+
+    <div class="page-transition"></div>
+
+    <!-- FULLSCREEN MODAL (FILM STRIP ANIMATION) -->
+    <div class="fullscreen-modal" id="fullscreenModal">
+      <div class="film-strips-container" id="filmStripsContainer"></div>
+      <div class="modal-backdrop"></div>
+      <div class="modal-content">
+        <video id="fullscreenVideo" class="fullscreen-video" playsinline></video>
+        <div class="video-controls-fullscreen">
+          <button class="control-btn close-btn" title="Close"><span class="close-icon">✕</span></button>
+          <button class="control-btn play-pause-btn" title="Play/Pause"><span class="play-icon">▶</span></button>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+            <input type="range" class="progress-input" min="0" max="100" value="0">
+          </div>
+          <div class="time-display">
+            <span class="current-time">0:00</span>
+            <span>/</span>
+            <span class="duration">0:00</span>
+          </div>
+          <button class="control-btn fullscreen-exit-btn" title="Exit Fullscreen"><span class="exit-icon">⛶</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="header">
+        <div class="nav-left">
+            <a href="../index.html" class="nav-btn" data-text="HOME"><span class="nav-text">HOME</span></a>
+            <a href="../works/works.html" class="nav-btn active" data-text="WORK"><span class="nav-text">WORK</span></a>
+            <a href="../services/service.html" class="nav-btn" data-text="SERVICE"><span class="nav-text">SERVICE</span></a>
+        </div>
+        <div class="nav-right">
+            <a href="../archive/archive.html" class="nav-btn" data-text="ARCHIVE"><span class="nav-text">ARCHIVE</span></a>
+            <a href="../about/about.html" class="nav-btn" data-text="ABOUT"><span class="nav-text">ABOUT</span></a>
+            <a href="../contact/contact.html" class="nav-btn" data-text="CONTACT"><span class="nav-text">CONTACT</span></a>
+        </div>
+    </div>
+
+      <!-- Center Logo -->
+    <div class="center-logo">
+        <img src="../photos/CineChord.png" alt="Cine Chord Logo" class="logo-img">
+    </div>
+
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-bg">
+            <video autoplay muted loop playsinline class="hero-video">
+                <source src="/videos/Showreel.mp4" type="video/mp4">
+            </video>
+            <div class="hero-overlay"></div>
+        </div>
+
+        <div class="hero-left-title">
+            <h2 class="title-main">WORKS</h2>
+        </div>
+
+        <div class="hero-right-content">
+            <p class="hero-description">
+                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse varius enim in eros elementum tristique. Duis cursus, mi quis viverra ornare, eros dolor interdum nulla, ut commodo diam libero vitae erat. Aenean faucibus nibh et justo cursus id rutrum lorem imperdiet. Nunc ut sem vitae risus tristique posuere.
+            </p>
+        </div>
+
+        <!-- Scroll Down Arrow -->
+        <a href="#works" class="scroll-down-arrow">
+            <span class="arrow-text">Scroll</span>
+            <div class="arrow-icon"></div>
+        </a>
+    </section>
+
+    <!-- Category Section -->
+    <section class="category-section">
+        <div class="categories-container">
+            <button class="category-title category-btn active" data-category="all">ALL</button>
+            <button class="category-title category-btn" data-category="films">FILMS</button>
+            <button class="category-title category-btn" data-category="commercial">COMMERCIAL</button>
+            <button class="category-title category-btn" data-category="clips">CLIPS</button>
+        </div>
+    </section>
+
+    <!-- Works Grid -->
+    <section class="works-section" id="works">
+        <div class="projects-grid">
+            <!-- FILMS -->
+            <div class="project-card" data-category="films">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Birbank.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="birbank"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">BIRBANK</h3>
+                        <span class="project-category">2024-08-23</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILMS -->
+            <div class="project-card" data-category="films">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Irshad.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="ishad"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">İRSHAD</h3>
+                        <span class="project-category">2024-08-17</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMERCIAL -->
+            <div class="project-card" data-category="commercial">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/ABB.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="abb"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">ABB</h3>
+                        <span class="project-category">2024-08-12</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMERCIAL -->
+            <div class="project-card" data-category="commercial">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Azercell.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="azercell"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">AZERCELL</h3>
+                        <span class="project-category">2023-10-04</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMMERCIAL -->
+            <div class="project-card" data-category="commercial">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/New_Class.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="newclass"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">NEW CLASS</h3>
+                        <span class="project-category">2024-07-20</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIPS -->
+            <div class="project-card" data-category="clips">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Kontakt.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="kontakthome"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">KONTAKT HOME</h3>
+                        <span class="project-category">CLIPS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIPS -->
+            <div class="project-card" data-category="clips">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/KontaktHome.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="kontakt"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">KONTAKT</h3>
+                        <span class="project-category">CLIPS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIPS -->
+            <div class="project-card" data-category="clips">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Novruz.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="novruz"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">NOVRUZ</h3>
+                        <span class="project-category">CLIPS</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILMS -->
+            <div class="project-card" data-category="films">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/Neokart.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="neokart"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">NEOKART</h3>
+                        <span class="project-category">2024-07-15</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CLIPS -->
+            <div class="project-card" data-category="clips">
+                <div class="project-image-container">
+                    <video muted loop playsinline class="project-video" preload="metadata">
+                        <source src="/videos/RedHearts.mp4" type="video/mp4">
+                    </video>
+                    <div class="video-controls">
+                        <button class="fullscreen-btn" data-video="redhearts"></button>
+                    </div>
+                    <div class="project-info">
+                        <h3 class="project-title">RED HEARTS</h3>
+                        <span class="project-category">CLIPS</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+    <footer class="footer-section">
+        <div class="footer-container">
+            <div class="footer-column">
+                <h3 class="footer-title">ADDRESS</h3>
+                <div class="footer-content">
+                    <p>Filmmaker LLC</p>
+                    <p>5th Floor, Suite 580</p>
+                    <p>123 Madison Avenue</p>
+                    <p>Cape Town, South Africa</p>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h3 class="footer-title">GET IN TOUCH</h3>
+                <div class="footer-content">
+                    <p>hi@filmmaker.com</p>
+                    <p>(212) 555-1234</p>
+                </div>
+            </div>
+            
+            <div class="footer-column">
+                <h3 class="footer-title">SOCIALS</h3>
+                <div class="footer-content">
+                    <div class="social-links">
+                        <a href="#" class="social-link">Instagram</a>
+                        <a href="#" class="social-link">Twitter</a>
+                        <a href="#" class="social-link">LinkedIn</a>
+                        <a href="#" class="social-link">Vimeo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer-bottom">
+            <p class="copyright">© 2025 Cine Chord . All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="works.js"></script>
+</body>
+</html>
