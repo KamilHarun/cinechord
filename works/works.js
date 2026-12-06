@@ -554,12 +554,6 @@
 
                         </div>
 
-                        <button 
-                            class="fullscreen-btn" 
-                            data-video-src="${videoSrc}" 
-                            data-title="${work.title}">
-                        </button>
-
                     </div>
                 `;
 
@@ -919,7 +913,7 @@
     }
 
     document.addEventListener('click', (e) => {
-        // Kartın istənilən yerinə klik (video, şəkil, overlay, ↗ düyməsi)
+        // Kartın istənilən yerinə klik (video, şəkil, overlay)
         const card = e.target.closest('.project-card');
         if (card) {
             e.preventDefault();

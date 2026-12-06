@@ -275,7 +275,7 @@ function initCharts(works) {
             data: {
                 labels: labels.length ? labels : ['No Data'],
                 datasets: [{
-                    label: 'Yeni İşlər',
+                    label: (window.t ? window.t('Yeni İşlər') : 'Yeni İşlər'),
                     data: data.length ? data : [0],
                     borderColor: _ac,
                     borderWidth: 1.5,
@@ -291,8 +291,8 @@ function initCharts(works) {
                 responsive: true,
                 plugins: { legend: { display: false } },
                 scales: {
-                    x: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost' } } },
-                    y: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost' } } }
+                    x: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost, League Spartan' } } },
+                    y: { grid: { color: _grid }, border: { color: _line }, ticks: { color: _tick, font: { family: 'Jost, League Spartan' } } }
                 }
             }
         });
@@ -345,7 +345,7 @@ async function loadWorks(page = 0) {
             const hasThumb = w.thumbnailUrl && w.thumbnailUrl !== 'null';
             const rawVideo = w.previewVideoUrl || w.videoUrl || '';
             const playable = rawVideo && !/youtube\.com|youtu\.be|vimeo\.com/i.test(rawVideo);
-            const noMedia = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="375" viewBox="0 0 600 375"><text x="300" y="195" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="14" letter-spacing="5" fill="#8a8a8a">VİDEO YOXDUR</text></svg>')}`;
+            const noMedia = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="600" height="375" viewBox="0 0 600 375"><text x="300" y="195" text-anchor="middle" font-family="Jost,Arial,sans-serif" font-size="14" letter-spacing="5" fill="#8a8a8a">' + (window.t ? window.t('VİDEO YOXDUR') : 'VİDEO YOXDUR') + '</text></svg>')}`;
             const imageSrc = hasThumb ? w.thumbnailUrl : noMedia;
             // Thumbnail yoxdursa, videonun bir kadrı poster kimi göstərilir (hərəkətsiz)
             const videoTag = (!hasThumb && playable)
@@ -698,8 +698,10 @@ function editServiceById(id) {
         'serviceId': s.id,
         'sTitle': s.title,
         'sTitleAz': s.titleAz,
+        'sTitleRu': s.titleRu,
         'sDesc': s.description,
-        'sDescAz': s.descriptionAz
+        'sDescAz': s.descriptionAz,
+        'sDescRu': s.descriptionRu
     };
 
     for (const [fieldId, value] of Object.entries(fields)) {
@@ -717,6 +719,11 @@ function editServiceById(id) {
         bulletPointsAz.value = Array.isArray(s.bulletPointsAz) ? s.bulletPointsAz.join('\n') : '';
     }
 
+    const bulletPointsRu = document.getElementById('sBulletPointsRu');
+    if (bulletPointsRu) {
+        bulletPointsRu.value = Array.isArray(s.bulletPointsRu) ? s.bulletPointsRu.join('\n') : '';
+    }
+
     const modalEl = document.getElementById('serviceModal');
     if (modalEl) bootstrap.Modal.getOrCreateInstance(modalEl).show();
 }
@@ -728,6 +735,8 @@ async function submitService() {
     const titleAz = document.getElementById('sTitleAz')?.value || title;
     const desc = document.getElementById('sDesc')?.value;
     const descAz = document.getElementById('sDescAz')?.value || desc;
+    const titleRu = document.getElementById('sTitleRu')?.value || title;
+    const descRu = document.getElementById('sDescRu')?.value || desc;
 
     if (!title) {
         Swal.fire('Diqqət', 'Başlıq mütləqdir', 'warning');
@@ -753,6 +762,8 @@ async function submitService() {
         fd.append('titleAz', titleAz);
         fd.append('description', desc || '');
         fd.append('descriptionAz', descAz || '');
+        fd.append('titleRu', titleRu);
+        fd.append('descriptionRu', descRu || '');
 
         (document.getElementById('sBulletPoints')?.value || '')
             .split('\n')
@@ -763,6 +774,11 @@ async function submitService() {
             .split('\n')
             .filter(line => line.trim() !== '')
             .forEach(point => fd.append('bulletPointsAz', point.trim()));
+
+        (document.getElementById('sBulletPointsRu')?.value || '')
+            .split('\n')
+            .filter(line => line.trim() !== '')
+            .forEach(point => fd.append('bulletPointsRu', point.trim()));
 
         // 2. MÖVCUD VIDEO URL
         let finalVideoUrl = '';

@@ -39,7 +39,7 @@
 
     --r: 2px;
     --track: 0.14em;
-    --font: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+    --font: 'Jost', 'League Spartan', 'Helvetica Neue', Arial, sans-serif; /* Jost-da Ə/ə yoxdur -> League Spartan göstərir */
     color-scheme: dark;
 }
 
@@ -1191,3 +1191,111 @@ small.text-warning { font-weight: 300; font-size: 0.74rem; letter-spacing: 0.02e
 }
 .theme-btn:hover { color: var(--accent); border-color: var(--accent-line); }
 @media (max-width: 1024px) { .theme-btn span { display: none; } .theme-btn { padding: 0.8rem 0; } }
+
+/* ---------- LANGUAGE SWITCH (EN / AZ / RU) ---------- */
+.lang-bar {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.9rem 1.2rem;
+    margin: 0 0 1.4rem;
+    padding: 0.8rem 0;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line-soft);
+}
+.modal .lang-bar { position: static; top: auto; background: transparent; padding-top: 0; }
+.lang-bar-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.66rem;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--text-3);
+}
+.lang-bar-label i { color: var(--accent); font-size: 0.8rem; }
+.lang-bar-hint { font-size: 0.74rem; font-weight: 300; color: var(--text-3); }
+
+.lang-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.lang-tab {
+    position: relative;
+    min-width: 58px;
+    padding: 0.55rem 1.1rem;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--line);
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background var(--t-fast), color var(--t-fast);
+}
+.lang-tab:last-child { border-right: 0; }
+.lang-tab:hover { color: var(--text); background: rgba(var(--w), 0.04); }
+.lang-tab.active { background: var(--accent); color: #000; }
+.lang-tab.is-empty::after {
+    content: '';
+    position: absolute;
+    top: 5px;
+    right: 6px;
+    width: 6px;
+    height: 6px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+}
+.lang-tab.active.is-empty::after { border-color: #000; }
+
+/* yalnız seçilmiş dilin sahələri görünür */
+[data-lang-scope][data-active="en"] [data-lang]:not(.lang-tab):not([data-lang="en"]),
+[data-lang-scope][data-active="az"] [data-lang]:not(.lang-tab):not([data-lang="az"]),
+[data-lang-scope][data-active="ru"] [data-lang]:not(.lang-tab):not([data-lang="ru"]) { display: none !important; }
+
+/* ---------- INTERFACE LANGUAGE SWITCH (AZ / EN / RU) ---------- */
+.ui-lang {
+    display: flex;
+    margin-bottom: 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+}
+.ui-lang button {
+    flex: 1;
+    padding: 0.6rem 0;
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--line);
+    color: var(--text-2);
+    font-family: var(--font);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    padding-left: 0.2em;
+    cursor: pointer;
+    transition: background var(--t-fast), color var(--t-fast);
+}
+.ui-lang button:last-child { border-right: 0; }
+.ui-lang button:hover { color: var(--text); background: rgba(var(--w), 0.05); }
+.ui-lang button.active { background: var(--accent); color: #000; }
+.ui-lang-login {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.4rem;
+    z-index: 2;
+    width: 150px;
+    margin: 0;
+    background: var(--bg);
+}
+@media (max-width: 1024px) {
+    .ui-lang button { font-size: 0.56rem; letter-spacing: 0.05em; padding-left: 0; }
+    .ui-lang-login button { font-size: 0.7rem; letter-spacing: 0.2em; }
+}
+
+/* SweetAlert: standart bənövşəyi düymə əvəzinə sayt rəngi */
+.swal2-styled.swal2-confirm:not([style*="background-color"]) { background-color: var(--accent) !important; color: #000 !important; }

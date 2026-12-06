@@ -12,18 +12,24 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;300;400;500;600&family=League+Spartan:wght@300;400;500&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
 
-    <link rel="stylesheet" href="admin.css?v=8">
+    <link rel="stylesheet" href="admin.css?v=13">
 </head>
 <body>
 
     <div id="login-overlay" style="display: flex;">
+        <div class="ui-lang ui-lang-login" data-no-i18n role="group" aria-label="Language">
+            <button type="button" data-ui-lang="az">AZ</button>
+            <button type="button" data-ui-lang="en">EN</button>
+            <button type="button" data-ui-lang="ru">RU</button>
+        </div>
+
         <div class="login-container">
             <div class="login-left">
                 <img class="login-mark" src="data:image/png;base64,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" alt="CineChord" width="120" height="120">
@@ -100,6 +106,11 @@
             </nav>
 
             <div class="sidebar-footer">
+                <div class="ui-lang" data-no-i18n role="group" aria-label="Language">
+                    <button type="button" data-ui-lang="az">AZ</button>
+                    <button type="button" data-ui-lang="en">EN</button>
+                    <button type="button" data-ui-lang="ru">RU</button>
+                </div>
                 <button type="button" class="theme-btn" id="themeBtn" aria-label="Tema"><i class="fas fa-sun"></i><span>Açıq rejim</span></button>
                 <button class="btn-logout" onclick="logout()">
                     <i class="fas fa-sign-out-alt"></i><span>Çıxış</span>
@@ -223,28 +234,46 @@
                     </button>
                 </div>
 
-                <form id="aboutForm" onsubmit="return false;">
+                <form id="aboutForm" onsubmit="return false;" data-lang-scope data-active="en">
+                    <div class="lang-bar">
+                        <span class="lang-bar-label"><i class="fas fa-language"></i> Redaktə dili</span>
+                        <div class="lang-tabs" role="tablist">
+                            <button type="button" class="lang-tab active" data-lang="en" role="tab">EN</button>
+                            <button type="button" class="lang-tab" data-lang="az" role="tab">AZ</button>
+                            <button type="button" class="lang-tab" data-lang="ru" role="tab">RU</button>
+                        </div>
+                        <small class="lang-bar-hint">Hər dil üçün mətn ayrıca yazılır. Boş dilin üstündə nöqtə görünür.</small>
+                    </div>
+
                     <!-- 1. HERO BÖLMƏSİ -->
                     <div class="content-card mb-4">
                         <div class="card-header">
                             <h3 class="card-title"><i class="fas fa-video"></i> 1. Hero Bölməsi</h3>
                         </div>
                         <div class="p-3 row g-3">
-                            <div class="col-md-6">
+                            <div data-lang="en" class="col-md-6">
                                 <label>Ana Başlıq (EN)</label>
                                 <input type="text" id="aMainTitle" class="form-control" placeholder="ABOUT US">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="az" class="col-md-6">
                                 <label>Ana Başlıq (AZ)</label>
                                 <input type="text" id="aMainTitleAz" class="form-control" placeholder="HAQQIMIZDA">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="ru" class="col-md-6">
+                                <label>Ana Başlıq (RU)</label>
+                                <input type="text" id="aMainTitleRu" class="form-control" placeholder="О НАС">
+                            </div>
+                            <div data-lang="en" class="col-md-6">
                                 <label>Alt Başlıq (EN)</label>
                                 <textarea id="aSubTitle" class="form-control" rows="2"></textarea>
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="az" class="col-md-6">
                                 <label>Alt Başlıq (AZ)</label>
                                 <textarea id="aSubTitleAz" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div data-lang="ru" class="col-md-6">
+                                <label>Alt Başlıq (RU)</label>
+                                <textarea id="aSubTitleRu" class="form-control" rows="2"></textarea>
                             </div>
                         </div>
                     </div>
@@ -263,13 +292,17 @@
                                 <label>Telefon</label>
                                 <input type="text" id="aPhone" class="form-control" placeholder="+994 50 233 04 54">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="en" class="col-md-6">
                                 <label>Ünvan (EN)</label>
                                 <input type="text" id="aAddress" class="form-control" placeholder="Baku, Azerbaijan">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="az" class="col-md-6">
                                 <label>Ünvan (AZ)</label>
                                 <input type="text" id="aAddressAz" class="form-control" placeholder="Bakı, Azərbaycan">
+                            </div>
+                            <div data-lang="ru" class="col-md-6">
+                                <label>Ünvan (RU)</label>
+                                <input type="text" id="aAddressRu" class="form-control" placeholder="Баку, Азербайджан">
                             </div>
                         </div>
                     </div>
@@ -280,21 +313,29 @@
                             <h3 class="card-title"><i class="fas fa-star"></i> 2. Why CineChord Media</h3>
                         </div>
                         <div class="p-3 row g-3">
-                            <div class="col-md-6">
+                            <div data-lang="en" class="col-md-6">
                                 <label>Bölmə Başlığı (EN)</label>
                                 <input type="text" id="aWhyTitle" class="form-control" placeholder="WE CRAFT VISUAL STORIES">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="az" class="col-md-6">
                                 <label>Bölmə Başlığı (AZ)</label>
                                 <input type="text" id="aWhyTitleAz" class="form-control" placeholder="VİZUAL HEKAYƏLƏR YARADIRIQ">
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="ru" class="col-md-6">
+                                <label>Bölmə Başlığı (RU)</label>
+                                <input type="text" id="aWhyTitleRu" class="form-control" placeholder="СОЗДАЁМ ВИЗУАЛЬНЫЕ ИСТОРИИ">
+                            </div>
+                            <div data-lang="en" class="col-md-6">
                                 <label>Haqqımızda Mətn (EN) <small class="text-info">(2 abzas üçün qoşa Enter vurun)</small></label>
                                 <textarea id="aWhyDesc" class="form-control" rows="5"></textarea>
                             </div>
-                            <div class="col-md-6">
+                            <div data-lang="az" class="col-md-6">
                                 <label>Haqqımızda Mətn (AZ) <small class="text-info">(2 abzas üçün qoşa Enter vurun)</small></label>
                                 <textarea id="aWhyDescAz" class="form-control" rows="5"></textarea>
+                            </div>
+                            <div data-lang="ru" class="col-md-6">
+                                <label>Haqqımızda Mətn (RU) <small class="text-info">(2 abzas üçün qoşa Enter vurun)</small></label>
+                                <textarea id="aWhyDescRu" class="form-control" rows="5"></textarea>
                             </div>
                             <div class="col-12">
                                 <label>Media (Şəkil və ya Video)</label>
@@ -620,32 +661,60 @@
                 </div>
 
                 <div class="modal-body">
-                    <form id="teamForm">
+                    <form id="teamForm" data-lang-scope data-active="en">
 
                         <input type="hidden" id="teamId">
 
+                        <div class="lang-bar">
+                        <span class="lang-bar-label"><i class="fas fa-language"></i> Redaktə dili</span>
+                        <div class="lang-tabs" role="tablist">
+                            <button type="button" class="lang-tab active" data-lang="en" role="tab">EN</button>
+                            <button type="button" class="lang-tab" data-lang="az" role="tab">AZ</button>
+                            <button type="button" class="lang-tab" data-lang="ru" role="tab">RU</button>
+                        </div>
+                        <small class="lang-bar-hint">Hər dil üçün mətn ayrıca yazılır. Boş dilin üstündə nöqtə görünür.</small>
+                    </div>
+
+
                         <div class="row g-3">
 
-                            <div class="col-md-6">
-                                <label>Ad Soyad (EN/AZ)</label>
-                                <input type="text" id="tName" class="form-control mb-2" placeholder="Full Name">
-                                <input type="text" id="tNameAz" class="form-control" placeholder="Ad Soyad">
+                            <div class="col-md-6" data-lang="en">
+                                <label>Ad Soyad (EN)</label>
+                                <input type="text" id="tName" class="form-control" placeholder="Full Name">
                             </div>
-
-                            <div class="col-md-6">
-                                <label>Vəzifə (EN/AZ)</label>
-                                <input type="text" id="tRole" class="form-control mb-2" placeholder="e.g. Director">
-                                <input type="text" id="tRoleAz" class="form-control" placeholder="məs. Rejissor">
+                            <div class="col-md-6" data-lang="en">
+                                <label>Vəzifə (EN)</label>
+                                <input type="text" id="tRole" class="form-control" placeholder="e.g. Director">
                             </div>
-
-                            <div class="col-12">
-                                <label class="text-info">Bioqrafiya (EN)</label>
+                            <div class="col-12" data-lang="en">
+                                <label>Bioqrafiya (EN)</label>
                                 <textarea id="tBio" class="form-control" rows="3" placeholder="Member's short story..."></textarea>
                             </div>
 
-                            <div class="col-12">
-                                <label class="text-info">Bioqrafiya (AZ)</label>
+                            <div class="col-md-6" data-lang="az">
+                                <label>Ad Soyad (AZ)</label>
+                                <input type="text" id="tNameAz" class="form-control" placeholder="Ad Soyad">
+                            </div>
+                            <div class="col-md-6" data-lang="az">
+                                <label>Vəzifə (AZ)</label>
+                                <input type="text" id="tRoleAz" class="form-control" placeholder="məs. Rejissor">
+                            </div>
+                            <div class="col-12" data-lang="az">
+                                <label>Bioqrafiya (AZ)</label>
                                 <textarea id="tBioAz" class="form-control" rows="3" placeholder="Üzv haqqında qısa məlumat..."></textarea>
+                            </div>
+
+                            <div class="col-md-6" data-lang="ru">
+                                <label>Ad Soyad (RU)</label>
+                                <input type="text" id="tNameRu" class="form-control" placeholder="Имя Фамилия">
+                            </div>
+                            <div class="col-md-6" data-lang="ru">
+                                <label>Vəzifə (RU)</label>
+                                <input type="text" id="tRoleRu" class="form-control" placeholder="напр. Режиссёр">
+                            </div>
+                            <div class="col-12" data-lang="ru">
+                                <label>Bioqrafiya (RU)</label>
+                                <textarea id="tBioRu" class="form-control" rows="3" placeholder="Краткая информация об участнике..."></textarea>
                             </div>
 
                             <div class="col-md-8">
@@ -681,21 +750,35 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="serviceForm">
+                    <form id="serviceForm" data-lang-scope data-active="en">
                         <input type="hidden" id="serviceId">
-                        <div class="row g-2 mb-2">
-                            <div class="col-md-6"><label>Başlıq (EN)</label><input type="text" id="sTitle" class="form-control" placeholder="Film Production"></div>
-                            <div class="col-md-6"><label>Başlıq (AZ)</label><input type="text" id="sTitleAz" class="form-control" placeholder="Film İstehsalı"></div>
+                        <div class="lang-bar">
+                        <span class="lang-bar-label"><i class="fas fa-language"></i> Redaktə dili</span>
+                        <div class="lang-tabs" role="tablist">
+                            <button type="button" class="lang-tab active" data-lang="en" role="tab">EN</button>
+                            <button type="button" class="lang-tab" data-lang="az" role="tab">AZ</button>
+                            <button type="button" class="lang-tab" data-lang="ru" role="tab">RU</button>
                         </div>
-                        <div class="mb-2"><label>Təsvir (EN)</label><textarea id="sDesc" class="form-control" rows="3" placeholder="Service description..."></textarea></div>
-                        <div class="mb-2"><label>Təsvir (AZ)</label><textarea id="sDescAz" class="form-control" rows="3" placeholder="Xidmət təsviri..."></textarea></div>
-                        <div class="mb-2">
+                        <small class="lang-bar-hint">Hər dil üçün mətn ayrıca yazılır. Boş dilin üstündə nöqtə görünür.</small>
+                    </div>
+
+                        <div class="mb-2" data-lang="en"><label>Başlıq (EN)</label><input type="text" id="sTitle" class="form-control" placeholder="Film Production"></div>
+                        <div class="mb-2" data-lang="en"><label>Təsvir (EN)</label><textarea id="sDesc" class="form-control" rows="3" placeholder="Service description..."></textarea></div>
+                        <div class="mb-2" data-lang="en">
                             <label>Bullet Points (EN) <small class="text-muted">- Hər sətirdə bir maddə</small></label>
                             <textarea id="sBulletPoints" class="form-control" rows="4" placeholder="Professional cinematography&#10;4K/8K recording&#10;Color grading"></textarea>
                         </div>
-                        <div class="mb-2">
+                        <div class="mb-2" data-lang="az"><label>Başlıq (AZ)</label><input type="text" id="sTitleAz" class="form-control" placeholder="Film İstehsalı"></div>
+                        <div class="mb-2" data-lang="az"><label>Təsvir (AZ)</label><textarea id="sDescAz" class="form-control" rows="3" placeholder="Xidmət təsviri..."></textarea></div>
+                        <div class="mb-2" data-lang="az">
                             <label>Bullet Points (AZ) <small class="text-muted">- Hər sətirdə bir maddə</small></label>
                             <textarea id="sBulletPointsAz" class="form-control" rows="4" placeholder="Peşəkar kinematoqrafiya&#10;4K/8K çəkiliş&#10;Rəng korreksiyası"></textarea>
+                        </div>
+                        <div class="mb-2" data-lang="ru"><label>Başlıq (RU)</label><input type="text" id="sTitleRu" class="form-control" placeholder="Кинопроизводство"></div>
+                        <div class="mb-2" data-lang="ru"><label>Təsvir (RU)</label><textarea id="sDescRu" class="form-control" rows="3" placeholder="Описание услуги..."></textarea></div>
+                        <div class="mb-2" data-lang="ru">
+                            <label>Bullet Points (RU) <small class="text-muted">- Hər sətirdə bir maddə</small></label>
+                            <textarea id="sBulletPointsRu" class="form-control" rows="4" placeholder="Профессиональная операторская работа&#10;Съёмка 4K/8K&#10;Цветокоррекция"></textarea>
                         </div>
                         <div class="mb-2"><label>Video (MP4)</label><input type="file" id="sVideoFile" class="form-control" accept="video/*"></div>
                     </form>
@@ -709,7 +792,42 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="admin.js?v=5"></script>
+    <script src="i18n.js?v=3"></script>
+    <script src="admin.js?v=8"></script>
+    <script>
+        // Dil seçimi (EN / AZ / RU): hər formda yalnız seçilmiş dilin sahələri görünür
+        (function () {
+            function setLang(scope, lang) {
+                scope.setAttribute('data-active', lang);
+                scope.querySelectorAll('.lang-tab').forEach(function (t) { t.classList.toggle('active', t.getAttribute('data-lang') === lang); });
+            }
+            document.addEventListener('click', function (e) {
+                var b = e.target.closest ? e.target.closest('.lang-tab') : null;
+                if (!b) return;
+                var scope = b.closest('[data-lang-scope]');
+                if (scope) setLang(scope, b.getAttribute('data-lang'));
+            });
+            // modal hər açılanda EN-dən başlasın
+            ['teamModal', 'serviceModal'].forEach(function (id) {
+                var m = document.getElementById(id);
+                if (m) m.addEventListener('show.bs.modal', function () { var s = m.querySelector('[data-lang-scope]'); if (s) setLang(s, 'en'); });
+            });
+            // boş dil üçün nöqtə göstər
+            function refresh() {
+                document.querySelectorAll('[data-lang-scope]').forEach(function (scope) {
+                    ['en', 'az', 'ru'].forEach(function (l) {
+                        var f = scope.querySelectorAll('[data-lang="' + l + '"] input, [data-lang="' + l + '"] textarea');
+                        var empty = Array.prototype.some.call(f, function (x) { return !String(x.value || '').trim(); });
+                        var tab = scope.querySelector('.lang-tab[data-lang="' + l + '"]');
+                        if (tab) tab.classList.toggle('is-empty', empty);
+                    });
+                });
+            }
+            document.addEventListener('input', refresh);
+            setInterval(refresh, 700);
+            refresh();
+        })();
+    </script>
     <script>
         // Tema: yumşaq tünd (default) / açıq
         (function () {

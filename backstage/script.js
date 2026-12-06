@@ -1307,12 +1307,15 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
 
             const cv = document.createElement('canvas');
             cv.setAttribute('aria-hidden', 'true');
-            cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;display:block;z-index:15;';
+            cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;display:block;z-index:15;';
             document.body.appendChild(cv);
             const cx = cv.getContext('2d');
             let W = 0, H = 0;
             const fit = () => {
                 W = window.innerWidth; H = window.innerHeight;
+                // telefonda 100vh ünvan çubuğu daxil hündürlükdür (innerHeight-dan böyük) və canvas-ı
+                // uzadıb atomları yazıdan aşağı salırdı: ölçünü piksellə, innerHeight-a bərabər veririk
+                cv.style.width = W + 'px'; cv.style.height = H + 'px';
                 cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
                 cx.setTransform(dpr, 0, 0, dpr, 0, 0);
             };
@@ -1651,7 +1654,14 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
                 requestAnimationFrame(tick);
             }
 
-            window.addEventListener('resize', () => { fit(); actIdx = -2; });
+            let lastW = window.innerWidth, lastH = window.innerHeight;
+            window.addEventListener('resize', () => {
+                fit();
+                // telefonda ünvan çubuğunun gizlənməsi kiçik resize yaradır: effekti yenidən başlatmırıq
+                const big = window.innerWidth !== lastW || Math.abs(window.innerHeight - lastH) > 150;
+                lastW = window.innerWidth; lastH = window.innerHeight;
+                if (big) actIdx = -2;
+            });
             requestAnimationFrame(tick);
 
         } catch (err) {
