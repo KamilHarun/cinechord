@@ -1550,72 +1550,7 @@
                     cx.restore();
                 }
 
-                // atomlar: sabit sahə; kursorun yanındakılar görünür, mouse keçəndə iki yana yarılır
-                if (st.act > 0.02) {
-                    buildField();
-                    const pos = [], vr = r * 1.2;
-                    const spd = Math.hypot(st.mvx, st.mvy), ux = spd > 1 ? st.mvx / spd : 0, uy = spd > 1 ? st.mvy / spd : 0;
-                    const sm = Math.min(1, Math.max(0, (spd - 50) / 450));
-                    const K = 30, C = 5.2, steps = 2, hs = dt / steps, lim = r * 0.55;
-                    for (let n = 0; n < atoms.length; n++) {
-                        const a = atoms[n];
-                        const ang = st.bt * a.fq * 2.4 + a.ph, ang2 = st.bt * a.w2 * 1.7 + a.p2;
-                        const gx = a.hx + Math.cos(ang) * a.wb + Math.cos(ang2) * a.wb * 0.45;
-                        const gy = a.hy + Math.sin(ang * 1.13) * a.wb * 0.85 + Math.sin(ang2 * 0.8) * a.wb * 0.45;
-                        if (!a.init) { a.x = gx; a.y = gy; a.vx = 0; a.vy = 0; a.init = true; }
-                        const dc = Math.hypot(a.x - st.sx, a.y - st.sy), hm = Math.hypot(a.hx - st.sx, a.hy - st.sy);
-                        if (dc > vr * 1.6 + 40 && hm > vr * 1.6 + 40 && Math.abs(a.vx) + Math.abs(a.vy) < 1) { a.x = gx; a.y = gy; continue; }
-                        for (let s = 0; s < steps; s++) {
-                            let ax = K * (gx - a.x) - C * a.vx, ay = K * (gy - a.y) - C * a.vy;
-                            if (sm > 0) {
-                                const px = a.x - st.sx, py = a.y - st.sy;
-                                const proj = px * ux + py * uy;
-                                let lx = px - proj * ux, ly = py - proj * uy;
-                                let lm = Math.hypot(lx, ly);
-                                if (lm < 2) { lx = -uy * a.side; ly = ux * a.side; lm = 1; }
-                                lx /= lm; ly /= lm;
-                                const t = Math.max(0, Math.min(1, (proj + 0.35 * r) / (0.9 * r)));
-                                const wf = t * t * (3 - 2 * t);
-                                const wp = 1 - Math.min(1, lm / (1.0 * r));
-                                const w = wf * (0.35 + 0.65 * wp) * sm * a.g;
-                                ax += lx * spd * 4 * w + ux * spd * 0.8 * w * wp;
-                                ay += ly * spd * 4 * w + uy * spd * 0.8 * w * wp;
-                            }
-                            a.vx += ax * hs; a.vy += ay * hs;
-                            const vm = Math.hypot(a.vx, a.vy);
-                            if (vm > 900) { a.vx *= 900 / vm; a.vy *= 900 / vm; }
-                            a.x += a.vx * hs; a.y += a.vy * hs;
-                        }
-                        const ex = a.x - gx, ey = a.y - gy, el2 = Math.hypot(ex, ey);
-                        if (el2 > lim) { a.x = gx + ex / el2 * lim; a.y = gy + ey / el2 * lim; }
-                        const dv = Math.hypot(a.x - st.sx, a.y - st.sy) / vr;
-                        if (dv >= 1) continue;
-                        const v = 1 - dv, vis = v * v * (3 - 2 * v);
-                        pos.push({ x: a.x, y: a.y, r: a.r * 1.15, or: a.or, al: Math.min(1, vis * 1.9) * a.ef * st.act * (0.88 + 0.12 * Math.sin(st.bt * 1.6 + a.tw)) });
-                    }
-                    cx.lineWidth = 0.7;
-                    const M = pos.length, LD = 6400;
-                    for (let i = 0; i < M; i++) {
-                        let b1 = -1, d1 = 1e9, b2 = -1, d2 = 1e9;
-                        for (let j = 0; j < M; j++) {
-                            if (j === i) continue;
-                            const dx = pos[i].x - pos[j].x, dy = pos[i].y - pos[j].y, dd = dx * dx + dy * dy;
-                            if (dd < d1) { d2 = d1; b2 = b1; d1 = dd; b1 = j; } else if (dd < d2) { d2 = dd; b2 = j; }
-                        }
-                        [[b1, d1], [b2, d2]].forEach(([bj, bd], k) => {
-                            if (bj < 0 || bd > LD || (k === 1 && (i + bj) % 2)) return;
-                            const f = 1 - Math.sqrt(bd) / 80;
-                            cx.strokeStyle = 'rgba(255,255,255,' + (0.9 * Math.min(pos[i].al, pos[bj].al) * (0.45 + 0.55 * f)) + ')';
-                            cx.beginPath(); cx.moveTo(pos[i].x, pos[i].y); cx.lineTo(pos[bj].x, pos[bj].y); cx.stroke();
-                        });
-                    }
-                    pos.forEach(q => {
-                        cx.fillStyle = (q.or ? 'rgba(255,165,0,' : 'rgba(255,255,255,') + Math.min(1, q.al) + ')';
-                        cx.beginPath(); cx.arc(q.x, q.y, q.r, 0, TAU); cx.fill();
-                    });
-                } else {
-                    atoms.forEach(a => { a.init = false; });
-                }
+                // hover-də atomlar yoxdur: yalnız hərflərin kənarından keçən ağ xətlər qalır
                 if (visible) raf = requestAnimationFrame(tick);
             }
             raf = requestAnimationFrame(tick);

@@ -1384,9 +1384,11 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             const h = hp.host.getBoundingClientRect();
             const nx = e.clientX - h.left, ny = e.clientY - h.top, nt = performance.now();
             if (st.lastT) {
-                const d = Math.max(8, nt - st.lastT) / 1000;
-                const vx = (nx - st.lastX) / d, vy = (ny - st.lastY) / d;
-                st.mvx += (vx - st.mvx) * 0.35; st.mvy += (vy - st.mvy) * 0.35;
+                const d = Math.max(16, nt - st.lastT) / 1000;
+                let vx = (nx - st.lastX) / d, vy = (ny - st.lastY) / d;
+                const vm0 = Math.hypot(vx, vy);
+                if (vm0 > 2200) { vx *= 2200 / vm0; vy *= 2200 / vm0; }   // ani sıçrayışlar atomları "atmasın"
+                st.mvx += (vx - st.mvx) * 0.25; st.mvy += (vy - st.mvy) * 0.25;
             }
             st.lastT = nt; st.lastX = nx; st.lastY = ny;
             st.px = nx; st.py = ny;
@@ -1509,7 +1511,13 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             // kursorun sürəti: dayananda atomlar yavaşıyır, sürətlənəndə sürətlənir
             if (now - st.lastT > 90) { st.mvx *= Math.exp(-4 * dt); st.mvy *= Math.exp(-4 * dt); }
             const speed = Math.hypot(st.mvx, st.mvy);
-            const target = Math.min(3, speed / 450);
+            // hamarlanmış sürət və istiqamət: atomlar ani dəyişikliklərə reaksiya vermir → sıçrayış yoxdur
+            st.sv = (st.sv || 0) + (Math.min(speed, 1400) - (st.sv || 0)) * damp(5, dt);
+            if (speed > 40) {
+                st.dirx = (st.dirx || 0) + (st.mvx / speed - (st.dirx || 0)) * damp(6, dt);
+                st.diry = (st.diry || 0) + (st.mvy / speed - (st.diry || 0)) * damp(6, dt);
+            }
+            const target = Math.min(3, st.sv / 450);
             st.en += (target - st.en) * damp(target > st.en ? 3.6 : 1.5, dt);
             st.at += dt * (0.045 + st.en * 1.4);
             st.ct = (st.ct || 0) + dt * (24 + st.en * 160);   // xətlər dayananda da axır
@@ -1661,7 +1669,8 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             if (st.act > 0.02 && hp.cur === 0) {
                 buildField();
                 const pos = [], vr = r * 1.2;
-                const spd = Math.hypot(st.mvx, st.mvy), ux = spd > 1 ? st.mvx / spd : 0, uy = spd > 1 ? st.mvy / spd : 0;
+                const spd = st.sv || 0, dm = Math.hypot(st.dirx || 0, st.diry || 0) || 1;
+                const ux = (st.dirx || 0) / dm, uy = (st.diry || 0) / dm;
                 const sm = Math.min(1, Math.max(0, (spd - 50) / 450));
                 const K = 30, C = 5.2, steps = 2, hs = dt / steps, lim = r * 0.55;
                 for (let n = 0; n < atoms.length; n++) {
@@ -1688,16 +1697,19 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
                             const wf = t * t * (3 - 2 * t);
                             const wp = 1 - Math.min(1, lm / (1.0 * r));
                             const w = wf * (0.35 + 0.65 * wp) * sm * a.g;
-                            ax += lx * spd * 4 * w + ux * spd * 0.8 * w * wp;
-                            ay += ly * spd * 4 * w + uy * spd * 0.8 * w * wp;
+                            ax += lx * spd * 3 * w + ux * spd * 0.6 * w * wp;
+                            ay += ly * spd * 3 * w + uy * spd * 0.6 * w * wp;
                         }
                         a.vx += ax * hs; a.vy += ay * hs;
                         const vm = Math.hypot(a.vx, a.vy);
-                        if (vm > 900) { a.vx *= 900 / vm; a.vy *= 900 / vm; }
+                        if (vm > 600) { a.vx *= 600 / vm; a.vy *= 600 / vm; }
                         a.x += a.vx * hs; a.y += a.vy * hs;
                     }
                     const ex = a.x - gx, ey = a.y - gy, el = Math.hypot(ex, ey);
-                    if (el > lim) { a.x = gx + ex / el * lim; a.y = gy + ey / el * lim; }
+                    if (el > lim * 0.6) {   // yumşaq doyma: limitə çatanda "çırpılmır", tədricən yavaşıyır
+                        const k0 = lim * 0.6, sc = k0 + (lim - k0) * Math.tanh((el - k0) / (lim - k0));
+                        a.x = gx + ex / el * sc; a.y = gy + ey / el * sc;
+                    }
                     // görünürlük: yalnız kursorun hazırkı yerinə yaxınlıq (gecikməyə bağlı deyil)
                     const dv = Math.hypot(a.x - st.sx, a.y - st.sy) / vr;
                     if (dv >= 1) continue;
