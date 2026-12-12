@@ -47,22 +47,34 @@
         st.textContent =
             '.quality-wrap{position:relative;display:flex;align-items:center}' +
             '.quality-wrap[hidden]{display:none}' +
-            '.quality-btn{gap:7px;font-family:"Gabarito","Montserrat",sans-serif;font-size:12px;font-weight:600;letter-spacing:.08em;color:#fff}' +
-            '.quality-btn i{font-size:18px!important;transition:transform .45s cubic-bezier(.16,1,.3,1)}' +
-            '.quality-wrap.open .quality-btn i{transform:rotate(70deg)}' +
+            '.quality-btn{gap:8px;font-family:"Gabarito","Montserrat",sans-serif;font-size:12px;font-weight:600;letter-spacing:1.5px;color:rgba(255,255,255,.75);transition:color .4s ease}' +
+            '.quality-btn i{font-size:18px!important;transition:transform .6s cubic-bezier(.16,1,.3,1)}' +
+            '.quality-btn:hover,.quality-wrap.open .quality-btn{color:#FFA500}' +
+            '.quality-wrap.open .quality-btn i{transform:rotate(60deg)}' +
             '.quality-btn .q-label{min-width:34px;text-align:left}' +
-            '.quality-menu{position:absolute;right:-10px;bottom:calc(100% + 18px);min-width:170px;padding:6px;' +
-            'background:rgba(14,14,14,.95);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);' +
-            'opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .25s ease,transform .3s cubic-bezier(.16,1,.3,1),visibility .25s;z-index:20}' +
-            '.quality-wrap.open .quality-menu{opacity:1;visibility:visible;transform:none}' +
-            '.q-title{padding:8px 12px 6px;font-family:"Gabarito","Montserrat",sans-serif;font-size:10px;letter-spacing:.22em;color:rgba(255,255,255,.4);text-transform:uppercase}' +
-            '.q-item{display:flex;justify-content:space-between;align-items:center;gap:18px;width:100%;padding:9px 12px;background:none;border:0;' +
-            'color:rgba(255,255,255,.75);font-family:"Gabarito","Montserrat",sans-serif;font-size:13px;font-weight:500;letter-spacing:.05em;cursor:pointer;text-align:left;white-space:nowrap}' +
-            '.q-item:hover{background:rgba(255,255,255,.08);color:#fff}' +
-            '.q-item.active{color:#FFA500}' +
-            '.q-item.active::after{content:"\\2713";font-size:12px}' +
-            '.q-item .q-sub{opacity:.55;font-size:11px;margin-left:6px}' +
-            '@media(max-width:768px){.quality-btn .q-label{display:none}.quality-menu{right:-4px}}';
+            '.quality-menu{position:absolute;right:-8px;bottom:calc(100% + 16px);min-width:156px;padding:6px;' +
+            'background:rgba(0,0,0,.9);border:1px solid rgba(255,255,255,.08);border-radius:8px;' +
+            '-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);' +
+            'opacity:0;visibility:hidden;transform:translateY(10px);transform-origin:bottom right;pointer-events:none;' +
+            'transition:opacity .4s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.16,1,.3,1),visibility .4s;z-index:20}' +
+            '.quality-wrap.open .quality-menu{opacity:1;visibility:visible;transform:none;pointer-events:auto}' +
+            '.q-item{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;background:transparent;border:0;border-radius:6px;' +
+            'font-family:"Gabarito","Montserrat",sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.55);' +
+            'cursor:pointer;text-align:left;white-space:nowrap;-webkit-tap-highlight-color:transparent;' +
+            'opacity:0;transform:translateY(6px);transition:background .3s ease,color .3s ease,opacity .4s ease,transform .5s cubic-bezier(.16,1,.3,1)}' +
+            '.quality-wrap.open .q-item{opacity:1;transform:none}' +
+            '.quality-wrap.open .q-item:nth-child(1){transition-delay:0s,0s,.04s,.04s}' +
+            '.quality-wrap.open .q-item:nth-child(2){transition-delay:0s,0s,.08s,.08s}' +
+            '.quality-wrap.open .q-item:nth-child(3){transition-delay:0s,0s,.12s,.12s}' +
+            '.quality-wrap.open .q-item:nth-child(4){transition-delay:0s,0s,.16s,.16s}' +
+            '.quality-wrap.open .q-item:nth-child(5){transition-delay:0s,0s,.2s,.2s}' +
+            '.q-item:hover{background:rgba(255,255,255,.06);color:#fff}' +
+            '.q-item.active{background:rgba(255,165,0,.1);color:#FFA500}' +
+            '.q-name{flex:1}' +
+            '.q-sub{font-size:11px;font-weight:600;letter-spacing:.5px;color:rgba(255,165,0,.6)}' +
+            '.q-check{width:10px;font-size:10px;color:#FFA500;opacity:0;transform:scale(.5);transition:opacity .3s ease,transform .3s cubic-bezier(.16,1,.3,1)}' +
+            '.q-item.active .q-check{opacity:1;transform:scale(1)}' +
+            '@media(max-width:768px){.quality-btn .q-label{display:none}.quality-menu{right:-4px;min-width:140px}}';
         document.head.appendChild(st);
     }
 
@@ -137,8 +149,16 @@
         return 360;
     }
 
+    // Orijinalın real hündürlüyü məlumdursa və eyni hündürlükdə hazır variant varsa,
+    // "Orijinal" təkrardır (məs. Orijinal 1080p = 1080p) və menyuda göstərilmir.
+    function isDup(lv) {
+        return !!(S && lv.key === 'orig' && lv.h < 99999 && S.levels.some(function (o) {
+            return o !== lv && o.key !== 'orig' && !o.bad && o.h === lv.h;
+        }));
+    }
+
     function asc() {
-        return S.levels.filter(function (l) { return !l.bad; }).sort(function (a, b) { return a.h - b.h; });
+        return S.levels.filter(function (l) { return !l.bad && (!isDup(l) || l === S.cur); }).sort(function (a, b) { return a.h - b.h; });
     }
 
     function ceilingLevel() {
@@ -182,7 +202,7 @@
         if (lv.key === 'orig' && video.videoHeight) {
             lv.h = video.videoHeight;
             lv.label = L().orig + ' (' + lv.h + 'p)';
-            paint();
+            buildMenu();
         }
     }
 
@@ -283,17 +303,19 @@
 
     function buildMenu() {
         if (!ensureUi()) return;
-        if (!S) { wrap.hidden = true; return; }   // düymə həmişə görünür (variant yoxdursa yalnız Avto/Orijinal)
+        // variant yoxdursa (yalnız orijinal) seçim mənasızdır: düymə gizlənir
+        if (!S || !S.levels.some(function (l) { return l.key !== 'orig'; })) { wrap.hidden = true; return; }
         wrap.hidden = false;
-        var t = L(), html = '<div class="q-title">' + t.title + '</div>';
+        var t = L(), html = '';
+        var chk = '<span class="q-check"><i class="fa-solid fa-check"></i></span>';
         var autoActive = S.mode === 'auto';
-        html += '<button type="button" class="q-item' + (autoActive ? ' active' : '') + '" data-k="auto" role="menuitem"><span>' + t.auto +
-            '<span class="q-sub">' + (S.cur && S.cur.h < 99999 ? S.cur.label.replace(t.orig + ' ', '').replace(/[()]/g, '') : '') + '</span></span></button>';
+        html += '<button type="button" class="q-item' + (autoActive ? ' active' : '') + '" data-k="auto" role="menuitem"><span class="q-name">' + t.auto +
+            '</span><span class="q-sub">' + (S.cur && S.cur.h < 99999 ? S.cur.label.replace(t.orig + ' ', '').replace(/[()]/g, '') : '') + '</span>' + chk + '</button>';
         S.levels.slice().sort(function (a, b) { return b.h - a.h; }).forEach(function (lv) {
+            if (lv.key === 'orig') return;   // "Orijinal" heç vaxt göstərilmir
             var on = !autoActive && S.cur === lv;
-            var k = lv.key === 'orig' ? 'orig' : String(lv.h);
-            html += '<button type="button" class="q-item' + (on ? ' active' : '') + '" data-k="' + k + '" role="menuitem"><span>' +
-                (lv.key === 'orig' ? t.orig + (lv.h < 99999 ? ' (' + lv.h + 'p)' : '') : lv.label) + '</span></button>';
+            html += '<button type="button" class="q-item' + (on ? ' active' : '') + '" data-k="' + lv.h + '" role="menuitem"><span class="q-name">' +
+                lv.label + '</span>' + chk + '</button>';
         });
         menu.innerHTML = html;
         paint();
@@ -330,7 +352,7 @@
     function savedMode() {
         try {
             var v = localStorage.getItem(STORE);
-            if (v && v !== 'auto' && !isNaN(parseInt(v, 10))) return parseInt(v, 10);
+            if (v && v !== 'auto' && !isNaN(parseInt(v, 10)) && parseInt(v, 10) < 99999) return parseInt(v, 10);
         } catch (e) {}
         return 'auto';
     }
