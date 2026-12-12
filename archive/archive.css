@@ -1,6 +1,6 @@
 /* ============================================================
    CineChord Archive - Stylesheet
-   Version: 7.1 - mobil: loqo/qlob/MENU eyni xətt, hover atomları yoxdur
+   Version: 7.2 - ikinci scroll düzəldildi; mobil: loqo/qlob/MENU eyni xətt, hover atomları yoxdur
    ============================================================ */
 
 /* ============================================================
@@ -2005,11 +2005,19 @@ body.lang-ru .custom-option {
 
 .archive-table-scroll {
     width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
+    /* kompüterdə cədvəl sığır: öz scroll-u yoxdur (əvvəl sətir animasiyası
+       translateY(20px) səbəbilə ikinci, şaquli scroll yaranırdı) */
+    overflow: visible;
 }
 
 @media (max-width: 768px) {
+    .archive-table-scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 24px;
+        -webkit-overflow-scrolling: touch;
+    }
+
     .archive-table {
         table-layout: auto;
         min-width: 680px; /* bütün sütunlar rahat sığsın deyə minimum en */

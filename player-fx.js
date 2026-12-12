@@ -311,6 +311,7 @@
             '.preview-container.fx-modal.active .video-wrapper{transform:none;opacity:1;transition:transform .9s cubic-bezier(.16,1,.3,1) .25s,opacity .6s ease .25s}' +
             // başlıq: öz hərəkət effekti yoxdur, atomlar qurandan sonra yerində yumşaq görünür (JS hərfləri .fx-ch edir)
             '.preview-container.fx-modal .preview-title{transform:none}' +
+            '.preview-container.fx-modal .preview-title::before,.preview-container.fx-modal .preview-title::after{content:none!important;display:none!important}' +
             '.preview-container.fx-modal.user-inactive .preview-title{transform:translateY(105%)}' +
             '.fx-ch{display:inline-block;opacity:0;transition:opacity .3s ease}' +
             '.preview-container.fx-modal.active .fx-ch.in{opacity:1;transition:opacity .7s ease 1.2s}' +
