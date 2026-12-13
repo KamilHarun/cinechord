@@ -497,12 +497,14 @@
         if (!MF.cv) {
             MF.cv = document.createElement('canvas');
             MF.cv.setAttribute('aria-hidden', 'true');
-            MF.cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;display:block;z-index:100001;';
+            MF.cv.style.cssText = 'position:fixed;left:0;top:0;pointer-events:none;display:block;z-index:100001;';
             document.body.appendChild(MF.cv);
             MF.cx = MF.cv.getContext('2d');
         }
         var d = Math.min(LOW ? 1.25 : 2, window.devicePixelRatio || 1);
         MF.W = window.innerWidth; MF.H = window.innerHeight;
+        // telefonda 100vh (böyük ekran) innerHeight-dan hündürdür: canvas uzanıb atomları aşağı sürüşdürürdü → piksel ölçüsü verilir
+        MF.cv.style.width = MF.W + 'px'; MF.cv.style.height = MF.H + 'px';
         MF.cv.width = Math.round(MF.W * d); MF.cv.height = Math.round(MF.H * d);
         MF.cx.setTransform(d, 0, 0, d, 0, 0);
         MF.mode = mode; MF.rc = rc; MF.t0 = performance.now();
