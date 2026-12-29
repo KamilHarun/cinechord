@@ -1196,6 +1196,13 @@ async function submitAbout() {
             addressRu: document.getElementById('aAddressRu')?.value || ''
         };
 
+        // Yeni media seçilməyibsə media sahələri ümumiyyətlə göndərilmir:
+        // əvvəl "" və "image" göndərilib mövcud video ünvanını silir və tipini "image"-ə çevirirdi
+        if (!hasMediaFile) {
+            delete aboutData.whyMediaUrl;
+            delete aboutData.whyMediaType;
+        }
+
         Object.keys(aboutData).forEach(key => fd.append(key, aboutData[key]));
 
         const res = await authFetch(`${API.ABOUT}/updateAbout`, { method: 'PUT', body: fd });

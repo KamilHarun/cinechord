@@ -30,7 +30,7 @@
         SCROLL_THROTTLE: 16,
         RETRY_ATTEMPTS: 2,
         RETRY_DELAY: 1000,
-        REQUEST_TIMEOUT: 30000
+        REQUEST_TIMEOUT: 10000
     };
 
     /* ============================================================
@@ -172,7 +172,9 @@
         return String(str)
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;');
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     function wrapWordsForReveal(text) {
@@ -579,7 +581,10 @@
     
     let cachedApiData = null;
 
+    let aboutReqSeq = 0;
+
     async function loadDynamicContent(lang = 'en') {
+        const seq = ++aboutReqSeq;
         try {
             const normalizedLang = ['az', 'ru'].includes(lang) ? lang : 'en';
             const url = `${CONFIG.BACKEND_URL}${CONFIG.ENDPOINTS.ABOUT}?lang=${normalizedLang}`;
@@ -589,6 +594,7 @@
             );
             
             const apiData = await response.json();
+            if (seq !== aboutReqSeq) return;   // arada daha yeni sorğu başlayıb
             processApiData(apiData, normalizedLang);
             
         } catch (error) {
@@ -696,7 +702,7 @@
                     window.dispatchEvent(new Event('cc:hero-text'));
                 }
             } else {
-                elements.mainTitle.innerHTML = `<span class="mask-line">${content.mainTitle}</span>`;
+                elements.mainTitle.innerHTML = `<span class="mask-line">${escapeHtml(content.mainTitle)}</span>`;
             }
             elements.mainTitle.setAttribute('data-text', content.mainTitle);
         }
@@ -854,7 +860,7 @@
             if (content.whyMediaType === 'video') {
                 elements.whyMediaContainer.innerHTML = `
                     <video autoplay muted loop playsinline class="side-video">
-                        <source src="${content.whyMediaUrl}" type="video/mp4">
+                        <source src="${escapeHtml(content.whyMediaUrl)}" type="video/mp4">
                     </video>
                 `;
                 const video = elements.whyMediaContainer.querySelector('video');
@@ -865,7 +871,7 @@
                 }
             } else {
                 elements.whyMediaContainer.innerHTML = `
-                    <img src="${content.whyMediaUrl}" alt="Why CineChord" class="side-video" style="object-fit: cover;">
+                    <img src="${escapeHtml(content.whyMediaUrl)}" alt="Why CineChord" class="side-video" style="object-fit: cover;">
                 `;
             }
         } else if (elements.whyMediaContainer) {
@@ -912,7 +918,7 @@
             return `
                 <div class="${cardClass}" data-index="${index}" role="button" tabindex="0" aria-label="${escapeHtml(name)}">
                     <div class="chew-img-box">
-                        <img src="${(member.imageUrl || '').replace('http://', 'https://')}"
+                        <img src="${escapeHtml((member.imageUrl || '').replace('http://', 'https://'))}"
                              alt="${escapeHtml(name)}"
                              loading="lazy">
                         <span class="view-hint" aria-hidden="true"></span>
@@ -1596,7 +1602,9 @@
 
             link.addEventListener('click', function(e) {
                 const href = this.getAttribute('href');
-                if (href.startsWith('mailto') || href.startsWith('tel')) return;
+                if (!href || href.startsWith('mailto') || href.startsWith('tel') || href.startsWith('javascript')) return;
+                // Ctrl/Cmd/Shift + klik və orta düymə yeni tabda açılsın (əvvəl preventDefault bunu pozurdu)
+                if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
                 
                 e.preventDefault();
                 navigateWithTransition(href);
@@ -1791,14 +1799,16 @@
         initPageTransition();
 
         await loadTranslations();
-        
+
+        // Dil seçici API-dən əvvəl qurulur: server gec cavab versə də düymələr işləyir
+        initLanguageSelector();
+
         // ƏSAS: Datanı bazadan çəkirik
         await loadDynamicContent(currentLang);
-        
+
         // Statik hissələri (menyu və s.) tərcümə edirik
         applyTranslations(currentLang);
-        
-        initLanguageSelector(); 
+
         initLogoAnimation();
         initHeaderLogo();
         try { initMenuAtoms(); } catch (err) { console.warn('menu atoms', err); }

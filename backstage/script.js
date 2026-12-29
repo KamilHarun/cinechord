@@ -38,16 +38,17 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
        BACKEND-DƏN BACKSTAGE MƏLUMATLARINI YÜKLƏMƏK
        ============================================================ */
 
-    const BTS_CACHE_KEY = 'btsItemsCache';
+    const BTS_CACHE_KEY = 'btsItemsCache2';
+    const BTS_CACHE_TTL = 5 * 60 * 1000;   // 5 dəqiqə: bundan köhnə cache birbaşa göstərilmir
 
-    function readCache() {
+    // { t: yazılma vaxtı, items: [...] }
+    function readCacheEntry() {
         try {
             const raw = localStorage.getItem(BTS_CACHE_KEY);
-            const arr = raw ? JSON.parse(raw) : null;
-            return Array.isArray(arr) && arr.length ? arr : null;
-        } catch (e) {
-            return null;
-        }
+            const obj = raw ? JSON.parse(raw) : null;
+            if (obj && Array.isArray(obj.items) && obj.items.length) return obj;
+        } catch (e) {}
+        return null;
     }
 
     async function fetchFresh() {
@@ -64,7 +65,7 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
 
             const sorted = items.slice().sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
 
-            try { localStorage.setItem(BTS_CACHE_KEY, JSON.stringify(sorted)); } catch (e) {}
+            try { localStorage.setItem(BTS_CACHE_KEY, JSON.stringify({ t: Date.now(), items: sorted })); } catch (e) {}
 
             return sorted;
         } catch (e) {
@@ -78,10 +79,12 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
     // Cache varsa dərhal onu qaytarır (səhifə gözləmir), eyni zamanda
     // arxa planda təzə data yüklənib cache-i yeniləyir (növbəti girişdə görünür).
     async function fetchBackstageItems() {
-        const cached = readCache();
+        const entry = readCacheEntry();
         const fresh = fetchFresh();
-        if (cached) return cached;
-        return (await fresh) || [];
+        // təzə cache: dərhal göstər (arxa planda yenilənir)
+        if (entry && Date.now() - entry.t < BTS_CACHE_TTL) return entry.items;
+        // köhnə cache: əvvəl serverə cavab ver, server yoxdursa köhnə cache-ə qayıt
+        return (await fresh) || (entry ? entry.items : []);
     }
 
     function buildStagePanels(items) {
@@ -1010,6 +1013,7 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
         if (!video) return;
 
         let activityTimer = null;
+        let closeTimer = null;
 
         const fmt = (s) => {
             if (isNaN(s)) return '0:00';
@@ -1063,6 +1067,7 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
 
         function openModal(src, name) {
             if (!src) return;
+            clearTimeout(closeTimer);   // əvvəlki bağlanmanın gecikmiş təmizlənməsi yeni videonu silməsin
             showLoading(true);
             video.src = src;
             if (titleEl) titleEl.textContent = name || '';
@@ -1080,7 +1085,8 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
             clearTimeout(activityTimer);
             if (typeof exitFs === 'function' && fsActive()) exitFs();
 
-            setTimeout(() => {
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => {
                 video.pause();
                 video.currentTime = 0;
                 video.removeAttribute('src');
@@ -1095,6 +1101,10 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
         video.addEventListener('playing', () => showLoading(false));
         video.addEventListener('waiting', () => showLoading(true));
         video.addEventListener('loadeddata', () => showLoading(false));
+        // link səhvdirsə / fayl R2-də yoxdursa yükləmə göstəricisi sonsuz fırlanmasın
+        video.addEventListener('error', () => {
+            if (isOpen() && video.getAttribute('src')) showLoading(false);
+        });
         video.addEventListener('loadedmetadata', () => {
             if (durTime) durTime.textContent = fmt(video.duration);
         });
