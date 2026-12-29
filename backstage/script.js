@@ -1078,7 +1078,7 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
             box.classList.remove('active', 'user-inactive');
             box.classList.add('is-paused');
             clearTimeout(activityTimer);
-            if (document.fullscreenElement) document.exitFullscreen();
+            if (typeof exitFs === 'function' && fsActive()) exitFs();
 
             setTimeout(() => {
                 video.pause();
@@ -1127,11 +1127,44 @@ const BACKSTAGE_API = `${BACKSTAGE_API_BASE}/api/backstage`;
             });
         }
 
+        // Tam ekran: masaüstü, Android və iPhone üçün
+        //  - standart API, webkit prefiksi, iPhone Safari üçün videonun öz tam ekranı
+        const fsActive = () => document.fullscreenElement || document.webkitFullscreenElement ||
+            video.webkitDisplayingFullscreen;
+
+        const exitFs = () => {
+            try {
+                if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+                else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+                else if (video.webkitExitFullscreen && video.webkitDisplayingFullscreen) video.webkitExitFullscreen();
+            } catch (err) { /* səssiz */ }
+        };
+
+        const enterNative = () => {
+            try {
+                if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+            } catch (err) { console.log('Fullscreen error:', err); }
+        };
+
+        const enterFs = () => {
+            try {
+                if (video.requestFullscreen) {
+                    const r = video.requestFullscreen();
+                    if (r && r.catch) r.catch(enterNative);
+                } else if (video.webkitRequestFullscreen) {
+                    video.webkitRequestFullscreen();
+                } else {
+                    enterNative();
+                }
+            } catch (err) {
+                enterNative();
+            }
+        };
+
         if (fsBtn) {
             fsBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                if (document.fullscreenElement) document.exitFullscreen();
-                else if (video.requestFullscreen) video.requestFullscreen();
+                if (fsActive()) exitFs(); else enterFs();
             });
         }
 

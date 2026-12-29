@@ -853,6 +853,9 @@
 
     function closeVideoPreview() {
         if(!previewContainer) return;
+        if (typeof exitFullscreenSafe === 'function' && (document.fullscreenElement || document.webkitFullscreenElement)) {
+            exitFullscreenSafe();
+        }
         previewContainer.classList.remove('active');
         previewContainer.classList.add('is-paused');
         previewContainer.classList.remove('user-inactive');
@@ -992,6 +995,9 @@
 
     if (previewContainer) {
         ['mousemove', 'click'].forEach(evt => previewContainer.addEventListener(evt, handleUserActivity));
+        // Mobil: mousemove yoxdur. Toxunuş kontrolları dərhal açsın ki, ilk toxunuş
+        // gizli düymənin əvəzinə videoya düşməsin (tam ekran düyməsi buna görə "işləmirdi")
+        previewContainer.addEventListener('touchstart', handleUserActivity, { passive: true });
     }
 
     if (rewindBtn) {
@@ -1024,18 +1030,82 @@
         }
     }
 
+    // ------------------------------------------------------------
+    // Tam ekran: bütün brauzerlər üçün (Chrome/Firefox/Edge, Safari, iPhone)
+    //  1) Əvvəl konteyner tam ekran olur (öz idarə düymələrimiz görünsün deyə)
+    //  2) Alınmasa (iPhone Safari div-i tam ekran etmir) videonun öz tam ekranı açılır
+    // ------------------------------------------------------------
+    function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
+    function exitFullscreenSafe() {
+        try {
+            if (document.exitFullscreen) {
+                const p = document.exitFullscreen();
+                if (p && p.catch) p.catch(() => {});
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            }
+        } catch (err) { /* səssiz */ }
+        // iPhone-un öz tam ekranı
+        try {
+            if (previewVideo && previewVideo.webkitDisplayingFullscreen && previewVideo.webkitExitFullscreen) {
+                previewVideo.webkitExitFullscreen();
+            }
+        } catch (err) { /* səssiz */ }
+    }
+
+    // Videonun öz (native) tam ekranı - iPhone üçün yeganə yoldur
+    function enterVideoFullscreen() {
+        if (!previewVideo) return;
+        try {
+            if (previewVideo.webkitEnterFullscreen) {
+                previewVideo.webkitEnterFullscreen();          // iPhone Safari
+            } else if (previewVideo.requestFullscreen) {
+                previewVideo.requestFullscreen().catch(() => {});
+            } else if (previewVideo.webkitRequestFullscreen) {
+                previewVideo.webkitRequestFullscreen();
+            }
+        } catch (err) {
+            console.log('Fullscreen error:', err);
+        }
+    }
+
+    function enterFullscreenSafe() {
+        const el = previewContainer;
+        const request = el && (el.requestFullscreen || el.webkitRequestFullscreen);
+
+        if (!request) {                       // brauzer div-i tam ekran etmir
+            enterVideoFullscreen();
+            return;
+        }
+        try {
+            const result = request.call(el);
+            // Chrome/Firefox Promise qaytarır; rədd olunsa videoya keçirik
+            if (result && typeof result.catch === 'function') {
+                result.catch(() => enterVideoFullscreen());
+            }
+        } catch (err) {
+            enterVideoFullscreen();
+        }
+    }
+
     if (fullscreenBtn) {
         fullscreenBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (document.fullscreenElement) {
-                document.exitFullscreen();
-            } else if (previewContainer) {
-                previewContainer.requestFullscreen().catch(err => {
-                    console.log('Fullscreen error:', err);
-                });
+            if (getFullscreenElement() || (previewVideo && previewVideo.webkitDisplayingFullscreen)) {
+                exitFullscreenSafe();
+            } else {
+                enterFullscreenSafe();
             }
         });
     }
+
+    // Modal bağlananda tam ekrandan da çıx (ekranda ilişib qalmasın)
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && getFullscreenElement()) exitFullscreenSafe();
+    });
 
     // ============================================================
     // 9. GLOBAL NAVİQASİYA

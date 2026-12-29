@@ -1982,6 +1982,9 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
 
         elements.previewContainer.addEventListener('mousemove', handleUserActivity);
         elements.previewContainer.addEventListener('click', handleUserActivity);
+        // Mobil: mousemove yoxdur, toxunuş idarə düymələrini dərhal açsın
+        // (yoxsa gizli düymələrə toxunuş videoya düşür)
+        elements.previewContainer.addEventListener('touchstart', handleUserActivity, { passive: true });
 
         if (elements.playPauseBtn) elements.playPauseBtn.onclick = togglePlay;
         elements.previewVideo.onclick = togglePlay;
@@ -2035,11 +2038,49 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
             };
         }
 
+        // Tam ekran: masaüstü, Android və iPhone üçün
+        //  - standart API (Chrome/Firefox/Edge/Android)
+        //  - webkit prefiksi (köhnə Safari/iPad)
+        //  - iPhone Safari: yalnız videonun öz tam ekranı (webkitEnterFullscreen)
         if (elements.fullscreenBtn) {
+            const fsActive = () => document.fullscreenElement || document.webkitFullscreenElement ||
+                elements.previewVideo.webkitDisplayingFullscreen;
+
+            const enterNative = () => {
+                const v = elements.previewVideo;
+                try {
+                    if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+                } catch (err) { console.log('Fullscreen error:', err); }
+            };
+
+            const enterFs = () => {
+                const v = elements.previewVideo;
+                try {
+                    if (v.requestFullscreen) {
+                        const r = v.requestFullscreen();
+                        if (r && r.catch) r.catch(enterNative);
+                    } else if (v.webkitRequestFullscreen) {
+                        v.webkitRequestFullscreen();
+                    } else {
+                        enterNative();
+                    }
+                } catch (err) {
+                    enterNative();
+                }
+            };
+
+            const exitFs = () => {
+                const v = elements.previewVideo;
+                try {
+                    if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+                    else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+                    else if (v.webkitExitFullscreen && v.webkitDisplayingFullscreen) v.webkitExitFullscreen();
+                } catch (err) { /* səssiz */ }
+            };
+
             elements.fullscreenBtn.onclick = (e) => {
                 e.stopPropagation();
-                if (document.fullscreenElement) document.exitFullscreen();
-                else if (elements.previewVideo.requestFullscreen) elements.previewVideo.requestFullscreen();
+                if (fsActive()) exitFs(); else enterFs();
             };
         }
 
