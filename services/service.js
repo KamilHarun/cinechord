@@ -1367,16 +1367,14 @@
         window.addEventListener('resize', () => { if (!raf) current = target = window.scrollY; });
     }
 
-    /* ---------- Yuxarıdakı scroll xətti + video parallax ---------- */
+    /* ---------- Video parallax (scroll xətti ləğv edilib) ---------- */
     function initScrollFx() {
-        const bar = elements.progressBar;
+        // Yuxarıdan enən sarı scroll xətti ləğv edildi: element DOM-dan silinir, ona görə HTML/CSS-ə toxunmaq lazım deyil
+        if (elements.progressBar) elements.progressBar.remove();
         let ticking = false;
 
         const update = () => {
             ticking = false;
-            const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-            if (bar) bar.style.width = Math.min(100, Math.max(0, window.scrollY / max * 100)) + '%';
-
             if (REDUCE_MOTION) return;
             const vh = window.innerHeight;
             document.querySelectorAll('.media-content').forEach(v => {
