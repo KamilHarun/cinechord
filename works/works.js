@@ -19,8 +19,8 @@
     const paginationContainer = document.getElementById('works-pagination');
 
     const WORKS_PER_PAGE = 6;
-    let currentPage = 0;
-    let totalPages = 0;
+    let currentPage = 0;      // ekranda göstərilən səhifə
+    let totalPages = 0;       // ekranda göstərilən tabın səhifə sayı
     let currentCategory = 'all';
 
     const loadingScreen = document.querySelector('.loading-screen');
@@ -28,12 +28,6 @@
 
     // Menu Elementlər
     const centerLogo = document.querySelector('.center-logo');
-
-    // Kateqoriyalar
-    const categoryMap = {
-        'FILM': 'films', 'COMMERCIAL': 'commercial', 'CLIP': 'clips',
-        'MUSIC_VIDEO': 'clips', 'DOCUMENTARY': 'films', 'SOCIAL': 'commercial'
-    };
 
     // Video Modal Elementləri
     const previewContainer = document.getElementById('previewContainer');
@@ -187,7 +181,7 @@
             address: "ADDRESS", city: "Baku, Azerbaijan", get_in_touch: "GET IN TOUCH", follow_us: "FOLLOW US",
             copyright: "© 2025 CINE CHORD. ALL RIGHTS RESERVED.",
             language: "Language", page_title: "Cine Chord — Works",
-            no_works: "No works found.", error_loading: "Error loading works."
+            no_works: "No works found.", error_loading: "Error loading works.", retry: "Retry"
         },
         az: {
             menu: "MENYU", close: "BAĞLA", home: "ANA SƏHİFƏ", work: "İŞLƏR", service: "XİDMƏTLƏR",
@@ -197,7 +191,7 @@
             address: "ÜNVAN", city: "Bakı, Azərbaycan", get_in_touch: "ƏLAQƏ SAXLAYIN", follow_us: "BİZİ İZLƏYİN",
             copyright: "© 2025 CINE CHORD. BÜTÜN HÜQUQLAR QORUNUR.",
             language: "Dil", page_title: "Cine Chord — İşlər",
-            no_works: "İş tapılmadı.", error_loading: "İşlər yüklənərkən xəta baş verdi."
+            no_works: "İş tapılmadı.", error_loading: "İşlər yüklənərkən xəta baş verdi.", retry: "Yenidən cəhd et"
         },
         ru: {
             menu: "МЕНЮ", close: "ЗАКРЫТЬ", home: "ГЛАВНАЯ", work: "РАБОТЫ", service: "УСЛУГИ",
@@ -207,7 +201,7 @@
             address: "АДРЕС", city: "Баку, Азербайджан", get_in_touch: "СВЯЗАТЬСЯ С НАМИ", follow_us: "МЫ В СОЦСЕТЯХ",
             copyright: "© 2025 CINE CHORD. ВСЕ ПРАВА ЗАЩИЩЕНЫ.",
             language: "Язык", page_title: "Cine Chord — Работы",
-            no_works: "Работы не найдены.", error_loading: "Не удалось загрузить работы."
+            no_works: "Работы не найдены.", error_loading: "Не удалось загрузить работы.", retry: "Повторить"
         }
     };
 
@@ -434,38 +428,153 @@
     }
 
     // ------------------------------------------------------------
-    // SƏHİFƏ KEÇİDİ (pagination) - animasiyalı
+    // VƏZİYYƏT (tab + səhifə)
     // ------------------------------------------------------------
-    let isPageLoading = false;
-    const PAGE_EXIT_MS = 450;     // köhnə kartların çıxış müddəti
-    const PAGE_EXIT_STAGGER = 35; // kartlar arası gecikmə (ms)
+    // Tab adları backend-dəki WorkGroup ilə eyni açarlardır (all/films/commercial/clips)
+    // və HTML-dəki data-key ilə üst-üstə düşür. Filtr və səhifələmə TAM serverdə edilir.
+    const VALID_CATEGORIES = ['all', 'films', 'commercial', 'clips'];
+    const PAGE_EXIT_MS = 450;      // köhnə kartların çıxış müddəti
+    const PAGE_EXIT_STAGGER = 35;  // kartlar arası gecikmə (ms)
 
     const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-    function goToPage(p) {
-        if (isPageLoading || p === currentPage) return;
-        loadDynamicWorks(p, true);
+    // Admin panelindən gələn mətnlər HTML-ə yazılmazdan əvvəl təmizlənir
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+    ));
+
+    // view  = istifadəçinin İSTƏDİYİ vəziyyət (klikdən dərhal sonra)
+    // render = ekranda həqiqətən göstərilən vəziyyət (cavab gələndən sonra)
+    const view = { category: 'all', page: 0 };
+    let renderedCategory = null;
+
+    let loadSeq = 0;        // hər sorğuya nömrə: yalnız ƏN SON sorğunun nəticəsi tətbiq olunur
+    let abortCtl = null;    // köhnə sorğu ləğv olunur
+
+    function readStateFromUrl() {
+        const q = new URLSearchParams(location.search);
+        const c = (q.get('category') || 'all').toLowerCase();
+        const p = parseInt(q.get('page'), 10);
+        return {
+            category: VALID_CATEGORIES.includes(c) ? c : 'all',
+            page: Number.isFinite(p) && p > 1 ? p - 1 : 0
+        };
     }
 
-    async function loadDynamicWorks(page = 0, animate = false) {
-        if (!container || isPageLoading) return;
-        isPageLoading = true;
+    function writeStateToUrl(push) {
+        const q = new URLSearchParams();
+        if (currentCategory !== 'all') q.set('category', currentCategory);
+        if (currentPage > 0) q.set('page', String(currentPage + 1));
+        const qs = q.toString();
+        const url = location.pathname + (qs ? '?' + qs : '') + location.hash;
+        try { history[push ? 'pushState' : 'replaceState'](null, '', url); } catch (e) { /* file:// və s. */ }
+    }
+
+    function setActiveTab(category) {
+        document.querySelectorAll('.category-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.key === category);
+        });
+    }
+
+    // ------------------------------------------------------------
+    // API
+    // ------------------------------------------------------------
+    async function fetchWorks(category, page, signal) {
+        const q = new URLSearchParams({ page: String(page), size: String(WORKS_PER_PAGE) });
+        if (category !== 'all') q.set('category', category);
+        const r = await fetch(`${API_WORKS}?${q}`, { signal });
+        if (!r.ok) throw new Error('API ' + r.status);
+        return r.json();
+    }
+
+    // ------------------------------------------------------------
+    // KART
+    // ------------------------------------------------------------
+    function cardHTML(work, index) {
+        const videoSrc = getFullMediaUrl(work.videoUrl);
+        if (!videoSrc) return '';
+
+        const posterSrc = getFullMediaUrl(work.thumbnailUrl);
+        const hoverImageSrc = work.hoverImageUrl ? getFullMediaUrl(work.hoverImageUrl) : '';
+
+        return `
+            <div class="project-card ${hoverImageSrc ? 'has-hover-image' : ''}"
+                 data-category="${esc(String(work.category || '').toLowerCase())}"
+                 data-video-src="${esc(videoSrc)}"
+                 data-title="${esc(work.title)}"
+                 style="transition-delay: ${index * 0.07}s;">
+
+                <div class="project-image-container">
+
+                    <video muted loop playsinline class="project-video"
+                           preload="metadata"
+                           poster="${esc(posterSrc)}"
+                           data-src="${esc(videoSrc)}#t=0.1">
+                    </video>
+
+                    ${hoverImageSrc
+                        ? `<img class="project-hover-image" src="${esc(hoverImageSrc)}" alt="" loading="lazy">`
+                        : ''}
+
+                    <div class="card-overlay"></div>
+
+                    <div class="card-info">
+                        <h3 class="card-title">${esc(work.title)}</h3>
+                        <p style="font-size: 12px; opacity: 0.7;">${esc(work.clientName)}</p>
+                    </div>
+
+                </div>
+            </div>
+        `;
+    }
+
+    function showMessage(text, withRetry) {
+        container.style.minHeight = '';
+        container.style.transition = '';
+        container.innerHTML = `
+            <p style="color:white; text-align:center; grid-column:1 / -1;">
+                ${esc(text)}
+                ${withRetry ? `<br><button type="button" data-retry
+                    style="margin-top:16px; padding:10px 26px; background:none; color:#FFA500;
+                           border:1px solid #FFA500; border-radius:30px; cursor:pointer;
+                           font:inherit; letter-spacing:1px;">${esc(tr('retry', 'Retry'))}</button>` : ''}
+            </p>
+        `;
+        const btn = container.querySelector('[data-retry]');
+        if (btn) btn.addEventListener('click', () => loadWorks(view.category, view.page, { animate: false, history: 'none' }));
+    }
+
+    // ------------------------------------------------------------
+    // YÜKLƏMƏ (tab / səhifə dəyişəndə də, ilk açılışda da bura gəlir)
+    // opts: animate - kartlar animasiya ilə dəyişsin
+    //       scroll  - Works bölməsinə sürüşsün (pagination üçün)
+    //       history - 'push' | 'replace' | 'none'  (brauzer URL-i)
+    // Bu funksiya heç vaxt xəta atmır.
+    // ------------------------------------------------------------
+    async function loadWorks(category, page, opts = {}) {
+        if (!container) return;
+        const { animate = false, scroll = false, history: hist = 'replace' } = opts;
+
+        const seq = ++loadSeq;
+        if (abortCtl) abortCtl.abort();
+        abortCtl = new AbortController();
+
+        view.category = category;
+        view.page = page;
+        setActiveTab(category);   // tab dərhal dəyişir, cavab gözlənilmir
 
         const oldCards = Array.from(container.querySelectorAll('.project-card'));
         const isSwap = animate && oldCards.length > 0;
         const startH = container.offsetHeight;
 
         try {
-            const url = `${API_WORKS}?page=${page}&size=${WORKS_PER_PAGE}`;
-            const fetchPromise = fetch(url).then(r => {
-                if (!r.ok) throw new Error('API Error');
-                return r.json();
-            });
+            const fetchPromise = fetchWorks(category, page, abortCtl.signal);
+            fetchPromise.catch(() => {});   // seq yoxlaması ilə idarə olunur, "unhandled" olmasın
 
             if (isSwap) {
                 // grid çökməsin, footer yerindən tərpənməsin
                 container.style.minHeight = startH + 'px';
-                scrollToWorks();
+                if (scroll) scrollToWorks();
 
                 // köhnə kartlar: yuxarı süzülüb solur + blur
                 oldCards.forEach((card, i) => {
@@ -478,87 +587,37 @@
                 });
 
                 // fetch və çıxış animasiyası paralel gedir
-                await Promise.all([
-                    fetchPromise,
-                    wait(PAGE_EXIT_MS + oldCards.length * PAGE_EXIT_STAGGER)
-                ]);
+                await Promise.all([fetchPromise, wait(PAGE_EXIT_MS + oldCards.length * PAGE_EXIT_STAGGER)]);
             }
 
             const data = await fetchPromise;
+            if (seq !== loadSeq) return;   // arada daha yeni sorğu başlayıb
 
-            // Backend Page response
             const works = data.content || [];
+            const total = data.totalPages || 0;
 
-            currentPage = data.number || 0;
-            totalPages = data.totalPages || 0;
+            // URL-dəki səhifə həddən böyükdürsə (məs. ?page=9) son səhifəyə keç
+            if (page > 0 && page >= total) {
+                return loadWorks(category, Math.max(total - 1, 0), { ...opts, history: 'replace' });
+            }
+
+            currentCategory = category;
+            currentPage = page;
+            totalPages = total;
+            renderedCategory = category;
+            if (hist === 'push') writeStateToUrl(true);
+            else if (hist === 'replace') writeStateToUrl(false);
 
             container.innerHTML = '';
 
             if (works.length === 0) {
-                container.innerHTML = `
-                    <p style="color:white; text-align:center;">
-                        ${tr('no_works', 'No works found.')}
-                    </p>
-                `;
-                container.style.minHeight = '';
+                showMessage(tr('no_works', 'No works found.'), false);
                 renderPagination();
                 return;
             }
 
-            works.forEach((work, index) => {
-
-                const videoSrc = getFullMediaUrl(work.videoUrl);
-                const posterSrc = getFullMediaUrl(work.thumbnailUrl);
-                const hoverImageSrc = work.hoverImageUrl
-                    ? getFullMediaUrl(work.hoverImageUrl)
-                    : '';
-
-                const categoryClass =
-                    categoryMap[work.category] || 'other';
-
-                if (!videoSrc) return;
-
-                const workHTML = `
-                    <div class="project-card ${hoverImageSrc ? 'has-hover-image' : ''}" 
-                        data-category="${categoryClass}" 
-                        data-video-src="${videoSrc}" 
-                        data-title="${work.title}"
-                        style="transition-delay: ${index * 0.07}s;">
-
-                        <div class="project-image-container">
-
-                            <video muted loop playsinline class="project-video" 
-                                preload="metadata" 
-                                poster="${posterSrc}"
-                                data-src="${videoSrc}#t=0.1">
-                            </video>
-
-                            ${
-                                hoverImageSrc
-                                ? `<img class="project-hover-image" 
-                                        src="${hoverImageSrc}" 
-                                        alt="" 
-                                        loading="lazy">`
-                                : ''
-                            }
-
-                            <div class="card-overlay"></div>
-
-                            <div class="card-info">
-                                <h3 class="card-title">${work.title}</h3>
-
-                                <p style="font-size: 12px; opacity: 0.7;">
-                                    ${work.clientName || ''}
-                                </p>
-                            </div>
-
-                        </div>
-
-                    </div>
-                `;
-
-                container.insertAdjacentHTML('beforeend', workHTML);
-            });
+            container.insertAdjacentHTML('beforeend', works.map(cardHTML).join(''));
+            const newCards = container.querySelectorAll('.project-card');
 
             // grid hündürlüyü yeni səhifəyə yumşaq keçsin
             if (isSwap) {
@@ -569,48 +628,37 @@
                 container.style.transition = 'min-height 0.9s cubic-bezier(0.16, 1, 0.3, 1)';
                 container.style.minHeight = newH + 'px';
                 setTimeout(() => {
+                    if (seq !== loadSeq) return;
                     container.style.minHeight = '';
                     container.style.transition = '';
                 }, 1000);
             }
 
             // Scroll reveal: yeni kartlar blur → aydın effekti ilə gəlir
-            const newCards = container.querySelectorAll('.project-card');
-            newCards.forEach(card => {
-                observer.observe(card);
-            });
-
-            // Lazy video
-            initLazyVideoLoading();
-
-            // Hover
-            attachHoverEffects();
-
-            // Pagination
+            newCards.forEach(card => observer.observe(card));
+            initLazyVideoLoading(container);
+            attachHoverEffects(newCards);
             renderPagination();
 
         } catch (error) {
+            if (error && error.name === 'AbortError') return;   // bilərəkdən ləğv olunub
+            if (seq !== loadSeq) return;
 
-            console.error("API Error:", error);
-
-            container.style.minHeight = '';
-            container.style.transition = '';
-            container.innerHTML = `
-                <p style="color:white; text-align:center;">
-                    ${tr('error_loading', 'Error loading works.')}
-                </p>
-            `;
-
-            if (paginationContainer) {
-                paginationContainer.innerHTML = '';
-            }
-        } finally {
-            isPageLoading = false;
+            console.error('API Error:', error);
+            showMessage(tr('error_loading', 'Error loading works.'), true);
+            if (paginationContainer) paginationContainer.innerHTML = '';
         }
     }
 
-    function renderPagination() {
+    // ------------------------------------------------------------
+    // PAGINATION
+    // ------------------------------------------------------------
+    function goToPage(p) {
+        if (p < 0 || p >= totalPages || p === view.page) return;
+        loadWorks(view.category, p, { animate: true, scroll: true, history: 'push' });
+    }
 
+    function renderPagination() {
         if (!paginationContainer) return;
 
         // Yalnız 1 səhifə varsa pagination göstərmə
@@ -635,18 +683,17 @@
             return;
         }
 
-        // İlk dəfə qurulur
+        // İlk dəfə (və ya səhifə sayı dəyişəndə) qurulur
         paginationContainer.innerHTML = '';
 
-        // Previous
         const prevButton = document.createElement('button');
         prevButton.className = 'pagination-btn pagination-prev';
         prevButton.textContent = '←';
+        prevButton.setAttribute('aria-label', 'Previous page');
         prevButton.disabled = currentPage === 0;
-        prevButton.addEventListener('click', () => goToPage(currentPage - 1));
+        prevButton.addEventListener('click', () => goToPage(view.page - 1));
         paginationContainer.appendChild(prevButton);
 
-        // Page numbers
         for (let i = 0; i < totalPages; i++) {
             const pageButton = document.createElement('button');
             pageButton.className = 'pagination-btn';
@@ -656,74 +703,77 @@
             paginationContainer.appendChild(pageButton);
         }
 
-        // Next
         const nextButton = document.createElement('button');
         nextButton.className = 'pagination-btn pagination-next';
         nextButton.textContent = '→';
+        nextButton.setAttribute('aria-label', 'Next page');
         nextButton.disabled = currentPage === totalPages - 1;
-        nextButton.addEventListener('click', () => goToPage(currentPage + 1));
+        nextButton.addEventListener('click', () => goToPage(view.page + 1));
         paginationContainer.appendChild(nextButton);
     }
 
     function scrollToWorks() {
-
         const worksSection = document.getElementById('works');
-
         if (!worksSection) return;
 
         const offset = 100;
-
-        const top =
-            worksSection.getBoundingClientRect().top +
-            window.scrollY -
-            offset;
-
-        window.scrollTo({
-            top: top,
-            behavior: 'smooth'
-        });
+        const top = worksSection.getBoundingClientRect().top + window.scrollY - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
     }
 
-    // ✅ Videoları yalnız ekrana yaxınlaşanda yükləyir.
+    // ------------------------------------------------------------
+    // TAB (HTML-dəki onclick="filterWorks('films', this)" bunu çağırır)
+    // ------------------------------------------------------------
+    window.filterWorks = function (category) {
+        const c = String(category || 'all').toLowerCase();
+        const next = VALID_CATEGORIES.includes(c) ? c : 'all';
+        if (next === renderedCategory && next === view.category) return;   // eyni tab: heç nə etmə
+        loadWorks(next, 0, { animate: true, history: 'push' });
+    };
+
+    // Brauzerin geri / irəli düymələri
+    window.addEventListener('popstate', () => {
+        const s = readStateFromUrl();
+        loadWorks(s.category, s.page, { animate: true, history: 'none' });
+    });
+
+    // ✅ Videoları yalnız ekrana yaxınlaşanda yükləyir (tək observer).
     // Poster şəkli hər zaman dərhal görünür (qara ekran olmur),
     // əsl video faylı isə yalnız lazım olanda (scroll ilə) çəkilir.
-    function initLazyVideoLoading() {
-        const videoObserver = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                const video = entry.target;
-                if (entry.isIntersecting) {
+    let lazyVideoObserver = null;
+
+    function initLazyVideoLoading(root) {
+        if (!lazyVideoObserver) {
+            lazyVideoObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (!entry.isIntersecting) return;
+                    const video = entry.target;
                     const src = video.getAttribute('data-src');
                     if (src && !video.src) {
                         video.src = src;
-                        video.load(); // metadata/ilk kadr dərhal çəkilsin
+                        video.load();   // metadata/ilk kadr dərhal çəkilsin
                     }
-                }
+                    lazyVideoObserver.unobserve(video);
+                });
+            }, {
+                rootMargin: '200px 0px',   // ekrana çatmazdan ~200px əvvəl yüklənməyə başlasın
+                threshold: 0.01
             });
-        }, {
-            rootMargin: "200px 0px", // ekrana çatmazdan ~200px əvvəl yüklənməyə başlasın
-            threshold: 0.01
-        });
-
-        document.querySelectorAll('.project-video[data-src]').forEach(video => {
-            videoObserver.observe(video);
-        });
+        }
+        root.querySelectorAll('.project-video[data-src]').forEach(v => lazyVideoObserver.observe(v));
     }
 
     // ✅ Hover zamanı bütün video yüklənməsin deyə, playback yalnız
-    // ilk HOVER_PREVIEW_SECONDS saniyə ilə məhdudlaşdırılır. Brauzer
-    // playback bu həddi keçmədiyi üçün faylın qalan hissəsini
-    // bufferləməyə ehtiyac duymur — istifadəçi kart üzərində nə qədər
-    // uzun qalsa da, yüklənən data miqdarı sabit qalır.
+    // ilk HOVER_PREVIEW_SECONDS saniyə ilə məhdudlaşdırılır.
     const HOVER_PREVIEW_SECONDS = 3;
 
-    function attachHoverEffects() {
-        document.querySelectorAll('.project-card').forEach(card => {
+    function attachHoverEffects(cards) {
+        cards.forEach(card => {
             const video = card.querySelector('video');
             if (!video) return;
 
             let isHovering = false;
 
-            // Hər video üçün YALNIZ BİR DƏFƏ əlavə olunur (hər hoverdə yox)
             video.addEventListener('timeupdate', () => {
                 if (isHovering && video.currentTime >= HOVER_PREVIEW_SECONDS) {
                     video.currentTime = 0;
@@ -732,15 +782,12 @@
 
             card.addEventListener('mouseenter', () => {
                 isHovering = true;
-                // Əgər video hələ lazy-load olunmayıbsa (nadir hal),
-                // data-src-dən src-i dərhal təyin et ki, hover-də boş qalmasın.
+                // Video hələ lazy-load olunmayıbsa, hover-də boş qalmasın
                 if (!video.src) {
                     const src = video.getAttribute('data-src');
                     if (src) video.src = src;
                 }
-                video.play().catch(error => {
-                    console.log("Play error:", error);
-                });
+                video.play().catch(() => {});
             });
 
             card.addEventListener('mouseleave', () => {
@@ -750,24 +797,6 @@
             });
         });
     }
-
-    window.filterWorks = function(category, btn) {
-        if(btn) {
-            document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-        }
-        const cards = document.querySelectorAll('.project-card');
-        cards.forEach(card => {
-            const cardCat = card.getAttribute('data-category');
-            if (category === 'all' || cardCat === category) {
-                card.style.display = 'block';
-                setTimeout(() => card.classList.add('active'), 50);
-            } else {
-                card.style.display = 'none';
-                card.classList.remove('active');
-            }
-        });
-    };
 
     // ============================================================
     // 7. SCROLL REVEAL
@@ -1830,7 +1859,8 @@
         initLanguageSelector();
         initHeroVideo();
         try { initMenuAtoms(); initInertiaScroll(); initScrollFx(); initTitleAtoms(); initChatAtoms(); initChatReveal(); } catch (err) { console.warn('works fx', err); }
-        await loadDynamicWorks();   // ✅ works datası tam yüklənənə qədər gözləyir
+        const start = readStateFromUrl();   // ?category=films&page=2 ilə birbaşa açıla bilir
+        await loadWorks(start.category, start.page, { history: 'replace' });   // ✅ data hazır olana qədər gözləyir
         setupNavLinks();
         updateGlobalContactInfo();
         hideLoadingScreen();        // ✅ loading screen yalnız data hazır olandan sonra gizlənir

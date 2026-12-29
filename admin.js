@@ -392,6 +392,7 @@ function openWorkModal() {
     const form = document.getElementById('workForm');
     if (form) form.reset();
     document.getElementById('workId').value = '';
+    renderWorkVideoPreview('');
 
     const setChecked = (id, value) => {
         const el = document.getElementById(id);
@@ -433,6 +434,12 @@ async function submitWork() {
 
     const videoFileInput = document.getElementById('wVideoFile');
     const hasVideoFile = videoFileInput && videoFileInput.files[0];
+
+    // Video faylı VƏ YA link mütləqdir: video-suz iş saxlanmasın (mövcud video təsadüfən silinməsin)
+    if (!hasVideoFile && !getValue('wVideoUrl').trim()) {
+        Swal.fire('Diqqət', 'Video faylı və ya Video URL mütləqdir!', 'warning');
+        return;
+    }
 
     Swal.fire({
         title: 'Hazırlanır...',
@@ -515,6 +522,84 @@ async function submitWork() {
     }
 }
 
+// ---------- VİDEO ÖNİZLƏMƏ (iş formu) ----------
+let wLocalPreviewUrl = null;   // seçilmiş yerli faylın müvəqqəti linki
+
+// Video URL sahəsinin altında video önizləməsi göstərir ('' verilsə təmizləyir)
+function renderWorkVideoPreview(src) {
+    const input = document.getElementById('wVideoUrl');
+    if (!input) return;
+
+    let box = document.getElementById('wVideoPreviewBox');
+    if (!box) {
+        box = document.createElement('div');
+        box.id = 'wVideoPreviewBox';
+        input.insertAdjacentElement('afterend', box);
+    }
+    box.innerHTML = '';
+    box.style.cssText = 'margin-top:10px;';
+
+    // köhnə yerli fayl linki artıq lazım deyilsə, yaddaşdan sil
+    if (wLocalPreviewUrl && wLocalPreviewUrl !== src) {
+        URL.revokeObjectURL(wLocalPreviewUrl);
+        wLocalPreviewUrl = null;
+    }
+    if (!src) return;
+
+    // YouTube / Vimeo brauzerdə birbaşa oynadıla bilmir: yalnız link göstərilir
+    if (/youtube\.com|youtu\.be|vimeo\.com/i.test(src)) {
+        const a = document.createElement('a');
+        a.href = src;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = src;
+        a.style.cssText = 'font-size:12px; color:#FFA500; word-break:break-all;';
+        box.appendChild(a);
+        return;
+    }
+
+    const v = document.createElement('video');
+    v.controls = true;
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'metadata';
+    v.style.cssText = 'width:100%; max-height:220px; background:#000; border-radius:6px; display:block;';
+    v.addEventListener('error', () => {
+        box.innerHTML = '';
+        box.style.cssText = 'margin-top:10px; font-size:12px; color:#d94b4b;';
+        box.textContent = 'Video açılmadı (link səhvdir və ya fayl yoxdur)';
+    });
+    v.src = src + (src.includes('#') ? '' : '#t=0.1');   // ilk kadr görünsün
+    box.appendChild(v);
+}
+
+function bindWorkVideoPreview() {
+    const urlInput = document.getElementById('wVideoUrl');
+    const fileInput = document.getElementById('wVideoFile');
+    let t;
+
+    // link yazılanda / dəyişəndə
+    urlInput?.addEventListener('input', () => {
+        clearTimeout(t);
+        t = setTimeout(() => renderWorkVideoPreview(urlInput.value.trim()), 400);
+    });
+
+    // yeni fayl seçiləndə yerli önizləmə
+    fileInput?.addEventListener('change', () => {
+        const f = fileInput.files[0];
+        if (f) {
+            const u = URL.createObjectURL(f);
+            renderWorkVideoPreview(u);
+            wLocalPreviewUrl = u;
+        } else {
+            renderWorkVideoPreview(urlInput ? urlInput.value.trim() : '');
+        }
+    });
+
+    // modal bağlananda video dayansın
+    document.getElementById('workModal')?.addEventListener('hidden.bs.modal', () => renderWorkVideoPreview(''));
+}
+
 // 4. DÜZƏLİŞ ETMƏK
 function editWorkById(id) {
     const w = wDataCache.find(work => work.id === id);
@@ -553,6 +638,7 @@ function editWorkById(id) {
     setValue(['wProductionYear', 'wYear'], w.productionYear);
     setValue('wSortOrder', w.sortOrder || 0);
     setValue('wHoverImageUrl', w.hoverImageUrl);
+    renderWorkVideoPreview(w.videoUrl);
 
     const setChecked = (cid, val) => { if (document.getElementById(cid)) document.getElementById(cid).checked = val; };
     setChecked('wFeatured', w.featured);
@@ -2238,6 +2324,7 @@ async function hsDelete(id) {
 // ============================================
 
 document.addEventListener('DOMContentLoaded', () => {
+    bindWorkVideoPreview();
     checkAuth();
     if (!localStorage.getItem('jwt_token')) return;
 
