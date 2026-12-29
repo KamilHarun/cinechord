@@ -530,11 +530,16 @@
         });
     }
 
+    // Dil dəyişəndə siyahı yenidən çəkilir: köhnə observer ləğv olunur (yoxsa silinmiş videoları izləməyə davam edir)
+    let serviceVideoObserver = null;
+
     function initVideoLazyLoad() {
+
+        if (serviceVideoObserver) serviceVideoObserver.disconnect();
 
         const videoObserverOptions = {
             threshold: CONFIG.VIDEO_OBSERVE_THRESHOLD,
-            rootMargin: CONFIG.VIDEO_ROOT_MARGIN
+            rootMargin: '300px'   // video ekrana çatmamış yüklənməyə başlasın, amma hamısı eyni anda yox
         };
 
         const videoObserver = new IntersectionObserver((entries) => {
@@ -544,6 +549,11 @@
                 const video = entry.target;
 
                 if (entry.isIntersecting) {
+
+                    // Video faylı yalnız ekrana yaxınlaşanda yüklənir (əvvəl hamısı səhifə açılanda yüklənirdi)
+                    if (!video.getAttribute('src') && video.dataset.src) {
+                        video.src = video.dataset.src;
+                    }
 
                     // Video ekrandadırsa oynat
                     if (video.paused) {
@@ -574,6 +584,8 @@
 
         }, videoObserverOptions);
 
+        serviceVideoObserver = videoObserver;
+
         // Bütün videoları observer-ə əlavə et (header loqo istisna)
         document.querySelectorAll('video:not(.logo-video)').forEach(video => {
             videoObserver.observe(video);
@@ -583,6 +595,13 @@
     /* ============================================================
         8. DİNAMİK SERVİS YÜKLƏMƏSİ
         ============================================================ */
+
+    // Backend-dən gələn mətn atributlara/HTML-ə qoyulanda markup-u pozmasın (başlıqda " və ya < olsa)
+    function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
 
     function cleanUrlPath(url) {
         if (url && typeof url === 'string') {
@@ -594,6 +613,8 @@
 
     // API verilərini saxla
     let cachedServicesData = null;
+    // Ən son sorğu qalib gəlir: EN→AZ→RU sürətlə dəyişəndə gec gələn köhnə cavab ekranı əzməsin
+    let servicesReqSeq = 0;
 
     async function fetchServices(lang) {
         const response = await fetch(`${API_SERVICES}?lang=${lang}`);
@@ -606,6 +627,8 @@
     async function fetchAndRenderServices(lang = 'en') {
         const container = elements.servicesContainer;
         if (!container) return;
+
+        const seq = ++servicesReqSeq;
 
         try {
             let data;
@@ -621,6 +644,8 @@
                 }
             }
 
+            if (seq !== servicesReqSeq) return;   // arada daha yeni sorğu başlayıb
+
             const services = data.content ? data.content : data;
             cachedServicesData = services;
 
@@ -632,16 +657,17 @@
             renderServices(services, lang);
 
         } catch (error) {
+            // texniki təfərrüat yalnız konsolda; ziyarətçiyə backend ünvanı göstərilmir
             console.error('Xidmətlər yüklənərkən xəta:', error);
+
+            if (seq !== servicesReqSeq) return;
 
             if (cachedServicesData) {
                 renderServices(cachedServicesData, lang);
             } else {
                 container.innerHTML = `
                     <p style="text-align:center; padding: 100px; color: #FF8C00;">
-                        ${tr('unavailable', 'Services are currently unavailable.', lang)}<br>
-                        <small style="color: rgba(255,255,255,0.4);">API: ${API_SERVICES}</small><br>
-                        <small style="color: rgba(255,255,255,0.4);">Error: ${error.message}</small>
+                        ${tr('unavailable', 'Services are currently unavailable.', lang)}
                     </p>
                 `;
             }
@@ -684,15 +710,15 @@
                 ? processSteps.map((item, i) => `<li>${i + 1}. ${item}</li>`).join('')
                 : '';
 
-            const titleText = (title || '').toUpperCase();
+            const titleText = esc((title || '').toUpperCase());
 
             const mediaColumn = `
                 <div class="media-column">
                     <div class="media-container">
                         <div class="media-frame">
-                            <video class="media-content" 
-                                muted loop playsinline preload="auto"
-                                src="${videoSrc}"> 
+                            <video class="media-content"
+                                muted loop playsinline preload="none"
+                                data-src="${esc(videoSrc)}">
                             </video>
                         </div>
                     </div>
@@ -704,7 +730,7 @@
                     <div class="content-wrapper">
                         <div class="service-header">
                             <div class="icon-container">
-                                <i class="${service.iconClass || 'fas fa-cogs'}"></i>
+                                <i class="${esc(service.iconClass || 'fas fa-cogs')}"></i>
                             </div>
                             <h2 class="service-title" data-text="${titleText}">
                                 <span>${titleText}</span>
