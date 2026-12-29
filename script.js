@@ -2129,4 +2129,23 @@ window.addEventListener('error', e => { window.__ccErrs.push(e.message); });
        15. FULL MENU — menu.js tərəfindən idarə olunur
        ============================================================ */
 
+
+       // Full screen videoya yox, bütün modala verilsin
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('#fullscreenBtn')) return;
+
+    const box = document.getElementById('previewContainer');
+    const request = box && (box.requestFullscreen || box.webkitRequestFullscreen);
+    if (!request) return; // iPhone: köhnə kod işləsin
+
+    e.preventDefault();
+    e.stopImmediatePropagation(); // köhnə full screen kodu işləməsin
+
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+        request.call(box);
+    }
+}, true);
+
 })();

@@ -2638,3 +2638,23 @@ body.lang-az .chat-title, body.lang-az .chat-cta-button { font-family: 'Montserr
     .progress-bar-top { display: none !important; }
     canvas.hb-atoms { display: none !important; }
 }
+
+/* ============================================================
+   FULL SCREEN DÜZƏLİŞİ: video ekranı tam doldursun
+   ============================================================ */
+.preview-container:fullscreen {
+    background: #000;
+}
+.preview-container:fullscreen .video-wrapper {
+    width: 100%;
+    height: 100%;
+}
+
+/* Safari */
+.preview-container:-webkit-full-screen {
+    background: #000;
+}
+.preview-container:-webkit-full-screen .video-wrapper {
+    width: 100%;
+    height: 100%;
+}
